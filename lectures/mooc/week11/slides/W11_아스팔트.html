@@ -1,0 +1,813 @@
+<!doctype html>
+<html lang="ko" data-v="3">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>W11 아스팔트 · 혼합물 · PG · SARA 모델 · 첨가제 · 노화 MD</title>
+<link rel="stylesheet" href="../../common/deck.css">
+</head>
+<body>
+
+<!-- 1 표지 -->
+<section class="slide v3 cover">
+<div class="stop">
+<div class="ribbon"></div>
+<div class="cover-txt">
+<p class="eb a" style="--d:0"><span class="ko" data-i>건설소재 역설계 도구 개발을 위한 AI와 분자동역학 활용 · WEEK 11 · 모듈 M3 물성 · 소재 · 차시 11-1 ~ 11-4 · 50분</span><span class="en" data-i>AI and Molecular Dynamics for Inverse Design of Construction Materials · WEEK 11 · Module M3 Properties · Materials · sessions 11-1 ~ 11-4 · 50 min</span></p>
+<h1 class="cover-h a" style="--d:1"><span class="ko" data-i>아스팔트: 혼합물 · PG 등급 · SARA 모델 · 첨가제 · 노화</span><span class="en" data-i>Asphalt: mixture · PG grade · SARA model · additives · aging</span></h1>
+<p class="cover-sub a" style="--d:2"><span class="ko" data-i>바인더의 성능 3 → 13분자 조성 · 첨가제 23종 기술자 · 노화 = 조성 치환</span><span class="en" data-i>Binder performance 3 → 13-molecule composition · 23 additive descriptors · aging = composition substitution</span></p>
+<p class="who a" style="--d:3"><span class="ko" data-i><b>윤태영</b> 연구위원 · 한국건설기술연구원 도로교통연구본부 · 과학기술연합대학원대학교(UST) 교수</span><span class="en" data-i><b>Taeyoung Yun</b> Senior Research Fellow · Department of Highway & Transportation Research, Korea Institute of Civil Engineering and Building Technology (KICT) · Professor, University of Science and Technology (UST)</span></p>
+<div class="rel a" style="--d:4;justify-content:flex-start"><span><span class="ko" data-i>준비물 · Claude Code · mdai(RDKit)</span><span class="en" data-i>Prerequisites · Claude Code · mdai (RDKit)</span></span><span>W06 Packmol</span><span><span class="ko" data-i>W08 라우팅 결과</span><span class="en" data-i>W08 routing result</span></span></div>
+</div>
+<div class="cover-fig"><div class="emb" data-emb="radar" data-dur="9"></div></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 2 오늘 만들 것 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>오늘 만들 것 · 4차시 · 50분</span><span class="en" data-i>What we build today · 4 sessions · 50 min</span></p>
+<div class="hrow"><span class="hico" data-ico="package-check"></span><h2 class="h"><span class="ko" data-i>오늘의 완성물 2개: 내 SARA → 13분자 개수표 · 첨가제 · 노화 치환 표</span><span class="en" data-i>2 deliverables today: my SARA → 13-molecule count table · additive · aging substitution table</span></h2></div>
+<p class="sub"><span class="ko" data-i>측정값(SARA wt%) 입력 → 모델 조성(분자 개수) 출력 · 스크립트 실행 2번 · Claude Code 지시 3개 · 슬라이더 1개</span><span class="en" data-i>Enter measured values (SARA wt%) → output model composition (molecule counts) · 2 script runs · 3 Claude Code prompts · 1 slider</span></p>
+<div class="bd today">
+<div class="goal">
+<div class="it white a" style="--d:1">
+<div class="ih"><span class="icb" data-ico="calculator"></span><div><p class="k"><span class="ko" data-i>완성물 ①</span><span class="en" data-i>Deliverable ①</span></p><h4><span class="ko" data-i>composition_report.json · 13분자 개수 · 상자 길이</span><span class="en" data-i>composition_report.json · 13-molecule counts · box length</span></h4></div></div>
+<div class="cb"><span class="fc gr">S <em>15</em></span><span class="fc bl">A <em>45</em></span><span class="fc or">R <em>25</em></span><span class="fc dk">As <em>15</em> wt%</span><span class="x">→</span><span class="tot nosum"><span class="ko" data-i>40 분자</span><span class="en" data-i>40 molecules</span></span></div>
+<p class="w11-sub"><span class="ko" data-i>3,220 원자 · 상자 L 53.4 Å (ρ0 0.2)</span><span class="en" data-i>3,220 atoms · box L 53.4 Å (ρ0 0.2)</span></p>
+<div class="bars">
+<div class="bar"><div class="l"><span class="ko" data-i>wt% 오차<small>분획 4</small></span><span class="en" data-i>wt% error<small>4 fractions</small></span></div><div class="b gr" style="width:46px"></div><div class="v nosum">≤ 0.8 %</div></div>
+<div class="bar"><div class="l">Packmol<small>tolerance 3.0</small></div><div class="b" style="width:190px"></div><div class="v nosum"><span class="ko" data-i>최소 3.297 Å</span><span class="en" data-i>Min 3.297 Å</span></div></div>
+</div>
+<p><span class="ko" data-i>분획 안 배분 = AAA-1 비율 · 개수 ±1 조정 (12장 · 15장)</span><span class="en" data-i>Allocation within a fraction = AAA-1 ratio · counts adjusted ±1 (slides 12 · 15)</span></p>
+</div>
+<div class="it dark a" style="--d:2">
+<div class="ih"><span class="icb" data-ico="table"></span><div><p class="k"><span class="ko" data-i>완성물 ②</span><span class="en" data-i>Deliverable ②</span></p><h4>additive_library.csv · aging_table.csv</h4></div></div>
+<p class="mono-line"><span class="ko" data-i>23 + 1 행 · MW · logP · TPSA · 방향족 분율 · ff / U → S → L · ΔO · ΔMW</span><span class="en" data-i>23 + 1 rows · MW · logP · TPSA · aromatic fraction · ff / U → S → L · ΔO · ΔMW</span></p>
+<p><span class="ko" data-i>첨가제 = 탐색 변수(W14) · 노화 = 조성 치환(W16)</span><span class="en" data-i>Additive = search variable (W14) · aging = composition substitution (W16)</span></p>
+</div>
+</div>
+<div class="plan">
+<div class="lines">
+<div class="ln a" style="--d:1"><span class="nn">11-1</span><div><h4><span class="ko" data-i>혼합물과 바인더 특성</span><span class="en" data-i>Mixture and binder properties</span></h4><p><span class="ko" data-i>성능 3 · PG 64-22 · 모델 표적 · P11-1</span><span class="en" data-i>3 performances · PG 64-22 · model targets · P11-1</span></p></div><span class="min"><span class="ko" data-i>15분</span><span class="en" data-i>15 min</span></span></div>
+<div class="ln a" style="--d:2"><span class="nn">11-2</span><div><h4><span class="ko" data-i>SARA 모델과 13분자</span><span class="en" data-i>SARA model and 13 molecules</span></h4><p><span class="ko" data-i>분획 절차 · 구조 · 개수 역산 · 레이더 · P11-2</span><span class="en" data-i>Fractionation procedure · structure · count back-calculation · radar · P11-2</span></p></div><span class="min"><span class="ko" data-i>15.5분</span><span class="en" data-i>15.5 min</span></span></div>
+<div class="ln a" style="--d:3"><span class="nn">11-3</span><div><h4><span class="ko" data-i>첨가제 라이브러리</span><span class="en" data-i>Additive library</span></h4><p><span class="ko" data-i>SMILES → 기술자 · 4군 23종 · P11-3</span><span class="en" data-i>SMILES → descriptors · 4 groups, 23 types · P11-3</span></p></div><span class="min"><span class="ko" data-i>12.5분</span><span class="en" data-i>12.5 min</span></span></div>
+<div class="ln a" style="--d:4"><span class="nn">11-4</span><div><h4><span class="ko" data-i>노화와 점탄성 지표</span><span class="en" data-i>Aging and viscoelastic indicators</span></h4><p><span class="ko" data-i>조성 치환 · SARA 이동 · MD ↔ 실험</span><span class="en" data-i>Composition substitution · SARA shift · MD ↔ experiment</span></p></div><span class="min"><span class="ko" data-i>12분</span><span class="en" data-i>12 min</span></span></div>
+</div>
+<div class="foot a" style="--d:4"><span class="ko" data-i>준비물: <b>Claude Code + mdai(RDKit 포함)</b> · <b>W06 Packmol</b> · 내 SARA 측정값(없으면 예 11 · 38 · 31 · 20)</span><span class="en" data-i>Prerequisites: <b>Claude Code + mdai (with RDKit)</b> · <b>W06 Packmol</b> · my measured SARA values (if none, example 11 · 38 · 31 · 20)</span></div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>계획서 50분 · 원본 07주차 7-1 · 7-2 · 7-4 · 7-3 힘장 스택은 W08 · 레올로지 실측 대조는 W16 · 수치 = week11 스크립트 실행값</span><span class="en" data-i>Plan 50 min · original week-07 7-1 · 7-2 · 7-4 · 7-3 force-field stack is in W08 · rheology experiment comparison in W16 · values = week11 script run values</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 3 차시 11-1 -->
+<section class="slide v3 dark">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>차시 11-1 · 15분 · 영상 1편</span><span class="en" data-i>Session 11-1 · 15 min · 1 video</span></p>
+<div class="bd hub">
+<div class="hubc a" style="--d:0"><span class="hubic" data-ico="route"></span><p class="hubk"><span class="ko" data-i>차시</span><span class="en" data-i>Session</span></p><p class="hubn">1</p><p class="hubt"><span class="ko" data-i>혼합물과 바인더 특성</span><span class="en" data-i>Mixture and binder properties</span></p><p class="hubs"><span class="ko" data-i>성능 3 → PG 등급 → 모델 표적</span><span class="en" data-i>3 performances → PG grade → model targets</span></p></div>
+<div class="hubr">
+<div class="it dark a" style="--d:1"><div class="ih"><span class="icb" data-ico="package-check"></span><div><p class="k"><span class="ko" data-i>이 차시에서 만들 것</span><span class="en" data-i>What we build in this session</span></p><h4><span class="ko" data-i>내 바인더의 성능 표적 표 (P11-1)</span><span class="en" data-i>Performance-target table for my binder (P11-1)</span></h4></div></div><p><span class="ko" data-i>성능 · 실험 지표 · 시험 온도 · MD 산출량 · 방향 · 열 5개</span><span class="en" data-i>Performance · experimental indicator · test temperature · MD output · direction · 5 columns</span></p></div>
+<div class="it dark a" style="--d:2"><div class="ih"><span class="icb" data-ico="map"></span><div><p class="k"><span class="ko" data-i>강좌 안의 위치</span><span class="en" data-i>Where this fits</span></p><h4><span class="ko" data-i>표적 물성(W01) = 재료별 선택</span><span class="en" data-i>Target property (W01) = chosen per material</span></h4></div></div><p><span class="ko" data-i>점도 · Tg · CED(W09) · 계면 분리일(W10) 이 어느 성능에 대응하는가</span><span class="en" data-i>Which performance each of viscosity · Tg · CED (W09) · interfacial work of separation (W10) corresponds to</span></p></div>
+</div>
+</div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 4 FIG 혼합물 구성 · 성능 3 -->
+<section class="slide v3" data-src="07주차#6">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>11-1 · 무엇</span><span class="en" data-i>11-1 · What</span></p>
+<div class="hrow"><span class="hico" data-ico="brick-wall"></span><h2 class="h"><span class="ko" data-i>혼합물 = 골재 95 % + 바인더 5 %: 성능 3 = 소성변형 · 저온 균열 · 수분 손상</span><span class="en" data-i>Mixture = aggregate 95 % + binder 5 %: 3 performances = rutting · low-temperature cracking · moisture damage</span></h2></div>
+<p class="sub"><span class="ko" data-i>바인더 = 질량의 5 % 내외 · 성능은 바인더가 결정 · 세 성능 = 각각 다른 물성(점도 · Tg · 계면) 요구</span><span class="en" data-i>Binder = about 5 % of mass · binder decides performance · each performance demands a different property (viscosity · Tg · interface)</span></p>
+<div class="bd">
+<div class="row">
+<div class="figw white" style="width:560px;flex:none"><svg viewBox="0 0 520 420" class="cfig">
+<rect x="20" y="40" width="480" height="340" rx="12" fill="#231F20"/>
+<g fill="#9AA5B1"><circle cx="90" cy="120" r="46"/><circle cx="210" cy="100" r="38"/><circle cx="330" cy="130" r="52"/><circle cx="440" cy="100" r="34"/><circle cx="140" cy="240" r="50"/><circle cx="280" cy="250" r="42"/><circle cx="410" cy="240" r="48"/><circle cx="80" cy="340" r="30"/><circle cx="230" cy="345" r="36"/><circle cx="360" cy="340" r="30"/><circle cx="460" cy="330" r="28"/></g>
+<g fill="#F99D1C" opacity=".9"><circle cx="160" cy="170" r="9"/><circle cx="260" cy="180" r="8"/><circle cx="380" cy="190" r="9"/><circle cx="90" cy="280" r="8"/><circle cx="210" cy="300" r="9"/><circle cx="340" cy="300" r="8"/></g>
+<text x="260" y="26" text-anchor="middle" class="cfh" font-size="19"><tspan class="ko" data-i>단면 · 골재(회색) · 바인더(검정) · 계면(주황)</tspan><tspan class="en" data-i>Cross-section · aggregate (gray) · binder (black) · interface (orange)</tspan></text>
+<text x="60" y="410" class="cfs" font-size="18"><tspan class="ko" data-i>골재 ≈ 95 wt%</tspan><tspan class="en" data-i>Aggregate ≈ 95 wt%</tspan></text><text x="300" y="410" class="cfs" font-size="18"><tspan class="ko" data-i>바인더 ≈ 5 wt% → 성능</tspan><tspan class="en" data-i>Binder ≈ 5 wt% → performance</tspan></text>
+</svg></div>
+<div class="grid c3" style="flex:1">
+<div class="it a" style="--d:1"><div class="ih"><span class="icb" data-ico="thermometer"></span><div><p class="k"><span class="ko" data-i>고온</span><span class="en" data-i>High temperature</span></p><h4><span class="ko" data-i>소성변형 · rutting</span><span class="en" data-i>Rutting · permanent deformation</span></h4></div></div><p><span class="ko" data-i>바인더 연화 → 바퀴자국 · 핵심 = <b>강성 · 점도</b></span><span class="en" data-i>Binder softens → wheel tracks · key = <b>stiffness · viscosity</b></span></p><span class="fc or">η(T) · G* · W09</span></div>
+<div class="it a" style="--d:2"><div class="ih"><span class="icb" data-ico="snowflake"></span><div><p class="k"><span class="ko" data-i>저온</span><span class="en" data-i>Low temperature</span></p><h4><span class="ko" data-i>저온 균열 · thermal cracking</span><span class="en" data-i>Low-temperature cracking · thermal cracking</span></h4></div></div><p><span class="ko" data-i>유리질화 → 취성 파괴 · 핵심 = <b>Tg · 응력 완화</b></span><span class="en" data-i>Glass transition → brittle fracture · key = <b>Tg · stress relaxation</b></span></p><span class="fc bl">Tg · G(t) · W09</span></div>
+<div class="it hot a" style="--d:3"><div class="ih"><span class="icb" data-ico="droplet"></span><div><p class="k"><span class="ko" data-i>공용 중</span><span class="en" data-i>In service</span></p><h4><span class="ko" data-i>수분 손상 · 노화</span><span class="en" data-i>Moisture damage · aging</span></h4></div></div><p><span class="ko" data-i>계면 박리(stripping) · 산화 경화 · 핵심 = <b>계면 · 조성 변화</b></span><span class="en" data-i>Interfacial debonding (stripping) · oxidative hardening · key = <b>interface · composition change</b></span></p><span class="fc"><span class="ko" data-i>분리일 · W10 · 노화 · 11-4</span><span class="en" data-i>Work of separation · W10 · aging · 11-4</span></span></div>
+</div>
+</div>
+<div class="foot a" style="--d:4"><span class="ko" data-i>세 성능별 요구 물성 상이 → 표적 물성도 <b>세 묶음</b>(점도 · Tg · 계면) · 조성 하나로 셋을 동시에 맞추는 것이 역설계</span><span class="en" data-i>Each performance needs different properties → target properties also form <b>three groups</b> (viscosity · Tg · interface) · inverse design = meeting all three with one composition</span></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 07주차 덱 #6</span><span class="en" data-i>Original week-07 deck #6</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 5 ANIM PG 등급 -->
+<section class="slide v3" data-src="07주차#7">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>11-1 · 어떻게</span><span class="en" data-i>11-1 · How</span></p>
+<div class="hrow"><span class="hico" data-ico="gauge"></span><h2 class="h"><span class="ko" data-i>PG 64-22 = 고온 64 °C 소성변형 저항 · 저온 −22 °C 균열 저항 · 지표 4</span><span class="en" data-i>PG 64-22 = high 64 °C rutting resistance · low −22 °C cracking resistance · 4 indicators</span></h2></div>
+<p class="sub"><span class="ko" data-i>눈금 위 커서 = 시험 온도 · 고온 지표는 DSR(G*/sinδ · G*·sinδ) · 저온 지표는 BBR(S · m-value) · 노화(RTFO · PAV) 뒤에도 만족</span><span class="en" data-i>Cursor on scale = test temperature · high-T indicators from DSR (G*/sinδ · G*·sinδ) · low-T indicators from BBR (S · m-value) · must still pass after aging (RTFO · PAV)</span></p>
+<div class="bd"><div class="emb" data-emb="pgscale" data-dur="12" data-steps="3" data-labels="① 고온 등급 64|② 저온 등급 −22|③ 지표 4 · 노화 단계" data-labels-en="① High-T grade 64|② Low-T grade −22|③ 4 indicators · aging stages"></div></div>
+<div class="stepslot"></div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 07주차 덱 #7 · 등급 숫자 · 지표 이름만(기준값은 규격 · P11-1 에서 「확인 필요」 표시)</span><span class="en" data-i>Original week-07 deck #7 · grade numbers · indicator names only (criterion values are in the specification · marked "to be confirmed" in P11-1)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 6 FIG 바인더 특성 3 → 모델 표적 -->
+<section class="slide v3" data-src="07주차#7">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>11-1 · 왜</span><span class="en" data-i>11-1 · Why</span></p>
+<div class="hrow"><span class="hico" data-ico="target"></span><h2 class="h"><span class="ko" data-i>바인더 특성 3 = 점탄성 · 노화 · PG → 모델 표적 = η(T) · G(t) · 노화 전후 차</span><span class="en" data-i>Binder properties 3 = viscoelasticity · aging · PG → model target = η(T) · G(t) · difference before and after aging</span></h2></div>
+<p class="sub"><span class="ko" data-i>분자 모델의 표적 = 성질 이름 대신 <b>수치 · 조건 · 방향</b> · W01 의 4요소를 아스팔트 기준으로 기입</span><span class="en" data-i>Molecular-model target = <b>number · condition · direction</b> instead of property name · fill in the 4 elements of W01 on an asphalt basis</span></p>
+<div class="bd">
+<div class="grid c3">
+<div class="it a" style="--d:1"><div class="ih"><span class="icb" data-ico="activity"></span><div><p class="k"><span class="ko" data-i>① 점탄성 viscoelasticity</span><span class="en" data-i>① Viscoelasticity</span></p><h4><span class="ko" data-i>고온 = 점성 유체 · 저온 = 탄성 고체</span><span class="en" data-i>High T = viscous fluid · low T = elastic solid</span></h4></div></div><p><span class="ko" data-i>하중 시간 · 온도가 함께 결정 → 시간–온도 중첩(TTS)</span><span class="en" data-i>Loading time · temperature decide together → time–temperature superposition (TTS)</span></p><div class="cb plain"><span class="fc or">η(T)</span><span class="fc or">G(t)</span><span class="fc">W09</span></div></div>
+<div class="it a" style="--d:2"><div class="ih"><span class="icb" data-ico="hourglass"></span><div><p class="k"><span class="ko" data-i>② 노화 aging</span><span class="en" data-i>② Aging</span></p><h4><span class="ko" data-i>RTFO 단기 → PAV 장기</span><span class="en" data-i>RTFO short-term → PAV long-term</span></h4></div></div><p><span class="ko" data-i>산화 → 카보닐 · 술폭사이드 ↑ · 아스팔텐 분율 ↑ → 강성 ↑ · 저온 균열 저항 ↓</span><span class="en" data-i>Oxidation → carbonyl · sulfoxide ↑ · asphaltene fraction ↑ → stiffness ↑ · low-temperature cracking resistance ↓</span></p><div class="cb plain"><span class="fc or">Δη · ΔCED</span><span class="fc or">ΔTg</span><span class="fc">11-4</span></div></div>
+<div class="it hot a" style="--d:3"><div class="ih"><span class="icb" data-ico="badge-check"></span><div><p class="k"><span class="ko" data-i>③ PG 등급</span><span class="en" data-i>③ PG grade</span></p><h4><span class="ko" data-i>공용성 기반 보증 온도 2개</span><span class="en" data-i>2 performance-based guarantee temperatures</span></h4></div></div><p><span class="ko" data-i>G*/sinδ · G*·sinδ · S · m-value · 조성 변경 시 <b>지표 변화 방향</b> 확인</span><span class="en" data-i>G*/sinδ · G*·sinδ · S · m-value · check the <b>direction of indicator change</b> when composition changes</span></p><div class="cb plain"><span class="fc"><span class="ko" data-i>상대 비교</span><span class="en" data-i>Relative comparison</span></span><span class="fc"><span class="ko" data-i>W16 대조</span><span class="en" data-i>W16 comparison</span></span></div></div>
+</div>
+<div class="foot a" style="--d:4"><span class="ko" data-i>MD 시간 창(ns)과 DSR 주파수는 수 자릿수 차 → <b>절대값 대신 조성 간 상대 비교 · 경향 일치</b>로 판단 (26장)</span><span class="en" data-i>MD time window (ns) and DSR frequency differ by several orders → judge by <b>relative comparison between compositions · trend agreement</b> instead of absolute values (slide 26)</span></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 07주차 덱 #7 · #20</span><span class="en" data-i>Original week-07 deck #7 · #20</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 7 DEF 5 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>용어 정의</span><span class="en" data-i>Key terms</span></p>
+<div class="hrow"><span class="hico" data-ico="book-marked"></span><h2 class="h"><span class="ko" data-i>새 용어 5: SARA 분획 · 콜로이드 모형 · PG 등급 · 기술자 · 조성 치환 노화</span><span class="en" data-i>5 new terms: SARA fraction · colloidal model · PG grade · descriptor · aging by composition substitution</span></h2></div>
+<p class="sub"><span class="ko" data-i>영어 병기 · 한 줄 정의 · 다시 나오는 곳: 10 · 12 · 17 · 23장 · W14 · W16</span><span class="en" data-i>English given · one-line definition · reappears in: slides 10 · 12 · 17 · 23 · W14 · W16</span></p>
+<div class="bd">
+<div class="defs icon">
+<div class="defcard icon a" style="--d:1"><span class="lic" data-ico="layers"></span><p class="term"><span class="ko" data-i>SARA 분획<em>SARA fractionation</em></span><span class="en" data-i>SARA fraction<em>SARA fractionation</em></span></p><p class="def"><span class="ko" data-i>용매 용해도로 나눈 4분류(포화분 · 방향족 · 수지 · 아스팔텐 · ASTM D4124)</span><span class="en" data-i>4 classes split by solvent solubility (saturates · aromatics · resins · asphaltenes · ASTM D4124)</span></p><p class="again"><span class="ko" data-i>10장</span><span class="en" data-i>Slide 10</span></p></div>
+<div class="defcard icon a" style="--d:2"><span class="lic" data-ico="circle-dot"></span><p class="term"><span class="ko" data-i>콜로이드 모형<em>colloidal model</em></span><span class="en" data-i>Colloidal model<em>colloidal model</em></span></p><p class="def"><span class="ko" data-i>아스팔텐 코어(π–π 적층 3.6 Å) + 수지 껍질 + 방향족 · 포화분 매질</span><span class="en" data-i>Asphaltene core (π–π stacking 3.6 Å) + resin shell + aromatic · saturate medium</span></p><p class="again"><span class="ko" data-i>10 · 24장</span><span class="en" data-i>Slides 10 · 24</span></p></div>
+<div class="defcard icon a" style="--d:3"><span class="lic" data-ico="badge-check"></span><p class="term"><span class="ko" data-i>PG 등급<em>Performance Grade</em></span><span class="en" data-i>PG grade<em>Performance Grade</em></span></p><p class="def"><span class="ko" data-i>고온 · 저온 두 온도의 성능 보증 등급(PG 64-22) · DSR · BBR 지표</span><span class="en" data-i>Performance-guarantee grade at two temperatures, high and low (PG 64-22) · DSR · BBR indicators</span></p><p class="again"><span class="ko" data-i>5장</span><span class="en" data-i>Slide 5</span></p></div>
+<div class="defcard icon a" style="--d:4"><span class="lic" data-ico="binary"></span><p class="term"><span class="ko" data-i>분자 기술자<em>molecular descriptor</em></span><span class="en" data-i>Molecular descriptor<em>molecular descriptor</em></span></p><p class="def"><span class="ko" data-i>분자 하나 = 숫자 벡터(MW · logP · TPSA · 방향족 분율) · 대리모델 입력</span><span class="en" data-i>One molecule = numeric vector (MW · logP · TPSA · aromatic fraction) · surrogate-model input</span></p><p class="again"><span class="ko" data-i>17장 · W14</span><span class="en" data-i>Slide 17 · W14</span></p></div>
+<div class="defcard icon a" style="--d:4"><span class="lic" data-ico="refresh-cw"></span><p class="term"><span class="ko" data-i>조성 치환 노화<em>aging by substitution</em></span><span class="en" data-i>Aging by substitution<em>aging by substitution</em></span></p><p class="def"><span class="ko" data-i>산소가 붙은 변이 분자(S · L)로 바꿔 넣어 노화 전후를 비교하는 저비용 모사</span><span class="en" data-i>Low-cost simulation by swapping in oxygen-bearing variant molecules (S · L) to compare before and after aging</span></p><p class="again"><span class="ko" data-i>23장 · W16</span><span class="en" data-i>Slide 23 · W16</span></p></div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>정의 문구 = GLOSSARY.md</span><span class="en" data-i>Definition wording = GLOSSARY.md</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 8 MAKE P11-1 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>11-1 · 만들어 보기</span><span class="en" data-i>11-1 · Try it</span></p>
+<div class="hrow"><span class="hico" data-ico="pencil-ruler"></span><h2 class="h"><span class="ko" data-i>만들어 보기 P11-1: 성능 표적 표 · 성능 3 · 지표 · MD 산출량 · 방향</span><span class="en" data-i>Try it P11-1: performance-target table · 3 performances · indicators · MD output · direction</span></h2></div>
+<div class="bd">
+<div class="make">
+<div class="left a" style="--d:1">
+<pre class="code"><span class="c"><span class="ko" data-i># 환경: mdai · week11 폴더에서 claude</span><span class="en" data-i># Env: mdai · run claude in the week11 folder</span></span>
+<span class="c"><span class="ko" data-i># 1. 「복사」 → 붙여 넣기 → [등급] · [기후] 수정</span><span class="en" data-i># 1. "Copy" → paste → edit [grade] · [climate]</span></span>
+<span class="c"><span class="ko" data-i># 2. 저장 승인 → out/P11-1_result.md</span><span class="en" data-i># 2. Approve save → out/P11-1_result.md</span></span>
+<span class="c"><span class="ko" data-i># 3. 표적마다 W09 / W10 장 번호 대응 확인</span><span class="en" data-i># 3. Check each target maps to the W09 / W10 slide number</span></span></pre>
+<div class="prompt" data-id="P11-1"><span class="ko" data-i>나는 [PG 64-22 등급의 도로 포장용 아스팔트 바인더]를 다룬다. ① 성능 요구 3가지(고온 소성변형 · 저온 균열 · 수분 손상/노화)마다 실험 지표(DSR 의 G*/sinδ · G*·sinδ · BBR 의 S · m-value 등)와 대응하는 MD 산출량(점도 η(T) · 완화 탄성률 G(t) · Tg · CED · 계면 분리일 중)을 표로 써라(열: 성능 · 실험 지표 · 시험 온도 · MD 산출량 · 방향 최대/최소). ② 내 기후([연평균 최고 60 °C · 최저 −20 °C])에서 PG 고온 · 저온 등급 숫자를 정하고 이유 한 줄. ③ 표적마다 W09 · W10 어느 주차에서 계산하는지 적어라. 수치 기준값은 주지 않았으니 「확인 필요」로 표시하고, 결과는 out/P11-1_result.md 로 저장해라.</span><span class="en" data-i>I work with [road-paving asphalt binder of PG 64-22 grade]. ① For each of the 3 performance requirements (high-temperature rutting · low-temperature cracking · moisture damage/aging), tabulate the experimental indicator (DSR G*/sinδ · G*·sinδ · BBR S · m-value, etc.) and the matching MD output (among viscosity η(T) · relaxation modulus G(t) · Tg · CED · interfacial work of separation) (columns: performance · experimental indicator · test temperature · MD output · direction max/min). ② For my climate ([annual mean max 60 °C · min −20 °C]), choose the PG high · low grade numbers with a one-line reason. ③ For each target, state which week (W09 · W10) computes it. No numeric criterion values were given, so mark them "to be confirmed", and save the result to out/P11-1_result.md.</span></div>
+</div>
+<div class="expect a" style="--d:2">
+<h4><span class="tic" data-ico="table"></span><span class="ko" data-i>기대 결과 · 표적 표 + PG 숫자 (값은 예시)</span><span class="en" data-i>Expected output · target table + PG numbers (values are examples)</span></h4>
+<table class="t"><thead><tr><th><span class="ko" data-i>성능</span><span class="en" data-i>Performance</span></th><th><span class="ko" data-i>실험 지표</span><span class="en" data-i>Experimental indicator</span></th><th><span class="ko" data-i>온도</span><span class="en" data-i>Temperature</span></th><th><span class="ko" data-i>MD 산출량</span><span class="en" data-i>MD output</span></th><th><span class="ko" data-i>방향</span><span class="en" data-i>Direction</span></th></tr></thead><tbody>
+<tr><td><span class="ko" data-i>고온 소성변형</span><span class="en" data-i>High-T rutting</span></td><td>G*/sinδ (DSR)</td><td>64 °C</td><td>η(T) · W09</td><td><span class="ko" data-i>최대</span><span class="en" data-i>Max</span></td></tr>
+<tr><td><span class="ko" data-i>저온 균열</span><span class="en" data-i>Low-T cracking</span></td><td>S · m-value (BBR)</td><td>−22 °C</td><td>Tg · G(t) · W09</td><td><span class="ko" data-i>Tg 최소</span><span class="en" data-i>Tg min</span></td></tr>
+<tr><td><span class="ko" data-i>수분 손상 · 노화</span><span class="en" data-i>Moisture damage · aging</span></td><td><span class="ko" data-i>인장 · PAV 후 G*</span><span class="en" data-i>Tension · G* after PAV</span></td><td>25 °C</td><td><span class="ko" data-i>분리일 · W10 / ΔCED · 11-4</span><span class="en" data-i>Work of separation · W10 / ΔCED · 11-4</span></td><td><span class="ko" data-i>최대 / 최소</span><span class="en" data-i>Max / min</span></td></tr></tbody></table>
+<div class="cb"><span class="fc or">PG <em>64</em>-<em>22</em></span><span class="x">←</span><span class="fc"><span class="ko" data-i>최고 60 °C</span><span class="en" data-i>Max 60 °C</span></span><span class="fc bl"><span class="ko" data-i>최저 −20 °C</span><span class="en" data-i>Min −20 °C</span></span><span class="x">·</span><span class="fc rd"><span class="ko" data-i>기준값 「확인 필요」 표시</span><span class="en" data-i>Criterion values marked "to be confirmed"</span></span></div>
+<p class="cap"><span class="ko" data-i>기준값(예 G*/sinδ 의 하한)은 규격 문서의 값 · Claude Code 가 낸 숫자 = 「확인 필요」 표시 → 규격 값으로 교체</span><span class="en" data-i>Criterion values (e.g., lower limit of G*/sinδ) come from the specification document · numbers produced by Claude Code = marked "to be confirmed" → replace with specification values</span></p>
+</div>
+</div>
+<div class="check a" style="--d:3"><p><span class="ko" data-i>표적마다 방향(최대/최소)이 있는가 · 시험 온도가 PG 숫자와 맞는가</span><span class="en" data-i>Does each target have a direction (max/min)? Does the test temperature match the PG numbers?</span></p><p><span class="ko" data-i>기준값에 「확인 필요」가 붙어 있는가 · 없으면 출처 확인</span><span class="en" data-i>Are criterion values marked "to be confirmed"? If not, check the source</span></p></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>지시문 원문 week11/prompts.md · P11-1 · 사용법 docs/prompt_setup.md</span><span class="en" data-i>Prompt source week11/prompts.md · P11-1 · usage docs/prompt_setup.md</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 9 차시 11-2 -->
+<section class="slide v3 dark">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>차시 11-2 · 15.5분 · 영상 1편</span><span class="en" data-i>Session 11-2 · 15.5 min · 1 video</span></p>
+<div class="bd hub">
+<div class="hubc a" style="--d:0"><span class="hubic" data-ico="layers"></span><p class="hubk"><span class="ko" data-i>차시</span><span class="en" data-i>Session</span></p><p class="hubn">2</p><p class="hubt"><span class="ko" data-i>SARA 모델과 13분자</span><span class="en" data-i>SARA model and 13 molecules</span></p><p class="hubs"><span class="ko" data-i>분획 → 대표 분자 → 개수 벡터 n</span><span class="en" data-i>Fractions → representative molecules → count vector n</span></p></div>
+<div class="hubr">
+<div class="it dark a" style="--d:1"><div class="ih"><span class="icb" data-ico="package-check"></span><div><p class="k"><span class="ko" data-i>이 차시에서 만들 것</span><span class="en" data-i>What we build in this session</span></p><h4><span class="ko" data-i>내 SARA → 13분자 개수표 · 작은 셀 (P11-2)</span><span class="en" data-i>My SARA → 13-molecule count table · small cell (P11-2)</span></h4></div></div><p><span class="ko" data-i>composition_to_counts.py 실행(Claude Code) → 개수 · wt% 오차 · H/C · 상자 길이 · Packmol 통과</span><span class="en" data-i>Run composition_to_counts.py (Claude Code) → counts · wt% error · H/C · box length · Packmol pass</span></p></div>
+<div class="it dark a" style="--d:2"><div class="ih"><span class="icb" data-ico="map"></span><div><p class="k"><span class="ko" data-i>강좌 안의 위치</span><span class="en" data-i>Where this fits</span></p><h4><span class="ko" data-i>개수 벡터 n = (n₁ … n₁₃) = 설계 변수</span><span class="en" data-i>Count vector n = (n₁ … n₁₃) = design variable</span></h4></div></div><p><span class="ko" data-i>W01 의 조성 변수 = 여기서 구체적 숫자로 확정 · W16 역설계가 이 n 을 탐색</span><span class="en" data-i>W01 composition variable = fixed here as concrete numbers · W16 inverse design searches this n</span></p></div>
+</div>
+</div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 10 ANIM 분획 절차 -->
+<section class="slide v3" data-src="07주차#9,07주차#10">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>11-2 · 무엇</span><span class="en" data-i>11-2 · What</span></p>
+<div class="hrow"><span class="hico" data-ico="layers"></span><h2 class="h"><span class="ko" data-i>SARA 분획 4단계: n-헵탄 침전 As → 컬럼 용출 S → A → R · 대표 분자 13</span><span class="en" data-i>SARA fractionation in 4 steps: n-heptane precipitates As → column elution S → A → R · 13 representative molecules</span></h2></div>
+<p class="sub"><span class="ko" data-i>용출 순서 = 저극성부터 · 한 분획 안 수천 종 → 대표 분자 = 분획 평균 성질 · 측정 wt% 가 모델 조성의 목표값</span><span class="en" data-i>Elution order = from low polarity · thousands of species per fraction → representative molecule = fraction-average properties · measured wt% is the target for model composition</span></p>
+<div class="bd"><div class="emb" data-emb="fraction" data-dur="12" data-steps="4" data-labels="① n-헵탄 → As 침전|② n-헵탄 용출 S|③ 톨루엔 용출 A|④ 톨루엔 · 메탄올 R" data-labels-en="① n-heptane → As precipitates|② n-heptane elutes S|③ Toluene elutes A|④ Toluene · methanol R"></div></div>
+<div class="stepslot"></div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 07주차 덱 #9 · #10 · 측정 예 S 11 · A 38 · R 31 · As 20 wt% (PG 64-22 바인더) · 범위 S 5~15 · A 30~45 · R 25~35 · As 5~20 wt%</span><span class="en" data-i>Original week-07 deck #9 · #10 · measured example S 11 · A 38 · R 31 · As 20 wt% (PG 64-22 binder) · ranges S 5~15 · A 30~45 · R 25~35 · As 5~20 wt%</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 11 FIG 13분자 구조 -->
+<section class="slide v3" data-min="2" data-src="07주차#8,07주차#9">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>11-2 · 무엇</span><span class="en" data-i>11-2 · What</span></p>
+<div class="hrow"><span class="hico" data-ico="atom"></span><h2 class="h"><span class="ko" data-i>13분자 구조: 포화분 2 · 방향족 2 · 수지 5 · 아스팔텐 4 · MW 290 ~ 888</span><span class="en" data-i>13-molecule structures: saturates 2 · aromatics 2 · resins 5 · asphaltenes 4 · MW 290 ~ 888</span></h2></div>
+<p class="sub"><span class="ko" data-i>저장소 스크립트가 SMILES 에서 그린 구조 · 왼쪽 → 오른쪽으로 고리 · 헤테로 원자(N 파랑 · O 빨강 · S 호박) · 분자량 증가</span><span class="en" data-i>Structures drawn from SMILES by the repository script · rings increase left → right · heteroatoms (N blue · O red · S amber) · molecular weight increases</span></p>
+<div class="bd"><div class="emb" data-emb="molgrid" data-dur="3"></div>
+<div class="foot a" style="--d:3"><span class="ko" data-i>13분자 혼합 셀 = 조성 · 구조 학습용(Packmol 까지 · LAMMPS 계산 사례 밖) · <b>W18 폐루프 = 아스팔트 평균 분자(average molecule) 후보 168 · 방향족 핵 7 × 사슬 1 · 2개 × 길이 1 ~ 12 · RDKit 기술자 5개(L-2)</b></span><span class="en" data-i>13-molecule mixture cell = composition · structure learning (up to Packmol · outside the LAMMPS cases) · <b>W18 closed loop = asphalt average molecule, 168 candidates · 7 aromatic cores × 1 · 2 chains × length 1 ~ 12 · 5 RDKit descriptors (L-2)</b></span></div></div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>Li &amp; Greenfield (2014) Table 1 · 참고 사례(연구 플랫폼 결과) 분자 ID 표 · HighS13 = 선행 연구 분자 세트 · 수치 = week11/out/sara_library.csv (RDKit)</span><span class="en" data-i>Li &amp; Greenfield (2014) Table 1 · reference-case (research-platform result) molecule ID table · HighS13 = prior-study molecule set · values = week11/out/sara_library.csv (RDKit)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 12 SIM SARA 슬라이더 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>11-2 · 확인 · 조작형</span><span class="en" data-i>11-2 · Check · interactive</span></p>
+<div class="hrow"><span class="hico" data-ico="sliders-horizontal"></span><h2 class="h"><span class="ko" data-i>SARA 비율 → 13분자 개수: 슬라이더 4개 · 상자 구성 · wt% 오차 · H/C · L</span><span class="en" data-i>SARA ratio → 13-molecule counts: 4 sliders · box composition · wt% error · H/C · L</span></h2></div>
+<p class="sub"><span class="ko" data-i>분획 안 배분 = AAA-1 비율 · 개수 ±1 조정으로 wt% 오차 최소 · 저장소 스크립트와 같은 계산 · 합이 100 이 아니면 정규화</span><span class="en" data-i>Allocation within a fraction = AAA-1 ratio · counts adjusted ±1 to minimize wt% error · same calculation as the repository script · normalized if the sum is not 100</span></p>
+<div class="bd">
+<div class="sim" id="sim-sara" style="grid-template-columns:420px minmax(0,1fr)">
+<div class="ctl">
+<label><span class="ko" data-i><b>포화분 S <output data-o="S">15</output> wt%</b></span><span class="en" data-i><b>Saturates S <output data-o="S">15</output> wt%</b></span><input type="range" min="0" max="40" value="15" step="1" data-k="S"></label>
+<label><span class="ko" data-i><b>방향족 A <output data-o="A">45</output></b></span><span class="en" data-i><b>Aromatics A <output data-o="A">45</output></b></span><input type="range" min="0" max="60" value="45" step="1" data-k="A"></label>
+<label><span class="ko" data-i><b>수지 R <output data-o="R">25</output></b></span><span class="en" data-i><b>Resins R <output data-o="R">25</output></b></span><input type="range" min="0" max="60" value="25" step="1" data-k="R"></label>
+<label><span class="ko" data-i><b>아스팔텐 As <output data-o="As">15</output></b></span><span class="en" data-i><b>Asphaltenes As <output data-o="As">15</output></b></span><input type="range" min="0" max="40" value="15" step="1" data-k="As"></label>
+<button type="button" data-act="meas"><span class="ko" data-i>측정 예 (11 · 38 · 31 · 20)</span><span class="en" data-i>Measured example (11 · 38 · 31 · 20)</span></button>
+<button type="button" class="alt" data-act="reset"><span class="ko" data-i>초기값 (15 · 45 · 25 · 15)</span><span class="en" data-i>Initial (15 · 45 · 25 · 15)</span></button>
+</div>
+<div class="view">
+<div class="cb" id="sara-cb"></div>
+<svg viewBox="0 0 1100 330" id="sara-svg"></svg>
+<div class="kpi"><div><span class="ko" data-i>분자 <b data-o="n"> · </b></span><span class="en" data-i>Molecules <b data-o="n"> · </b></span></div><div><span class="ko" data-i>원자 <b data-o="at"> · </b></span><span class="en" data-i>Atoms <b data-o="at"> · </b></span></div><div>L <b data-o="L"> · </b></div><div>H/C <b data-o="hc"> · </b></div><div>S/C <b data-o="sc"> · </b></div></div>
+</div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>같은 계산: week11/scripts/composition_to_counts.py · live/sara_counts.ipynb · 분자량 · 원소 = RDKit</span><span class="en" data-i>Same calculation: week11/scripts/composition_to_counts.py · live/sara_counts.ipynb · molecular weight · elements = RDKit</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 13 FIG 개수 분율 ≠ 질량 분율 -->
+<section class="slide v3" data-min="1.5">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>11-2 · 확인</span><span class="en" data-i>11-2 · Check</span></p>
+<div class="hrow"><span class="hico" data-ico="scale"></span><h2 class="h"><span class="ko" data-i>개수 분율 ≠ 질량 분율: AAA-1 72분자 As 11 % (개수) = 17.2 % (질량)</span><span class="en" data-i>Number fraction ≠ mass fraction: AAA-1 72 molecules As 11 % (number) = 17.2 % (mass)</span></h2></div>
+<p class="sub"><span class="ko" data-i>측정 SARA 는 wt% · 역산은 질량 기준 · 무거운 아스팔텐(MW 575~888) = 개수보다 질량 분율이 큼</span><span class="en" data-i>Measured SARA is wt% · back-calculation is mass-based · heavy asphaltenes (MW 575~888) have a larger mass fraction than number fraction</span></p>
+<div class="bd">
+<div class="grid c3">
+<div class="it a" style="--d:1"><p class="k"><span class="ko" data-i>AAA-1 · X1 72분자 · 5,572원자</span><span class="en" data-i>AAA-1 · X1 72 molecules · 5,572 atoms</span></p>
+<div class="bars">
+<div class="bar"><div class="l"><span class="ko" data-i>S<small>개수 11.1 %</small></span><span class="en" data-i>S<small>number 11.1 %</small></span></div><div class="b gr" style="width:67px"></div><div class="v nosum">11.1 %</div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>A<small>개수 33.3 %</small></span><span class="en" data-i>A<small>number 33.3 %</small></span></div><div class="b bl" style="width:191px"></div><div class="v nosum">31.9 %</div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>R<small>개수 44.4 %</small></span><span class="en" data-i>R<small>number 44.4 %</small></span></div><div class="b" style="width:238px"></div><div class="v nosum">39.7 %</div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>As<small>개수 11.1 %</small></span><span class="en" data-i>As<small>number 11.1 %</small></span></div><div class="b dk" style="width:104px"></div><div class="v nosum">17.2 %</div></div>
+</div><p>H/C 1.373 · S/C 0.0159 · f_a 0.397</p></div>
+<div class="it a" style="--d:2"><p class="k"><span class="ko" data-i>AAK-1 · X1 60분자 · 4,717원자</span><span class="en" data-i>AAK-1 · X1 60 molecules · 4,717 atoms</span></p>
+<div class="bars">
+<div class="bar"><div class="l"><span class="ko" data-i>S<small>개수 6.7 %</small></span><span class="en" data-i>S<small>number 6.7 %</small></span></div><div class="b gr" style="width:39px"></div><div class="v nosum">6.5 %</div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>A<small>개수 33.3 %</small></span><span class="en" data-i>A<small>number 33.3 %</small></span></div><div class="b bl" style="width:187px"></div><div class="v nosum">31.3 %</div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>R<small>개수 46.7 %</small></span><span class="en" data-i>R<small>number 46.7 %</small></span></div><div class="b" style="width:252px"></div><div class="v nosum">41.9 %</div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>As<small>개수 13.3 %</small></span><span class="en" data-i>As<small>number 13.3 %</small></span></div><div class="b dk" style="width:121px"></div><div class="v nosum">20.2 %</div></div>
+</div><p>H/C 1.350 · S/C 0.0156 · f_a 0.411</p></div>
+<div class="it a" style="--d:3"><p class="k"><span class="ko" data-i>AAM-1 · X1 90분자 · 7,594원자</span><span class="en" data-i>AAM-1 · X1 90 molecules · 7,594 atoms</span></p>
+<div class="bars">
+<div class="bar"><div class="l"><span class="ko" data-i>S<small>개수 2.2 %</small></span><span class="en" data-i>S<small>number 2.2 %</small></span></div><div class="b gr" style="width:13px"></div><div class="v nosum">2.1 %</div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>A<small>개수 45.6 %</small></span><span class="en" data-i>A<small>number 45.6 %</small></span></div><div class="b bl" style="width:251px"></div><div class="v nosum">41.9 %</div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>R<small>개수 48.9 %</small></span><span class="en" data-i>R<small>number 48.9 %</small></span></div><div class="b" style="width:304px"></div><div class="v nosum">50.8 %</div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>As<small>개수 3.3 %</small></span><span class="en" data-i>As<small>number 3.3 %</small></span></div><div class="b dk" style="width:31px"></div><div class="v nosum">5.1 %</div></div>
+</div><p>H/C 1.452 · S/C 0.0062 · f_a 0.337</p></div>
+</div>
+<div class="foot a" style="--d:4"><span class="ko" data-i>막대 = 질량 분율(분자량 가중) · 작은 글자 = 개수 분율 · <b>논문 표를 쓸 때 어느 기준인지 먼저 확인</b></span><span class="en" data-i>Bars = mass fraction (molecular-weight weighted) · small text = number fraction · <b>when using a paper's table, first check which basis it uses</b></span></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>Li &amp; Greenfield (2014) Table 1 개수(바인더 설정 = 참고 사례 · 연구 플랫폼 결과) × RDKit 분자량 = week11/out/composition_report_mix.json · reference_tables</span><span class="en" data-i>Li &amp; Greenfield (2014) Table 1 counts (binder settings = reference case · research-platform result) × RDKit molecular weight = week11/out/composition_report_mix.json · reference_tables</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 14 ANIM 레이더 -->
+<section class="slide v3" data-src="07주차#11">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>11-2 · 확인</span><span class="en" data-i>11-2 · Check</span></p>
+<div class="hrow"><span class="hico" data-ico="radar"></span><h2 class="h"><span class="ko" data-i>레이더 7축 = SARA 4 + H/C · S/C · f_a: 참조 모델 3종 → 내 목표의 위치</span><span class="en" data-i>7-axis radar = SARA 4 + H/C · S/C · f_a: 3 reference models → position of my target</span></h2></div>
+<p class="sub"><span class="ko" data-i>모델 타당성 = 조성 지표(H/C · S/C · f_a ↔ 원소분석 · NMR) + 분포 지표(분자량 ↔ GPC) · 원본은 12축 · 여기서는 계산 가능한 7축</span><span class="en" data-i>Model validity = composition indicators (H/C · S/C · f_a ↔ elemental analysis · NMR) + distribution indicator (molecular weight ↔ GPC) · original has 12 axes · here the 7 computable axes</span></p>
+<div class="bd"><div class="emb" data-emb="radarbig" data-dur="12" data-steps="4" data-labels="① AAA-1|② AAK-1|③ AAM-1|④ 내 목표 15/45/25/15" data-labels-en="① AAA-1|② AAK-1|③ AAM-1|④ My target 15/45/25/15"></div></div>
+<div class="stepslot"></div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 07주차 덱 #11(12축 레이더 · 측정 1.0 · ±10 % 띠) · 수치 = composition_report_mix.json(reference_tables · RDKit 원소비)</span><span class="en" data-i>Original week-07 deck #11 (12-axis radar · measured 1.0 · ±10 % band) · values = composition_report_mix.json (reference_tables · RDKit element ratios)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 15 MAKE P11-2 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>11-2 · 만들어 보기</span><span class="en" data-i>11-2 · Try it</span></p>
+<div class="hrow"><span class="hico" data-ico="play"></span><h2 class="h"><span class="ko" data-i>만들어 보기 P11-2: 개수 역산 실행 → 개수표 → 오차 · 참조 비교 · 상자 판정</span><span class="en" data-i>Try it P11-2: run count back-calculation → count table → error · reference comparison · box verdict</span></h2></div>
+<div class="bd">
+<div class="make">
+<div class="left a" style="--d:1">
+<pre class="code"><span class="c"><span class="ko" data-i># 환경: mdai · week11 폴더에서 claude</span><span class="en" data-i># Env: mdai · run claude in the week11 folder</span></span>
+python3 scripts/composition_to_counts.py \
+   --sara 11,38,31,20 --tag mine
+<span class="c"># → out/composition_report_mine.json · out/mine.pdb</span></pre>
+<div class="prompt" data-id="P11-2"><span class="ko" data-i>scripts/composition_to_counts.py 를 내 SARA 측정값 --sara [11,38,31,20] (S · A · R · As wt%) --atoms 3000 --tag mine 으로 실행하고 out/composition_report_mine.json(13분자 개수표)을 읽어라. ① 분획별 목표 wt% 와 실제 wt% · 오차를 표로 정리하고 오차가 1 % 를 넘는 분획이 있으면 어느 분자의 개수를 ±1 바꾸면 줄어드는지 제안해라. ② H/C · S/C 를 reference_tables 의 AAA-1 · AAK-1 · AAM-1 과 비교해 내 조성이 어느 참조 바인더에 가까운지 한 줄로. ③ 상자 길이 L 과 원자 수가 W06 규칙(L/2 &gt; 12 Å · 수천 원자)에 맞는지 판정해라. 개수표 · 스크립트는 고치지 말고 제안만 써라. 항목은 @expected_output/composition_report_mix.json 과 대조하고, 결과는 out/P11-2_result.md 로 저장해라.</span><span class="en" data-i>Run scripts/composition_to_counts.py with my measured SARA --sara [11,38,31,20] (S · A · R · As wt%) --atoms 3000 --tag mine and read out/composition_report_mine.json (13-molecule count table). ① Tabulate target wt% vs. actual wt% and error per fraction; if any fraction has error above 1 %, suggest which molecule's count to change by ±1 to reduce it. ② In one line, compare H/C · S/C with AAA-1 · AAK-1 · AAM-1 in reference_tables to say which reference binder my composition is closest to. ③ Judge whether box length L and atom count satisfy the W06 rules (L/2 &gt; 12 Å · thousands of atoms). Do not edit the count table or scripts; write suggestions only. Check items against @expected_output/composition_report_mix.json and save the result to out/P11-2_result.md.</span></div>
+</div>
+<div class="expect a" style="--d:2">
+<h4><span class="tic" data-ico="table"></span><span class="ko" data-i>기대 결과 · 15/45/25/15 예시 실행값</span><span class="en" data-i>Expected output · 15/45/25/15 example run values</span></h4>
+<table class="t"><thead><tr><th><span class="ko" data-i>분획</span><span class="en" data-i>Fraction</span></th><th><span class="ko" data-i>목표</span><span class="en" data-i>Target</span></th><th><span class="ko" data-i>실제</span><span class="en" data-i>Actual</span></th><th><span class="ko" data-i>오차</span><span class="en" data-i>Error</span></th><th><span class="ko" data-i>개수</span><span class="en" data-i>Count</span></th></tr></thead><tbody>
+<tr><td><span class="ko" data-i>포화분 S</span><span class="en" data-i>Saturates S</span></td><td>15.0</td><td>14.8</td><td>−0.2</td><td>Squalane 3 · Hopane 3</td></tr>
+<tr><td><span class="ko" data-i>방향족 A</span><span class="en" data-i>Aromatics A</span></td><td>45.0</td><td>45.0</td><td>0.0</td><td>PHPN 9 · DOCHN 10</td></tr>
+<tr><td><span class="ko" data-i>수지 R</span><span class="en" data-i>Resins R</span></td><td>25.0</td><td>24.4</td><td>−0.6</td><td>Quin 2 · Pyrid 1 · Thio 1 · Benzo 5 · Trim 2</td></tr>
+<tr><td><span class="ko" data-i>아스팔텐 As</span><span class="en" data-i>Asphaltenes As</span></td><td>15.0</td><td>15.8</td><td>+0.8</td><td>Pyrrole 1 · Phenol 1 · Thio 1 · HighS13 1</td></tr></tbody></table>
+<div class="cb wrap"><span class="fc"><span class="ko" data-i><em>40</em> 분자</span><span class="en" data-i><em>40</em> molecules</span></span><span class="fc"><span class="ko" data-i><em>3,220</em> 원자</span><span class="en" data-i><em>3,220</em> atoms</span></span><span class="fc or">L <em>53.4</em> Å → L/2 26.7 &gt; 12 ✓</span><span class="fc bl"><span class="ko" data-i>H/C <em>1.423</em> · AAM-1 ↔ AAA-1 사이</span><span class="en" data-i>H/C <em>1.423</em> · between AAM-1 ↔ AAA-1</span></span></div>
+<p class="cap"><span class="ko" data-i>Packmol 통과 · 분자간 최소 거리 3.297 Å(tolerance 3.0) · 아스팔텐 4종 각 1개 이상 → 빈 분획 방지</span><span class="en" data-i>Packmol pass · min intermolecular distance 3.297 Å (tolerance 3.0) · at least 1 of each of the 4 asphaltene types → prevents an empty fraction</span></p>
+</div>
+</div>
+<div class="check a" style="--d:3"><p><span class="ko" data-i>제안이 「분자 1개 ±1」 수준인가 · 참조 바인더 비교에 H/C 숫자 근거가 있는가</span><span class="en" data-i>Is the suggestion at the "1 molecule ±1" level? Is the reference-binder comparison backed by H/C numbers?</span></p><p><span class="ko" data-i>L/2 &gt; 12 Å · 수천 원자 · 둘 중 하나라도 어긋나면 --atoms 상향</span><span class="en" data-i>L/2 &gt; 12 Å · thousands of atoms · if either fails, raise --atoms</span></p></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>week11/notebooks/02_composition_and_additives.ipynb · scripts/composition_to_counts.py · 지시문 원문 week11/prompts.md · P11-2</span><span class="en" data-i>week11/notebooks/02_composition_and_additives.ipynb · scripts/composition_to_counts.py · prompt source week11/prompts.md · P11-2</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 16 차시 11-3 -->
+<section class="slide v3 dark">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>차시 11-3 · 12.5분 · 영상 1편</span><span class="en" data-i>Session 11-3 · 12.5 min · 1 video</span></p>
+<div class="bd hub">
+<div class="hubc a" style="--d:0"><span class="hubic" data-ico="binary"></span><p class="hubk"><span class="ko" data-i>차시</span><span class="en" data-i>Session</span></p><p class="hubn">3</p><p class="hubt"><span class="ko" data-i>첨가제 라이브러리</span><span class="en" data-i>Additive library</span></p><p class="hubs"><span class="ko" data-i>SMILES 한 줄 → 기술자 벡터 → 탐색 변수</span><span class="en" data-i>One SMILES line → descriptor vector → search variable</span></p></div>
+<div class="hubr">
+<div class="it dark a" style="--d:1"><div class="ih"><span class="icb" data-ico="package-check"></span><div><p class="k"><span class="ko" data-i>이 차시에서 만들 것</span><span class="en" data-i>What we build in this session</span></p><h4><span class="ko" data-i>첨가제 기술자 표 23 + 1 (P11-3)</span><span class="en" data-i>Additive descriptor table 23 + 1 (P11-3)</span></h4></div></div><p><span class="ko" data-i>MW · logP · TPSA · 방향족 분율 · 회전결합 · 힘장 표시 · 함량 범위</span><span class="en" data-i>MW · logP · TPSA · aromatic fraction · rotatable bonds · force-field label · content range</span></p></div>
+<div class="it dark a" style="--d:2"><div class="ih"><span class="icb" data-ico="map"></span><div><p class="k"><span class="ko" data-i>강좌 안의 위치</span><span class="en" data-i>Where this fits</span></p><h4><span class="ko" data-i>첨가제 = W14 대리모델 입력 · W16 탐색 변수</span><span class="en" data-i>Additive = W14 surrogate-model input · W16 search variable</span></h4></div></div><p><span class="ko" data-i>바인더 분자와 같은 4단계(W06)로 셀 투입 · 힘장은 W08 라우팅</span><span class="en" data-i>Insert into cell by the same 4 steps as binder molecules (W06) · force field routed by W08</span></p></div>
+</div>
+</div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 17 ANIM 첨가제 카드 -->
+<section class="slide v3" data-src="07주차#13,07주차#14">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>11-3 · 어떻게</span><span class="en" data-i>11-3 · How</span></p>
+<div class="hrow"><span class="hico" data-ico="binary"></span><h2 class="h"><span class="ko" data-i>SMILES → 구조 → 기술자: 첨가제 한 종 = 문자열 1줄 + 숫자 5개 + 힘장 표시</span><span class="en" data-i>SMILES → structure → descriptors: one additive = 1 string + 5 numbers + force-field label</span></h2></div>
+<p class="sub"><span class="ko" data-i>문자열 입력 → 구조 작도 → 숫자 부착 · 21 ~ 23종 전부 같은 형식 · 라이브러리 한 줄 = 탐색 변수 한 점</span><span class="en" data-i>Enter string → draw structure → attach numbers · all 21 ~ 23 types share one format · one library row = one search-variable point</span></p>
+<div class="bd"><div class="emb" data-emb="addcards" data-dur="15" data-steps="5" data-labels="① SBS 세그먼트|② 아미도아민|③ 스테아르산|④ SDBS|⑤ 그래핀 판" data-labels-en="① SBS segment|② Amidoamine|③ Stearic acid|④ SDBS|⑤ Graphene sheet"></div></div>
+<div class="stepslot"></div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 07주차 덱 #13 · #14 · 수치 = week11/out/additive_library.csv (RDKit 2026.09 · 참고 사례(연구 플랫폼 결과) 첨가제 목록 23종)</span><span class="en" data-i>Original week-07 deck #13 · #14 · values = week11/out/additive_library.csv (RDKit 2026.09 · reference-case (research-platform result) additive list, 23 types)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 18 FIG 첨가제 4군 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>11-3 · 무엇</span><span class="en" data-i>11-3 · What</span></p>
+<div class="hrow"><span class="hico" data-ico="layers-3"></span><h2 class="h"><span class="ko" data-i>첨가제 4군 23종: 고분자 10 · 계면 6 · 왁스 3 · 나노 · 무기 4 · 힘장 2종류</span><span class="en" data-i>4 additive groups, 23 types: polymer 10 · interface 6 · wax 3 · nano · inorganic 4 · 2 force-field types</span></h2></div>
+<p class="sub"><span class="ko" data-i>군별 역할 · 힘장 · 함량 범위 상이 · 배합 범위 밖 wt% 는 탐색에서 제외(W16)</span><span class="en" data-i>Role · force field · content range differ by group · wt% outside the blending range is excluded from search (W16)</span></p>
+<div class="bd">
+<div class="grid c4">
+<div class="it a" style="--d:1"><div class="ih"><span class="icb" data-ico="spline"></span><div><p class="k"><span class="ko" data-i>고분자 개질제 · 10</span><span class="en" data-i>Polymer modifiers · 10</span></p><h4><span class="ko" data-i>SBS 4 · PE · PB · PI · 에폭시 · 리그닌 · 잔탄</span><span class="en" data-i>SBS 4 · PE · PB · PI · epoxy · lignin · xanthan</span></h4></div></div><p><span class="ko" data-i>탄성 회복 · 고온 강성 · MW 300 ~ 3,021</span><span class="en" data-i>Elastic recovery · high-T stiffness · MW 300 ~ 3,021</span></p><span class="fc or">gaff2</span></div>
+<div class="it a" style="--d:2"><div class="ih"><span class="icb" data-ico="link"></span><div><p class="k"><span class="ko" data-i>계면 · 부착 증진 · 6</span><span class="en" data-i>Interface · adhesion promoters · 6</span></p><h4><span class="ko" data-i>아민 4 · 유화제 2</span><span class="en" data-i>Amines 4 · emulsifiers 2</span></h4></div></div><p><span class="ko" data-i>계면 박리 저항 · N 1~3 · TPSA 26 ~ 67</span><span class="en" data-i>Stripping resistance · N 1~3 · TPSA 26 ~ 67</span></p><span class="fc or"><span class="ko" data-i>gaff2 (+ 계면은 W08 라우팅)</span><span class="en" data-i>gaff2 (+ interface routed by W08)</span></span></div>
+<div class="it a" style="--d:3"><div class="ih"><span class="icb" data-ico="flame"></span><div><p class="k"><span class="ko" data-i>왁스 · 상변화 · 3</span><span class="en" data-i>Wax · phase change · 3</span></p><h4><span class="ko" data-i>팔미트산 · 스테아르산 · 장쇄 알칸</span><span class="en" data-i>Palmitic acid · stearic acid · long-chain alkane</span></h4></div></div><p><span class="ko" data-i>온도 조절 · 작업성 · MW 256 ~ 395</span><span class="en" data-i>Temperature control · workability · MW 256 ~ 395</span></p><span class="fc or">gaff2</span></div>
+<div class="it hot a" style="--d:4"><div class="ih"><span class="icb" data-ico="gem"></span><div><p class="k"><span class="ko" data-i>나노 · 무기 · 4</span><span class="en" data-i>Nano · inorganic · 4</span></p><h4><span class="ko" data-i>SiO₂ · 나노클레이 · CNT · 그래핀</span><span class="en" data-i>SiO₂ · nanoclay · CNT · graphene</span></h4></div></div><p><span class="ko" data-i>강성 · 열전도 · CNT · 그래핀 = 방향족 1.0</span><span class="en" data-i>Stiffness · thermal conductivity · CNT · graphene = aromatic 1.0</span></p><span class="fc dk"><span class="ko" data-i>clayff(SiO₂ · 클레이) · gaff2(탄소)</span><span class="en" data-i>clayff (SiO₂ · clay) · gaff2 (carbon)</span></span></div>
+</div>
+<div class="foot a" style="--d:4"><span class="ko" data-i>한 줄 = 이름 · SMILES · 기술자 · 힘장 · 함량 범위 · <b>힘장 열이 비면 W08 라우팅 blocked</b> · 나노클레이 = 분자량만(나머지 「확인 필요」 표시)</span><span class="en" data-i>One row = name · SMILES · descriptors · force field · content range · <b>if the force-field column is empty, W08 routing is blocked</b> · nanoclay = molecular weight only (rest marked "to be confirmed")</span></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>참고 사례(연구 플랫폼 결과) 첨가제 목록 23종 · 수치 = week11/out/additive_library.csv · 원본 07주차 덱 #13</span><span class="en" data-i>Reference-case (research-platform result) additive list, 23 types · values = week11/out/additive_library.csv · original week-07 deck #13</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 19 FIG 4단계 -->
+<section class="slide v3" data-src="07주차#14">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>11-3 · 어떻게</span><span class="en" data-i>11-3 · How</span></p>
+<div class="hrow"><span class="hico" data-ico="route"></span><h2 class="h"><span class="ko" data-i>첨가제 4단계 = 바인더와 동일: SMILES → 3D → 타이핑 → Packmol</span><span class="en" data-i>Additive 4 steps = same as binder: SMILES → 3D → typing → Packmol</span></h2></div>
+<p class="sub"><span class="ko" data-i>새 분자 = 같은 절차 · W04 타이핑 · W06 Packmol · W08 라우팅을 그대로 · 바뀌는 것은 SMILES 한 줄과 함량</span><span class="en" data-i>New molecule = same procedure · W04 typing · W06 Packmol · W08 routing as is · only the SMILES line and content change</span></p>
+<div class="bd">
+<div class="exf a" style="--d:1">
+<div class="exs"><span class="exi" data-ico="braces"></span><div><h4>① SMILES</h4><p><span class="ko" data-i>라이브러리 CSV 한 줄</span><span class="en" data-i>One library CSV row</span></p></div></div><span class="exa"></span>
+<div class="exs"><span class="exi" data-ico="box"></span><div><h4><span class="ko" data-i>② 3D 좌표</span><span class="en" data-i>② 3D coordinates</span></h4><p><span class="ko" data-i>RDKit 임베딩 + MMFF</span><span class="en" data-i>RDKit embedding + MMFF</span></p></div></div><span class="exa"></span>
+<div class="exs"><span class="exi" data-ico="hash"></span><div><h4><span class="ko" data-i>③ 타이핑</span><span class="en" data-i>③ Typing</span></h4><p>antechamber · GAFF2 · AM1-BCC (W04)</p></div></div><span class="exa"></span>
+<div class="exs hot"><span class="exi" data-ico="boxes"></span><div><h4>④ Packmol</h4><p><span class="ko" data-i>바인더 40분자 + 첨가제 n개 (W06)</span><span class="en" data-i>Binder 40 molecules + n additives (W06)</span></p></div></div>
+</div>
+<div class="row fill">
+<pre class="code fill" style="flex:1"><span class="c"><span class="ko" data-i># scripts/additive_library.py 의 핵심 6줄 (RDKit)</span><span class="en" data-i># Core 6 lines of scripts/additive_library.py (RDKit)</span></span>
+mol = Chem.AddHs(Chem.MolFromSmiles(smiles))
+AllChem.EmbedMolecule(mol, randomSeed=7)
+AllChem.MMFFOptimizeMolecule(mol)
+desc = dict(MW=Descriptors.MolWt(mol), logP=Crippen.MolLogP(mol),
+            TPSA=rdMolDescriptors.CalcTPSA(mol))
+Chem.MolToPDBFile(mol, f"out/pdb/{name}.pdb")  <span class="c"># → Packmol</span></pre>
+<div class="col" style="width:620px;flex:none">
+<div class="it a" style="--d:2"><div class="ih"><span class="icb" data-ico="calculator"></span><div><h4><span class="ko" data-i>함량 wt% → 개수</span><span class="en" data-i>Content wt% → count</span></h4></div></div><p><span class="ko" data-i>첨가제 3 wt% × 바인더 총질량 ÷ MW → 반올림 · 12장과 같은 역산 · 바인더 40분자(18,100 g/mol)에 SBS 세그먼트(1,412) 3 wt% ≈ 0.4개 → 셀 확대</span><span class="en" data-i>Additive 3 wt% × total binder mass ÷ MW → round · same back-calculation as slide 12 · 3 wt% of SBS segment (1,412) in 40 binder molecules (18,100 g/mol) ≈ 0.4 molecules → enlarge cell</span></p></div>
+<div class="it warm a" style="--d:3"><p><span class="ko" data-i>힘장 표시가 <b>gaff2 / clayff</b> 로 적혀 있어야 W08 라우팅이 통과 · 비어 있으면 blocked</span><span class="en" data-i>Force-field label must be written as <b>gaff2 / clayff</b> for W08 routing to pass · blocked if empty</span></p></div>
+</div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 07주차 덱 #14 · 전체 코드 = week11/scripts/additive_library.py · composition_to_counts.py</span><span class="en" data-i>Original week-07 deck #14 · full code = week11/scripts/additive_library.py · composition_to_counts.py</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 20 TWEAK 아스팔텐 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>11-3 · 바꿔 보기</span><span class="en" data-i>11-3 · Try changing</span></p>
+<div class="hrow"><span class="hico" data-ico="git-compare"></span><h2 class="h"><span class="ko" data-i>아스팔텐 15 ↔ 25 wt%: As 4 → 6 · R 11 → 6 · H/C 1.423 → 1.441</span><span class="en" data-i>Asphaltene 15 ↔ 25 wt%: As 4 → 6 · R 11 → 6 · H/C 1.423 → 1.441</span></h2></div>
+<p class="sub"><span class="ko" data-i>같은 3,000원자 규모 · 분획 두 개만 맞바꿈 · 노화(아스팔텐 ↑)의 조성 치환과 같은 방향 · 물성 변화는 W09 에서 계산</span><span class="en" data-i>Same 3,000-atom scale · only two fractions swapped · same direction as composition substitution for aging (asphaltene ↑) · property change computed in W09</span></p>
+<div class="bd">
+<div class="tweak">
+<div class="pane before a" style="--d:1"><h3><span class="tic" data-ico="minus"></span><span class="ko" data-i>전 · S 15 · A 45 · R 25 · As 15</span><span class="en" data-i>Before · S 15 · A 45 · R 25 · As 15</span></h3>
+<div class="cb"><span class="fc gr">S <em>6</em></span><span class="fc bl">A <em>19</em></span><span class="fc or">R <em>11</em></span><span class="fc dk">As <em>4</em></span><span class="tot nosum"><span class="ko" data-i>40 분자</span><span class="en" data-i>40 molecules</span></span></div>
+<div class="bars">
+<div class="bar"><div class="l"><span class="ko" data-i>아스팔텐<small>Pyrrole · Phenol · Thio · HighS13</small></span><span class="en" data-i>Asphaltene<small>Pyrrole · Phenol · Thio · HighS13</small></span></div><div class="b dk" style="width:120px"></div><div class="v nosum">1 · 1 · 1 · 1</div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>수지<small>Quin · Pyrid · Thio · Benzo · Trim</small></span><span class="en" data-i>Resin<small>Quin · Pyrid · Thio · Benzo · Trim</small></span></div><div class="b" style="width:330px"></div><div class="v nosum">2 · 1 · 1 · 5 · 2</div></div>
+</div>
+<div class="n md nosum">H/C 1.423 · f_a 0.363 · L 53.4 Å</div>
+<p class="cap"><span class="ko" data-i>3,220원자 · wt% 오차 ≤ 0.8</span><span class="en" data-i>3,220 atoms · wt% error ≤ 0.8</span></p></div>
+<div class="pane after a" style="--d:2"><h3><span class="tic" data-ico="plus"></span><span class="ko" data-i>후 · S 15 · A 45 · R 15 · As 25</span><span class="en" data-i>After · S 15 · A 45 · R 15 · As 25</span></h3>
+<div class="cb"><span class="fc gr">S <em>6</em></span><span class="fc bl">A <em>18</em></span><span class="fc or">R <em>6</em></span><span class="fc dk">As <em>6</em></span><span class="tot nosum"><span class="ko" data-i>36 분자</span><span class="en" data-i>36 molecules</span></span></div>
+<div class="bars">
+<div class="bar"><div class="l"><span class="ko" data-i>아스팔텐<small>Pyrrole · Phenol · Thio · HighS13</small></span><span class="en" data-i>Asphaltene<small>Pyrrole · Phenol · Thio · HighS13</small></span></div><div class="b dk" style="width:180px"></div><div class="v nosum">1 · 1 · 2 · 2</div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>수지<small>Quin · Pyrid · Thio · Benzo · Trim</small></span><span class="en" data-i>Resin<small>Quin · Pyrid · Thio · Benzo · Trim</small></span></div><div class="b" style="width:180px"></div><div class="v nosum">1 · 1 · 1 · 2 · 1</div></div>
+</div>
+<div class="n md nosum">H/C 1.441 · f_a 0.349 · L 52.6 Å</div>
+<p class="cap"><span class="ko" data-i>3,106원자 · wt% 오차 ≤ 0.5 · 무거운 분자 증가 → 분자 수 감소</span><span class="en" data-i>3,106 atoms · wt% error ≤ 0.5 · heavier molecules increase → fewer molecules</span></p></div>
+</div>
+<div class="check a" style="--d:3"><p><span class="ko" data-i>12장 슬라이더에서 As 25 · R 15 로 → 같은 개수표가 나오는지</span><span class="en" data-i>Set As 25 · R 15 on the slide 12 slider → does the same count table appear?</span></p><p><span class="ko" data-i>스크립트</span><span class="en" data-i>Script</span> <span class="file">--sara 15,45,15,25 --tag asp25</span> <span class="ko" data-i>→ H/C · L 비교</span><span class="en" data-i>→ compare H/C · L</span></p></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>수치 = week11/out/composition_report_mix.json · composition_report_asp25.json (같은 알고리즘 · --atoms 3000)</span><span class="en" data-i>Values = week11/out/composition_report_mix.json · composition_report_asp25.json (same algorithm · --atoms 3000)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 21 MAKE P11-3 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>11-3 · 만들어 보기</span><span class="en" data-i>11-3 · Try it</span></p>
+<div class="hrow"><span class="hico" data-ico="pencil-ruler"></span><h2 class="h"><span class="ko" data-i>만들어 보기 P11-3: 내 첨가제 SMILES 1행 추가 · 기술자 · 힘장 · 함량</span><span class="en" data-i>Try it P11-3: add 1 row for my additive SMILES · descriptors · force field · content</span></h2></div>
+<div class="bd">
+<div class="make">
+<div class="left a" style="--d:1">
+<pre class="code"><span class="c"><span class="ko" data-i># 환경: mdai · week11 폴더에서 claude</span><span class="en" data-i># Env: mdai · run claude in the week11 folder</span></span>
+python3 scripts/additive_library.py
+<span class="c"><span class="ko" data-i># → out/additive_library.csv (23행)</span><span class="en" data-i># → out/additive_library.csv (23 rows)</span></span>
+<span class="c"><span class="ko" data-i># 1행 추가(승인) → 스크립트 재실행 → 기술자 재계산</span><span class="en" data-i># Add 1 row (approve) → rerun script → recompute descriptors</span></span></pre>
+<div class="prompt" data-id="P11-3"><span class="ko" data-i>@out/additive_library.csv 의 열 이름과 앞 3행을 읽어라(없으면 scripts/additive_library.py 를 먼저 실행). 내 첨가제 [이름: 폴리인산 PPA / SMILES: OP(=O)(O)OP(=O)(O)O] 를 같은 형식의 1행으로 만들어라 · 열: additive_id · name · group(고분자 개질제 / 계면 · 부착 증진 / 왁스 · 상변화 / 나노 · 무기 중) · formula · MW · logP · TPSA · aromatic_C_frac · polar_atoms · ff(gaff2 / clayff / 확인 필요) · wt_range(실무 배합 범위 · 출처 없으면 「확인 필요」). 기술자 값은 RDKit 으로 계산해야 하니 네가 추정한 값에는 「추정」을 붙이고, 다시 계산할 명령 한 줄을 끝에 써라. 결과는 out/P11-3_result.md 로 저장하고, data/ 파일 수정은 내 승인 뒤에만 해라.</span><span class="en" data-i>Read the column names and first 3 rows of @out/additive_library.csv (if missing, run scripts/additive_library.py first). Make my additive [name: polyphosphoric acid PPA / SMILES: OP(=O)(O)OP(=O)(O)O] into 1 row in the same format · columns: additive_id · name · group (one of polymer modifier / interface · adhesion promoter / wax · phase change / nano · inorganic) · formula · MW · logP · TPSA · aromatic_C_frac · polar_atoms · ff (gaff2 / clayff / to be confirmed) · wt_range (practical blending range · "to be confirmed" if no source). Descriptor values must be computed with RDKit, so tag values you estimated with "estimate", and write one command line to recompute at the end. Save the result to out/P11-3_result.md, and modify data/ files only after my approval.</span></div>
+</div>
+<div class="expect a" style="--d:2">
+<h4><span class="tic" data-ico="table"></span><span class="ko" data-i>기대 결과 · CSV 1행 + 재계산 명령</span><span class="en" data-i>Expected output · 1 CSV row + recompute command</span></h4>
+<table class="t"><thead><tr><th>additive_id</th><th>group</th><th>formula</th><th>MW</th><th>ff</th><th>wt_range</th></tr></thead><tbody>
+<tr><td>Stearic Acid</td><td><span class="ko" data-i>왁스 · 상변화</span><span class="en" data-i>Wax · phase change</span></td><td>C18H36O2</td><td>284.5</td><td>gaff2</td><td> · </td></tr>
+<tr><td>OleylAmidoamine</td><td><span class="ko" data-i>계면 · 부착</span><span class="en" data-i>Interface · adhesion</span></td><td>C22H45N3O</td><td>367.6</td><td>gaff2</td><td> · </td></tr>
+<tr class="hl"><td><span class="ko" data-i>PPA (내 행)</span><span class="en" data-i>PPA (my row)</span></td><td><span class="ko" data-i>계면 (추정)</span><span class="en" data-i>Interface (estimate)</span></td><td>H4O7P2</td><td><span class="ko" data-i>178 (추정)</span><span class="en" data-i>178 (estimate)</span></td><td><span class="ko" data-i>「확인 필요」 표시</span><span class="en" data-i>Marked "to be confirmed"</span></td><td><span class="ko" data-i>「확인 필요」 표시</span><span class="en" data-i>Marked "to be confirmed"</span></td></tr></tbody></table>
+<pre class="code"><span class="c"><span class="ko" data-i># 다시 계산 — 받은 행을 data/additives_comid.csv 에 추가한 뒤</span><span class="en" data-i># Recompute — after adding the received row to data/additives_comid.csv</span></span>
+python3 scripts/additive_library.py   <span class="c"><span class="ko" data-i># 「추정」 값을 RDKit 값으로 교체</span><span class="en" data-i># Replace "estimate" values with RDKit values</span></span></pre>
+<p class="cap"><span class="ko" data-i>인(P) = GAFF2 타입 없음 가능 → ff 「확인 필요」 표시가 정상 · W08 라우팅에서 blocked 판정</span><span class="en" data-i>Phosphorus (P) = may have no GAFF2 type → ff marked "to be confirmed" is normal · judged blocked in W08 routing</span></p>
+</div>
+</div>
+<div class="check a" style="--d:3"><p><span class="ko" data-i>ff 열이 비어 있지 않은가(gaff2 · clayff · 확인 필요 중 하나)</span><span class="en" data-i>Is the ff column non-empty (one of gaff2 · clayff · to be confirmed)?</span></p><p><span class="ko" data-i>「추정」 · 「확인 필요」 표시 · 다시 계산할 명령이 additive_library.py 를 가리키는가</span><span class="en" data-i>Are "estimate" · "to be confirmed" marks present, and does the recompute command point to additive_library.py?</span></p></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>week11/scripts/additive_library.py · 지시문 원문 week11/prompts.md · P11-3</span><span class="en" data-i>week11/scripts/additive_library.py · prompt source week11/prompts.md · P11-3</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 22 차시 11-4 -->
+<section class="slide v3 dark">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>차시 11-4 · 12분 · 영상 1편</span><span class="en" data-i>Session 11-4 · 12 min · 1 video</span></p>
+<div class="bd hub">
+<div class="hubc a" style="--d:0"><span class="hubic" data-ico="hourglass"></span><p class="hubk"><span class="ko" data-i>차시</span><span class="en" data-i>Session</span></p><p class="hubn">4</p><p class="hubt"><span class="ko" data-i>노화와 점탄성 지표</span><span class="en" data-i>Aging and viscoelastic indicators</span></p><p class="hubs"><span class="ko" data-i>조성 치환 · SARA 이동 · MD ↔ 실험</span><span class="en" data-i>Composition substitution · SARA shift · MD ↔ experiment</span></p></div>
+<div class="hubr">
+<div class="it dark a" style="--d:1"><div class="ih"><span class="icb" data-ico="package-check"></span><div><p class="k"><span class="ko" data-i>이 차시에서 만들 것</span><span class="en" data-i>What we build in this session</span></p><h4><span class="ko" data-i>노화 치환 표 aging_table.csv</span><span class="en" data-i>Aging substitution table aging_table.csv</span></h4></div></div><p><span class="ko" data-i>같은 골격 U → S → L · O 수 · 분자량 · TPSA 변화 10행 (노트북 01)</span><span class="en" data-i>Same skeleton U → S → L · changes in O count · molecular weight · TPSA, 10 rows (notebook 01)</span></p></div>
+<div class="it dark a" style="--d:2"><div class="ih"><span class="icb" data-ico="map"></span><div><p class="k"><span class="ko" data-i>강좌 안의 위치</span><span class="en" data-i>Where this fits</span></p><h4><span class="ko" data-i>노화 전후 = W16 비교 조건 · 지표는 상대 비교</span><span class="en" data-i>Before/after aging = W16 comparison condition · indicators are relative comparison</span></h4></div></div><p><span class="ko" data-i>MD 시간 창(ns) ≠ DSR 주파수 → 절대값 대조는 W16 마스터커브에서</span><span class="en" data-i>MD time window (ns) ≠ DSR frequency → absolute-value comparison in W16 master curve</span></p></div>
+</div>
+</div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 23 ANIM 노화 전후 -->
+<section class="slide v3" data-src="07주차#19">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>11-4 · 어떻게</span><span class="en" data-i>11-4 · How</span></p>
+<div class="hrow"><span class="hico" data-ico="refresh-cw"></span><h2 class="h"><span class="ko" data-i>노화 = 조성 치환: AS-Thio U → S → L · O 0 → 2 → 5 · MW 707 → 779</span><span class="en" data-i>Aging = composition substitution: AS-Thio U → S → L · O 0 → 2 → 5 · MW 707 → 779</span></h2></div>
+<p class="sub"><span class="ko" data-i>같은 골격에 카보닐(C=O) · 술폭사이드(S=O) 부가 · 극성(TPSA) 증가 · 분자량 증가 · 포화분 2종은 변이 없음</span><span class="en" data-i>Add carbonyl (C=O) · sulfoxide (S=O) to the same skeleton · polarity (TPSA) up · molecular weight up · the 2 saturates are unchanged</span></p>
+<div class="bd"><div class="emb" data-emb="aging" data-dur="12" data-steps="3" data-labels="① U 비노화|② S 단기 (RTFOT)|③ L 장기 (PAV)" data-labels-en="① U unaged|② S short-term (RTFOT)|③ L long-term (PAV)"></div></div>
+<div class="stepslot"></div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 07주차 덱 #19 · 참고 사례(연구 플랫폼 결과) 노화 변이 분자(S-/L- 세트) · 수치 = week11/out/aging_table.csv (RDKit)</span><span class="en" data-i>Original week-07 deck #19 · reference-case (research-platform result) aging variant molecules (S-/L- set) · values = week11/out/aging_table.csv (RDKit)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 24 ANIM SARA 이동 -->
+<section class="slide v3" data-src="07주차#9,07주차#10">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>11-4 · 무엇</span><span class="en" data-i>11-4 · What</span></p>
+<div class="hrow"><span class="hico" data-ico="trending-up"></span><h2 class="h"><span class="ko" data-i>노화의 분획 이동 A → R → As: 수지 껍질 ↓ · 응집체 ↑ → 강성 · 취성 ↑</span><span class="en" data-i>Aging fraction shift A → R → As: resin shell ↓ · aggregates ↑ → stiffness · brittleness ↑</span></h2></div>
+<p class="sub"><span class="ko" data-i>막대 이동 = 오른쪽(극성 · 분자량 큰 쪽) · 콜로이드 모형: 껍질 박화 · 코어 응집 · 숫자는 측정 예에서 방향만</span><span class="en" data-i>Bar shift = to the right (polar · heavy side) · colloidal model: shell thins · core aggregates · numbers show direction only from the measured example</span></p>
+<div class="bd"><div class="emb" data-emb="sarashift" data-dur="10" data-steps="3" data-labels="① 비노화|② 단기 노화|③ 장기 노화" data-labels-en="① Unaged|② Short-term aging|③ Long-term aging"></div></div>
+<div class="stepslot"></div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 07주차 덱 #9(콜로이드 모형 · 노화 = A → R → As 이동) · #10 · 분획 변화량은 바인더마다 다름 · 방향만 표시</span><span class="en" data-i>Original week-07 deck #9 (colloidal model · aging = A → R → As shift) · #10 · fraction change differs by binder · direction only</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 25 FIG 노화 모사 2방식 + 지표 -->
+<section class="slide v3" data-src="07주차#19">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>11-4 · 어떻게</span><span class="en" data-i>11-4 · How</span></p>
+<div class="hrow"><span class="hico" data-ico="git-fork"></span><h2 class="h"><span class="ko" data-i>노화 모사 2방식 = 조성 치환(저비용) · 반응 모사(ReaxFF) + 지표 3쌍</span><span class="en" data-i>2 aging simulation methods = composition substitution (low cost) · reaction simulation (ReaxFF) + 3 indicator pairs</span></h2></div>
+<p class="sub"><span class="ko" data-i>이 강좌는 조성 치환 · 조성 변수와 직접 연결 · W16 의 비교 조건 · 반응 기작은 W12 ReaxFF</span><span class="en" data-i>This course uses composition substitution · directly linked to composition variables · W16 comparison condition · reaction mechanism in W12 ReaxFF</span></p>
+<div class="bd">
+<div class="row">
+<div class="col" style="width:600px;flex:none">
+<div class="it hot a" style="--d:1"><div class="ih"><span class="icb" data-ico="refresh-cw"></span><div><p class="k"><span class="ko" data-i>① 조성 치환 · 고전 힘장</span><span class="en" data-i>① Composition substitution · classical force field</span></p><h4><span class="ko" data-i>U → S → L 분자로 바꿔 넣기</span><span class="en" data-i>Swap in U → S → L molecules</span></h4></div></div><p><span class="ko" data-i>케톤 · 술폭사이드 도입 · 아스팔텐 ↑ · 저비용 · <b>이 강좌의 방식</b></span><span class="en" data-i>Introduce ketone · sulfoxide · asphaltene ↑ · low cost · <b>this course's method</b></span></p></div>
+<div class="it a" style="--d:2"><div class="ih"><span class="icb" data-ico="zap"></span><div><p class="k"><span class="ko" data-i>② 반응 모사 · ReaxFF</span><span class="en" data-i>② Reaction simulation · ReaxFF</span></p><h4><span class="ko" data-i>산소 분위기에서 결합 생성 · 절단</span><span class="en" data-i>Bond formation · cleavage in oxygen atmosphere</span></h4></div></div><p><span class="ko" data-i>고비용 · 소규모 계의 기작 확인에만 · W12</span><span class="en" data-i>High cost · only for checking mechanisms in small systems · W12</span></p></div>
+</div>
+<table class="t" style="flex:1"><thead><tr><th><span class="ko" data-i>노화 지표</span><span class="en" data-i>Aging indicator</span></th><th><span class="ko" data-i>MD 에서 보는 값</span><span class="en" data-i>Value seen in MD</span></th><th><span class="ko" data-i>실험 대응</span><span class="en" data-i>Experimental counterpart</span></th></tr></thead><tbody>
+<tr><td><span class="ko" data-i>경화</span><span class="en" data-i>Hardening</span></td><td><span class="ko" data-i>점도 · CED ↑ · 확산 ↓ (W09)</span><span class="en" data-i>Viscosity · CED ↑ · diffusion ↓ (W09)</span></td><td>DSR G*</td></tr>
+<tr><td><span class="ko" data-i>취성화</span><span class="en" data-i>Embrittlement</span></td><td><span class="ko" data-i>Tg ↑ · 저온 완화 지연 (W09)</span><span class="en" data-i>Tg ↑ · delayed low-T relaxation (W09)</span></td><td><span class="ko" data-i>BBR 크리프 강성 S</span><span class="en" data-i>BBR creep stiffness S</span></td></tr>
+<tr><td><span class="ko" data-i>응집 구조</span><span class="en" data-i>Aggregate structure</span></td><td><span class="ko" data-i>적층 크기 · RDF 첫 피크 (W09)</span><span class="en" data-i>Stack size · RDF first peak (W09)</span></td><td><span class="ko" data-i>SARA · 현미경</span><span class="en" data-i>SARA · microscopy</span></td></tr></tbody></table>
+</div>
+<div class="foot a" style="--d:3"><span class="ko" data-i>두 조성을 <b>같은 프로토콜</b>로 계산 · 차이만 비교 · Δ(점도 · CED · Tg) 가 지표</span><span class="en" data-i>Compute two compositions with the <b>same protocol</b> · compare differences only · Δ(viscosity · CED · Tg) is the indicator</span></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 07주차 덱 #19</span><span class="en" data-i>Original week-07 deck #19</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 26 FIG 점탄성 · 점착 지표 -->
+<section class="slide v3" data-min="2.5" data-src="07주차#20">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>11-4 · 확인</span><span class="en" data-i>11-4 · Check</span></p>
+<div class="hrow"><span class="hico" data-ico="activity"></span><h2 class="h"><span class="ko" data-i>지표 3 = G(t) · G*(ω) · W_sep: MD 시간 창 ns ↔ 실험 · 상대 비교</span><span class="en" data-i>3 indicators = G(t) · G*(ω) · W_sep: MD time window ns ↔ experiment · relative comparison</span></h2></div>
+<p class="sub"><span class="ko" data-i>MD 는 ns · DSR 은 0.1 ~ 100 rad/s · 시간 축에서 수 자릿수 차 · 절대값 대조는 W16 마스터커브(WLF) 에서</span><span class="en" data-i>MD is ns · DSR is 0.1 ~ 100 rad/s · several orders apart on the time axis · absolute-value comparison in W16 master curve (WLF)</span></p>
+<div class="bd">
+<div class="grid c3">
+<div class="it a" style="--d:1"><div class="ih"><span class="icb" data-ico="trending-down"></span><div><p class="k"><span class="ko" data-i>응력 완화</span><span class="en" data-i>Stress relaxation</span></p><h4>G(t) = σ(t)/γ₀</h4></div></div><p><span class="ko" data-i>계단 변형 후 응력 감쇠 · 완화 스펙트럼으로 변환 · MD 에서 직접</span><span class="en" data-i>Stress decay after step strain · convert to relaxation spectrum · directly in MD</span></p></div>
+<div class="it a" style="--d:2"><div class="ih"><span class="icb" data-ico="waves"></span><div><p class="k"><span class="ko" data-i>진동 전단</span><span class="en" data-i>Oscillatory shear</span></p><h4>G*(ω) · δ</h4></div></div><p><span class="ko" data-i>주파수 스윕 = 고비용 → 시간–온도 중첩(TTS)으로 보완</span><span class="en" data-i>Frequency sweep = high cost → complemented by time–temperature superposition (TTS)</span></p></div>
+<div class="it a" style="--d:3"><div class="ih"><span class="icb" data-ico="unlink"></span><div><p class="k"><span class="ko" data-i>점착 · 인발</span><span class="en" data-i>Adhesion · pull-out</span></p><h4><span class="ko" data-i>W_sep · 응력–변위 곡선</span><span class="en" data-i>W_sep · stress–displacement curve</span></h4></div></div><p><span class="ko" data-i>계면 인장(W10) · 노화 · 첨가제 전후 비교</span><span class="en" data-i>Interface tension (W10) · before/after aging · additive comparison</span></p></div>
+</div>
+<div class="figw white" style="height:200px"><svg viewBox="0 0 1500 180" class="cfig">
+<line x1="80" y1="100" x2="1440" y2="100" stroke="#6E655C" stroke-width="3"/>
+<g class="cfm" text-anchor="middle" fill="#4A4540"><text x="80" y="140">10⁻¹²</text><text x="300" y="140">10⁻⁹</text><text x="520" y="140">10⁻⁶</text><text x="740" y="140">10⁻³</text><text x="960" y="140">10⁰</text><text x="1180" y="140">10³ s</text></g>
+<rect x="80" y="60" width="300" height="30" rx="8" fill="#E37F1A"/><text x="230" y="48" text-anchor="middle" class="cfh" font-size="20"><tspan class="ko" data-i>MD 시간 창 · fs ~ 수십 ns</tspan><tspan class="en" data-i>MD time window · fs ~ tens of ns</tspan></text>
+<rect x="840" y="60" width="440" height="30" rx="8" fill="#4F7FB0"/><text x="1060" y="48" text-anchor="middle" class="cfh" font-size="20" fill="#4F7FB0">DSR 0.1 ~ 100 rad/s · BBR 60 s · 240 s</text>
+<line class="tl" x1="380" y1="75" x2="840" y2="75" stroke-width="4" stroke-dasharray="12 8"/><text x="610" y="170" text-anchor="middle" class="cfs"><tspan class="ko" data-i>사이가 수 자릿수 → 절대값 대신 조성 간 상대 비교 · 경향 일치 · 정량 대조 = W16</tspan><tspan class="en" data-i>Several orders apart → relative comparison between compositions instead of absolute values · trend agreement · quantitative comparison = W16</tspan></text>
+</svg></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 07주차 덱 #20 · #37 · 실측 마스터커브(WLF) 대비 Δ ≈ 4.7 decade · W16</span><span class="en" data-i>Original week-07 deck #20 · #37 · Δ ≈ 4.7 decades versus measured master curve (WLF) · W16</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 27 다음 주차로 -->
+<section class="slide v3 accent">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>다음 주차로 · W12 시멘트</span><span class="en" data-i>Next week · W12 Cement</span></p>
+<div class="hrow"><span class="hico" data-ico="arrow-right"></span><h2 class="h"><span class="ko" data-i>오늘의 산출물 3: 개수표 · 첨가제 표 · 노화 치환 표 → W14 · W16</span><span class="en" data-i>Today's 3 deliverables: count table · additive table · aging substitution table → W14 · W16</span></h2></div>
+<p class="sub"><span class="ko" data-i>SARA = 용해도 분류 · 13분자 개수 벡터 = 설계 변수 · 첨가제 = 기술자 벡터 · 노화 = 조성 치환 · 지표는 상대 비교</span><span class="en" data-i>SARA = solubility classes · 13-molecule count vector = design variable · additive = descriptor vector · aging = composition substitution · indicators are relative comparison</span></p>
+<div class="bd">
+<div class="lines">
+<div class="ln a" style="--d:1"><span class="nn">01</span><div><h4><span class="ko" data-i>산출물</span><span class="en" data-i>Deliverables</span></h4><p><span class="file">out/composition_report_mine.json</span> · <span class="file">additive_library.csv</span><span class="ko" data-i>(+1행) ·</span><span class="en" data-i>(+1 row) ·</span> <span class="file">aging_table.csv</span> · P11-1 ~ P11-3</p></div></div>
+<div class="ln a" style="--d:2"><span class="nn">02</span><div><h4><span class="ko" data-i>다음 주 W12 시멘트</span><span class="en" data-i>Next week W12 Cement</span></h4><p><span class="ko" data-i>클링커 4상(W01 14장) → 수화 · ReaxFF 반응 힘장(결합 차수) · C-S-H 층상 구조 · 준비물 없음</span><span class="en" data-i>4 clinker phases (W01 slide 14) → hydration · ReaxFF reactive force field (bond order) · C-S-H layered structure · no prerequisites</span></p></div></div>
+<div class="ln a" style="--d:3"><span class="nn">03</span><div><h4><span class="ko" data-i>못 끝냈다면</span><span class="en" data-i>If not finished</span></h4><p><span class="file">week11/expected_output/</span> <span class="ko" data-i>의 개수표 · 라이브러리로 W12 · W14 진행 가능</span><span class="en" data-i>'s count table · library let you proceed with W12 · W14</span></p></div></div>
+<div class="ln a" style="--d:4"><span class="nn">04</span><div><h4><span class="ko" data-i>퀴즈 · 용어 · 보존 문서</span><span class="en" data-i>Quiz · terms · preserved documents</span></h4><p><span class="file">week11/quiz.md</span> <span class="ko" data-i>5문항 ·</span><span class="en" data-i>5 questions ·</span> <span class="file">GLOSSARY.md</span> · <span class="file">docs/case_wet_bulk.md</span> · <span class="file">docs/rheology_notes.md</span></p></div></div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>M3 세 번째 주 · 다음 주 = 시멘트(M3 네 번째) · 그 다음 = M4 기계학습</span><span class="en" data-i>Third week of M3 · next week = cement (fourth of M3) · then = M4 machine learning</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<script src="../../common/icons.js"></script>
+<script src="../../common/deck.js"></script>
+<script>
+/* ===== W11 v3 EMB · 참조 덱 방식(시간 함수 SVG 문자열) · 분자 그림 = 저장소 mol2d.json(RDKit 2D 좌표) ===== */
+var MOL2D = {"SA-Hopane":{"a":[[0.0,0.0,"C",0,0],[0.076,0.062,"C",0,0],[0.091,0.25,"C",0,0],[0.167,0.313,"C",0,0],[0.183,0.501,"C",0,0],[0.259,0.563,"C",0,0],[0.274,0.751,"C",0,0],[0.214,0.877,"C",0,0],[0.35,0.814,"C",0,0],[0.374,0.997,"C",0,0],[0.454,1.0,"C",0,0],[0.48,0.819,"C",0,0],[0.539,0.949,"C",0,0],[0.416,0.703,"C",0,0],[0.425,0.513,"C",0,0],[0.499,0.438,"C",0,0],[0.564,0.553,"C",0,0],[0.563,0.427,"C",0,0],[0.554,0.743,"C",0,0],[0.618,0.859,"C",0,0],[0.692,0.783,"C",0,0],[0.702,0.593,"C",0,0],[0.775,0.518,"C",0,0],[0.766,0.708,"C",0,0],[0.84,0.633,"C",0,0],[0.914,0.558,"C",0,0],[0.923,0.367,"C",0,0],[0.96,0.196,"C",0,0],[1.0,0.423,"C",0,0],[0.859,0.252,"C",0,0],[0.785,0.327,"C",0,0],[0.721,0.212,"C",0,0],[0.647,0.287,"C",0,0],[0.637,0.478,"C",0,0],[0.599,0.39,"C",0,0]],"b":[[0,1,1],[1,2,1],[2,3,1],[3,4,1],[4,5,1],[5,6,1],[6,7,1],[6,8,1],[8,9,1],[9,10,1],[10,11,1],[11,12,1],[11,13,1],[13,14,1],[14,15,1],[15,16,1],[16,17,1],[16,18,1],[18,19,1],[19,20,1],[20,21,1],[21,22,1],[22,23,1],[22,24,1],[24,25,1],[25,26,1],[26,27,1],[26,28,1],[26,29,1],[29,30,1],[30,31,1],[31,32,1],[32,33,1],[33,34,1],[13,8,1],[33,16,1],[18,11,1],[33,21,1],[30,22,1]],"ar":2.389,"n":35},"SA-Squalane":{"a":[[0.0,0.074,"C",0,0],[0.051,0.178,"C",0,0],[0.048,0.371,"C",0,0],[0.105,0.091,"C",0,0],[0.157,0.195,"C",0,0],[0.211,0.108,"C",0,0],[0.262,0.212,"C",0,0],[0.316,0.125,"C",0,0],[0.259,0.405,"C",0,0],[0.31,0.51,"C",0,0],[0.307,0.703,"C",0,0],[0.358,0.807,"C",0,0],[0.355,1.0,"C",0,0],[0.412,0.72,"C",0,0],[0.464,0.824,"C",0,0],[0.518,0.737,"C",0,0],[0.569,0.841,"C",0,0],[0.623,0.754,"C",0,0],[0.674,0.858,"C",0,0],[0.626,0.561,"C",0,0],[0.681,0.473,"C",0,0],[0.684,0.28,"C",0,0],[0.738,0.193,"C",0,0],[0.741,0.0,"C",0,0],[0.789,0.297,"C",0,0],[0.843,0.21,"C",0,0],[0.895,0.314,"C",0,0],[0.949,0.227,"C",0,0],[1.0,0.331,"C",0,0],[0.952,0.034,"C",0,0]],"b":[[0,1,1],[1,2,1],[1,3,1],[3,4,1],[4,5,1],[5,6,1],[6,7,1],[6,8,1],[8,9,1],[9,10,1],[10,11,1],[11,12,1],[11,13,1],[13,14,1],[14,15,1],[15,16,1],[16,17,1],[17,18,1],[17,19,1],[19,20,1],[20,21,1],[21,22,1],[22,23,1],[22,24,1],[24,25,1],[25,26,1],[26,27,1],[27,28,1],[27,29,1]],"ar":3.165,"n":30},"AR-DOCHN":{"a":[[0.0,0.962,"C",0,0],[0.08,1.0,"C",0,0],[0.143,0.915,"C",0,0],[0.223,0.953,"C",0,0],[0.286,0.868,"C",0,0],[0.366,0.906,"C",0,0],[0.429,0.821,"C",0,0],[0.509,0.859,"C",0,0],[0.571,0.774,"C",0,0],[0.652,0.812,"C",0,0],[0.714,0.727,"C",1,0],[0.795,0.765,"C",1,0],[0.857,0.68,"C",1,0],[0.938,0.718,"C",1,0],[1.0,0.632,"C",1,0],[0.982,0.509,"C",1,0],[0.901,0.47,"C",1,0],[0.839,0.556,"C",1,0],[0.759,0.517,"C",1,0],[0.696,0.603,"C",1,0],[0.616,0.564,"C",0,0],[0.553,0.65,"C",0,0],[0.473,0.611,"C",0,0],[0.455,0.487,"C",0,0],[0.374,0.449,"C",0,0],[0.356,0.325,"C",0,0],[0.276,0.286,"C",0,0],[0.258,0.162,"C",0,0],[0.177,0.124,"C",0,0],[0.159,0.0,"C",0,0]],"b":[[0,1,1],[1,2,1],[2,3,1],[3,4,1],[4,5,1],[5,6,1],[6,7,1],[7,8,1],[8,9,1],[9,10,1],[10,11,4],[11,12,4],[12,13,4],[13,14,4],[14,15,4],[15,16,4],[16,17,4],[17,18,4],[18,19,4],[19,20,1],[20,21,1],[21,22,1],[22,23,1],[23,24,1],[24,25,1],[25,26,1],[26,27,1],[27,28,1],[28,29,1],[21,8,1],[19,10,4],[17,12,4]],"ar":1.503,"n":30},"AR-PHPN":{"a":[[0.59,1.0,"C",0,0],[0.671,0.894,"C",0,0],[0.755,0.986,"C",0,0],[0.835,0.88,"C",1,0],[0.92,0.971,"C",1,0],[1.0,0.866,"C",1,0],[0.996,0.669,"C",1,0],[0.912,0.577,"C",1,0],[0.908,0.38,"C",0,0],[0.823,0.289,"C",0,0],[0.819,0.091,"C",0,0],[0.735,0.0,"C",0,0],[0.655,0.106,"C",0,0],[0.57,0.014,"C",0,0],[0.49,0.12,"C",0,0],[0.494,0.317,"C",0,0],[0.414,0.423,"C",1,0],[0.329,0.331,"C",1,0],[0.249,0.437,"C",1,0],[0.165,0.346,"C",1,0],[0.084,0.452,"C",1,0],[0.0,0.36,"C",0,0],[0.088,0.649,"C",1,0],[0.008,0.754,"C",0,0],[0.012,0.952,"C",0,0],[0.173,0.74,"C",1,0],[0.253,0.634,"C",1,0],[0.337,0.726,"C",1,0],[0.418,0.62,"C",1,0],[0.502,0.711,"C",0,0],[0.582,0.606,"C",0,0],[0.578,0.409,"C",0,0],[0.659,0.303,"C",0,0],[0.743,0.394,"C",0,0],[0.831,0.683,"C",1,0]],"b":[[0,1,1],[1,2,1],[2,3,1],[3,4,4],[4,5,4],[5,6,4],[6,7,4],[7,8,1],[8,9,1],[9,10,1],[10,11,1],[11,12,1],[12,13,1],[13,14,1],[14,15,1],[15,16,1],[16,17,4],[17,18,4],[18,19,4],[19,20,4],[20,21,1],[20,22,4],[22,23,1],[23,24,1],[22,25,4],[25,26,4],[26,27,4],[27,28,4],[28,29,1],[29,30,1],[30,31,1],[31,32,1],[32,33,1],[7,34,4],[34,3,4],[33,9,1],[32,12,1],[31,15,1],[28,16,4],[26,18,4]],"ar":2.074,"n":35},"RE-Benzo":{"a":[[1.0,0.524,"C",1,0],[0.956,0.156,"C",1,0],[0.831,0.089,"C",1,0],[0.75,0.39,"C",1,0],[0.794,0.758,"C",1,0],[0.919,0.825,"C",1,0],[0.694,1.0,"S",1,0],[0.588,0.781,"C",1,0],[0.465,0.877,"C",1,0],[0.377,0.596,"C",1,0],[0.412,0.219,"C",1,0],[0.535,0.123,"C",1,0],[0.623,0.404,"C",1,0],[0.306,0.0,"S",1,0],[0.206,0.242,"C",1,0],[0.081,0.175,"C",1,0],[0.0,0.476,"C",1,0],[0.044,0.844,"C",1,0],[0.169,0.911,"C",1,0],[0.25,0.61,"C",1,0]],"b":[[0,1,4],[1,2,4],[2,3,4],[3,4,4],[4,5,4],[4,6,4],[6,7,4],[7,8,4],[8,9,4],[9,10,4],[10,11,4],[11,12,4],[10,13,4],[13,14,4],[14,15,4],[15,16,4],[16,17,4],[17,18,4],[18,19,4],[5,0,4],[12,7,4],[19,14,4],[12,3,4],[19,9,4]],"ar":3.09,"n":20},"RE-Pyrid":{"a":[[1.0,0.366,"C",0,0],[0.934,0.472,"C",0,0],[0.879,0.291,"C",0,0],[0.813,0.397,"C",0,0],[0.758,0.216,"C",0,0],[0.692,0.322,"C",1,0],[0.682,0.608,"C",1,0],[0.616,0.714,"C",1,0],[0.605,1.0,"C",0,0],[0.561,0.533,"C",1,0],[0.571,0.247,"C",1,0],[0.637,0.141,"N",1,0],[0.508,0.117,"C",0,0],[0.458,0.323,"C",0,0],[0.433,0.053,"C",0,0],[0.491,0.58,"C",0,0],[0.453,0.824,"C",0,0],[0.382,0.811,"C",0,0],[0.35,0.554,"C",0,0],[0.33,0.725,"C",0,0],[0.388,0.31,"C",0,0],[0.355,0.053,"C",0,0],[0.285,0.04,"C",0,0],[0.247,0.284,"C",0,0],[0.176,0.27,"C",0,0],[0.214,0.026,"C",0,0],[0.144,0.013,"C",0,0],[0.073,0.0,"C",0,0],[0.035,0.244,"C",0,0],[0.067,0.501,"C",0,0],[0.077,0.788,"C",0,0],[0.0,0.588,"C",0,0],[0.138,0.514,"C",0,0],[0.171,0.771,"C",0,0],[0.241,0.785,"C",0,0],[0.279,0.541,"C",0,0],[0.295,0.719,"C",0,0]],"b":[[0,1,1],[1,2,1],[2,3,1],[3,4,1],[4,5,1],[5,6,4],[6,7,4],[7,8,1],[7,9,4],[9,10,4],[10,11,4],[10,12,1],[12,13,1],[13,14,1],[13,15,1],[15,16,1],[16,17,1],[17,18,1],[18,19,1],[18,20,1],[20,21,1],[21,22,1],[22,23,1],[23,24,1],[24,25,1],[24,26,1],[26,27,1],[27,28,1],[28,29,1],[29,30,1],[29,31,1],[29,32,1],[32,33,1],[33,34,1],[34,35,1],[35,36,1],[11,5,4],[20,13,1],[35,23,1],[15,9,1],[35,18,1],[32,24,1]],"ar":4.099,"n":37},"RE-Quin":{"a":[[1.0,1.0,"C",0,0],[0.936,0.906,"C",0,0],[0.932,0.698,"C",0,0],[0.868,0.604,"C",0,0],[0.864,0.396,"C",0,0],[0.801,0.302,"C",1,0],[0.797,0.094,"C",1,0],[0.733,0.0,"C",1,0],[0.673,0.114,"C",1,0],[0.609,0.02,"N",1,0],[0.549,0.134,"C",1,0],[0.553,0.342,"C",1,0],[0.617,0.436,"C",1,0],[0.621,0.643,"C",0,0],[0.677,0.322,"C",1,0],[0.741,0.416,"C",1,0],[0.486,0.417,"C",0,0],[0.461,0.611,"C",0,0],[0.39,0.644,"C",0,0],[0.345,0.483,"C",0,0],[0.334,0.615,"C",0,0],[0.371,0.288,"C",0,0],[0.325,0.127,"C",0,0],[0.255,0.16,"C",0,0],[0.229,0.354,"C",0,0],[0.159,0.387,"C",0,0],[0.184,0.193,"C",0,0],[0.113,0.226,"C",0,0],[0.043,0.259,"C",0,0],[0.017,0.454,"C",0,0],[0.062,0.615,"C",0,0],[0.086,0.812,"C",0,0],[0.0,0.716,"C",0,0],[0.133,0.582,"C",0,0],[0.178,0.743,"C",0,0],[0.249,0.71,"C",0,0],[0.274,0.516,"C",0,0],[0.299,0.632,"C",0,0],[0.441,0.255,"C",0,0],[0.402,0.081,"C",0,0],[0.48,0.08,"C",0,0]],"b":[[0,1,1],[1,2,1],[2,3,1],[3,4,1],[4,5,1],[5,6,4],[6,7,4],[7,8,4],[8,9,4],[9,10,4],[10,11,4],[11,12,4],[12,13,1],[12,14,4],[14,15,4],[11,16,1],[16,17,1],[17,18,1],[18,19,1],[19,20,1],[19,21,1],[21,22,1],[22,23,1],[23,24,1],[24,25,1],[25,26,1],[25,27,1],[27,28,1],[28,29,1],[29,30,1],[30,31,1],[30,32,1],[30,33,1],[33,34,1],[34,35,1],[35,36,1],[36,37,1],[21,38,1],[38,39,1],[38,40,1],[15,5,4],[38,16,1],[14,8,4],[36,19,1],[40,10,1],[36,24,1],[33,25,1]],"ar":2.91,"n":41},"RE-Thio":{"a":[[0.249,0.842,"C",0,0],[0.317,0.814,"C",1,0],[0.368,0.904,"C",1,0],[0.427,0.837,"C",1,0],[0.49,0.891,"C",0,0],[0.546,0.813,"C",0,0],[0.609,0.867,"C",0,0],[0.616,1.0,"C",0,0],[0.665,0.789,"C",0,0],[0.658,0.657,"C",0,0],[0.714,0.579,"C",0,0],[0.707,0.446,"C",0,0],[0.644,0.392,"C",0,0],[0.762,0.368,"C",0,0],[0.825,0.422,"C",0,0],[0.881,0.344,"C",1,0],[0.944,0.398,"C",1,0],[0.951,0.531,"C",0,0],[1.0,0.32,"C",1,0],[0.993,0.188,"C",1,0],[0.93,0.133,"C",1,0],[0.923,0.001,"C",0,0],[0.874,0.211,"C",1,0],[0.811,0.157,"C",0,0],[0.413,0.707,"S",1,0],[0.345,0.693,"C",1,0],[0.31,0.577,"C",0,0],[0.345,0.462,"C",0,0],[0.31,0.346,"C",0,0],[0.345,0.231,"C",0,0],[0.241,0.346,"C",0,0],[0.207,0.231,"C",0,0],[0.138,0.231,"C",1,0],[0.104,0.115,"C",1,0],[0.138,0.0,"C",0,0],[0.035,0.115,"C",1,0],[0.0,0.23,"C",1,0],[0.035,0.346,"C",1,0],[0.0,0.461,"C",0,0],[0.103,0.346,"C",1,0],[0.138,0.462,"C",0,0]],"b":[[0,1,1],[1,2,4],[2,3,4],[3,4,1],[4,5,1],[5,6,1],[6,7,1],[6,8,1],[8,9,1],[9,10,1],[10,11,1],[11,12,1],[11,13,1],[13,14,1],[14,15,1],[15,16,4],[16,17,1],[16,18,4],[18,19,4],[19,20,4],[20,21,1],[20,22,4],[22,23,1],[3,24,4],[24,25,4],[25,26,1],[26,27,1],[27,28,1],[28,29,1],[28,30,1],[30,31,1],[31,32,1],[32,33,4],[33,34,1],[33,35,4],[35,36,4],[36,37,4],[37,38,1],[37,39,4],[39,40,1],[25,1,4],[39,32,4],[22,15,4]],"ar":1.932,"n":41},"RE-Trim":{"a":[[0.303,1.0,"C",0,0],[0.235,0.875,"C",1,0],[0.151,0.942,"C",1,0],[0.083,0.817,"C",1,0],[0.0,0.883,"C",0,0],[0.099,0.625,"C",1,0],[0.182,0.559,"C",1,0],[0.25,0.684,"C",1,0],[0.333,0.617,"C",0,0],[0.197,0.367,"O",0,0],[0.129,0.242,"C",0,0],[0.085,0.074,"C",0,0],[0.197,0.117,"C",0,0],[0.281,0.184,"C",0,0],[0.349,0.059,"C",0,0],[0.432,0.125,"C",0,0],[0.5,0.0,"C",0,0],[0.447,0.316,"C",0,0],[0.531,0.383,"C",0,0],[0.546,0.574,"C",0,0],[0.63,0.641,"C",0,0],[0.645,0.832,"C",0,0],[0.697,0.516,"C",0,0],[0.781,0.582,"C",0,0],[0.849,0.457,"C",0,0],[0.932,0.523,"C",0,0],[1.0,0.398,"C",0,0],[0.948,0.715,"C",0,0],[0.046,0.309,"C",0,0],[0.031,0.5,"C",0,0]],"b":[[0,1,1],[1,2,4],[2,3,4],[3,4,1],[3,5,4],[5,6,4],[6,7,4],[7,8,1],[6,9,1],[9,10,1],[10,11,1],[10,12,1],[12,13,1],[13,14,1],[14,15,1],[15,16,1],[15,17,1],[17,18,1],[18,19,1],[19,20,1],[20,21,1],[20,22,1],[22,23,1],[23,24,1],[24,25,1],[25,26,1],[25,27,1],[10,28,1],[28,29,1],[7,1,4],[29,5,1]],"ar":2.192,"n":30},"AS-Phenol":{"a":[[0.0,0.362,"C",0,0],[0.058,0.436,"C",0,0],[0.124,0.388,"C",0,0],[0.182,0.461,"C",0,0],[0.248,0.413,"C",0,0],[0.306,0.486,"C",0,0],[0.372,0.438,"C",1,0],[0.38,0.316,"C",1,0],[0.447,0.267,"C",1,0],[0.504,0.341,"C",1,0],[0.57,0.293,"C",1,0],[0.579,0.171,"C",1,0],[0.645,0.122,"C",1,0],[0.654,0.0,"O",0,0],[0.703,0.196,"C",1,0],[0.694,0.318,"C",1,0],[0.752,0.391,"C",1,0],[0.818,0.343,"C",0,0],[0.876,0.417,"C",0,0],[0.942,0.368,"C",0,0],[1.0,0.442,"C",0,0],[0.951,0.246,"C",0,0],[0.744,0.514,"C",1,0],[0.801,0.587,"C",0,0],[0.793,0.709,"C",0,0],[0.85,0.783,"C",0,0],[0.677,0.562,"C",1,0],[0.62,0.488,"C",1,0],[0.553,0.537,"C",1,0],[0.545,0.659,"C",1,0],[0.479,0.707,"C",1,0],[0.47,0.829,"C",0,0],[0.404,0.878,"C",0,0],[0.395,1.0,"C",0,0],[0.346,0.804,"C",0,0],[0.421,0.634,"C",1,0],[0.43,0.512,"C",1,0],[0.496,0.463,"C",1,0],[0.628,0.366,"C",1,0],[0.323,0.242,"C",0,0],[0.331,0.12,"C",0,0],[0.273,0.047,"C",0,0],[0.256,0.291,"C",0,0]],"b":[[0,1,1],[1,2,1],[2,3,1],[3,4,1],[4,5,1],[5,6,1],[6,7,4],[7,8,4],[8,9,4],[9,10,4],[10,11,4],[11,12,4],[12,13,1],[12,14,4],[14,15,4],[15,16,4],[16,17,1],[17,18,1],[18,19,1],[19,20,1],[19,21,1],[16,22,4],[22,23,1],[23,24,1],[24,25,1],[22,26,4],[26,27,4],[27,28,4],[28,29,4],[29,30,4],[30,31,1],[31,32,1],[32,33,1],[32,34,1],[30,35,4],[35,36,4],[36,37,4],[27,38,4],[7,39,1],[39,40,1],[40,41,1],[39,42,1],[42,4,1],[36,6,4],[37,9,4],[38,10,4],[38,15,4],[37,28,4]],"ar":1.706,"n":43},"AS-Pyrrole":{"a":[[0.32,0.0,"C",0,0],[0.325,0.085,"C",0,0],[0.273,0.134,"C",0,0],[0.278,0.219,"C",1,0],[0.335,0.256,"C",1,0],[0.34,0.342,"C",1,0],[0.288,0.39,"C",1,0],[0.231,0.353,"C",1,0],[0.227,0.268,"C",1,0],[0.17,0.231,"C",0,0],[0.165,0.145,"C",0,0],[0.108,0.108,"C",0,0],[0.104,0.023,"C",0,0],[0.057,0.157,"C",0,0],[0.0,0.12,"C",0,0],[0.293,0.476,"C",1,0],[0.35,0.513,"C",1,0],[0.354,0.598,"C",1,0],[0.303,0.647,"C",1,0],[0.307,0.732,"C",1,0],[0.256,0.781,"C",0,0],[0.261,0.866,"C",0,0],[0.209,0.915,"C",0,0],[0.214,1.0,"C",0,0],[0.152,0.878,"C",0,0],[0.364,0.769,"C",1,0],[0.416,0.721,"C",1,0],[0.411,0.635,"C",1,0],[0.463,0.587,"C",1,0],[0.519,0.624,"C",1,0],[0.571,0.575,"C",1,0],[0.628,0.612,"C",0,0],[0.633,0.698,"C",0,0],[0.68,0.564,"C",0,0],[0.736,0.601,"C",0,0],[0.788,0.552,"C",0,0],[0.566,0.49,"C",1,0],[0.618,0.441,"C",1,0],[0.613,0.356,"C",1,0],[0.665,0.307,"C",0,0],[0.722,0.344,"C",0,0],[0.773,0.296,"C",0,0],[0.83,0.333,"C",0,0],[0.882,0.284,"C",0,0],[0.939,0.321,"C",0,0],[0.99,0.273,"C",0,0],[0.943,0.407,"C",0,0],[1.0,0.444,"C",0,0],[0.557,0.319,"C",1,0],[0.552,0.233,"C",1,0],[0.595,0.171,"C",1,0],[0.565,0.096,"C",1,0],[0.503,0.111,"N",1,0],[0.495,0.196,"C",1,0],[0.443,0.245,"C",1,0],[0.448,0.33,"C",1,0],[0.396,0.379,"C",1,0],[0.401,0.464,"C",1,0],[0.458,0.501,"C",1,0],[0.51,0.453,"C",1,0],[0.505,0.367,"C",1,0],[0.524,0.709,"C",0,0],[0.472,0.758,"C",0,0],[0.477,0.843,"C",0,0],[0.534,0.88,"C",0,0],[0.246,0.61,"C",0,0],[0.241,0.524,"C",0,0]],"b":[[0,1,1],[1,2,1],[2,3,1],[3,4,4],[4,5,4],[5,6,4],[6,7,4],[7,8,4],[8,9,1],[9,10,1],[10,11,1],[11,12,1],[11,13,1],[13,14,1],[6,15,4],[15,16,4],[16,17,4],[17,18,4],[18,19,4],[19,20,1],[20,21,1],[21,22,1],[22,23,1],[22,24,1],[19,25,4],[25,26,4],[26,27,4],[27,28,4],[28,29,4],[29,30,4],[30,31,1],[31,32,1],[31,33,1],[33,34,1],[34,35,1],[30,36,4],[36,37,4],[37,38,4],[38,39,1],[39,40,1],[40,41,1],[41,42,1],[42,43,1],[43,44,1],[44,45,1],[44,46,1],[46,47,1],[38,48,4],[48,49,4],[49,50,4],[50,51,4],[51,52,4],[52,53,4],[53,54,4],[54,55,4],[55,56,4],[56,57,4],[57,58,4],[58,59,4],[59,60,4],[29,61,1],[61,62,1],[62,63,1],[63,64,1],[18,65,1],[65,66,1],[8,3,4],[66,15,1],[56,5,4],[57,16,4],[27,17,4],[58,28,4],[62,26,1],[59,36,4],[60,48,4],[53,49,4],[60,55,4]],"ar":1.365,"n":67},"AS-Thio":{"a":[[0.0,0.244,"C",0,0],[0.042,0.335,"C",0,0],[0.101,0.304,"C",0,0],[0.143,0.395,"C",0,0],[0.201,0.364,"C",0,0],[0.244,0.455,"C",0,0],[0.302,0.424,"C",1,0],[0.319,0.303,"C",1,0],[0.377,0.272,"C",1,0],[0.419,0.362,"C",1,0],[0.523,0.354,"C",1,0],[0.562,0.258,"C",1,0],[0.622,0.279,"C",1,0],[0.661,0.182,"C",1,0],[0.64,0.064,"C",0,0],[0.72,0.204,"C",1,0],[0.741,0.323,"C",1,0],[0.8,0.344,"C",0,0],[0.839,0.247,"C",0,0],[0.899,0.269,"C",0,0],[0.938,0.172,"C",0,0],[0.92,0.388,"C",0,0],[0.979,0.409,"C",0,0],[1.0,0.528,"C",0,0],[0.702,0.419,"C",1,0],[0.643,0.398,"C",1,0],[0.604,0.495,"C",1,0],[0.625,0.613,"C",1,0],[0.586,0.71,"C",1,0],[0.526,0.688,"C",1,0],[0.479,0.766,"S",1,0],[0.428,0.696,"C",1,0],[0.37,0.727,"C",1,0],[0.353,0.848,"C",0,0],[0.295,0.879,"C",0,0],[0.278,1.0,"C",0,0],[0.253,0.788,"C",0,0],[0.328,0.636,"C",1,0],[0.344,0.515,"C",1,0],[0.403,0.484,"C",1,0],[0.445,0.574,"C",1,0],[0.505,0.57,"C",1,0],[0.544,0.473,"C",1,0],[0.684,0.635,"C",0,0],[0.705,0.753,"C",0,0],[0.765,0.775,"C",0,0],[0.785,0.893,"C",0,0],[0.723,0.538,"C",0,0],[0.277,0.212,"C",0,0],[0.293,0.091,"C",0,0],[0.251,0.0,"C",0,0],[0.218,0.243,"C",0,0]],"b":[[0,1,1],[1,2,1],[2,3,1],[3,4,1],[4,5,1],[5,6,1],[6,7,4],[7,8,4],[8,9,4],[9,10,4],[10,11,4],[11,12,4],[12,13,4],[13,14,1],[13,15,4],[15,16,4],[16,17,1],[17,18,1],[18,19,1],[19,20,1],[19,21,1],[21,22,1],[22,23,1],[16,24,4],[24,25,4],[25,26,4],[26,27,4],[27,28,4],[28,29,4],[29,30,4],[30,31,4],[31,32,4],[32,33,1],[33,34,1],[34,35,1],[34,36,1],[32,37,4],[37,38,4],[38,39,4],[39,40,4],[40,41,4],[41,42,4],[27,43,1],[43,44,1],[44,45,1],[45,46,1],[43,47,1],[7,48,1],[48,49,1],[49,50,1],[48,51,1],[51,4,1],[38,6,4],[39,9,4],[42,10,4],[25,12,4],[42,26,4],[47,24,1],[41,29,4],[40,31,4]],"ar":2.087,"n":52},"AS-HighS13":{"a":[[0.0,0.648,"C",0,0],[0.026,0.798,"C",0,0],[0.052,0.628,"C",0,0],[0.078,0.777,"C",0,0],[0.104,0.608,"C",0,0],[0.13,0.757,"C",0,0],[0.156,0.588,"C",0,0],[0.182,0.737,"C",0,0],[0.208,0.568,"C",0,0],[0.234,0.717,"C",0,0],[0.26,0.548,"C",0,0],[0.286,0.697,"C",0,0],[0.311,0.528,"C",0,0],[0.338,0.677,"C",0,0],[0.363,0.508,"C",0,0],[0.39,0.657,"C",0,0],[0.415,0.488,"C",1,0],[0.414,0.169,"C",1,0],[0.44,0.0,"C",1,0],[0.466,0.149,"C",1,0],[0.494,0.04,"S",1,0],[0.513,0.291,"C",1,0],[0.496,0.555,"C",1,0],[0.509,0.841,"C",1,0],[0.539,0.863,"C",1,0],[0.556,0.598,"C",1,0],[0.586,0.554,"C",1,0],[0.609,0.758,"C",1,0],[0.637,0.649,"C",1,0],[0.642,0.335,"C",1,0],[0.67,0.225,"S",0,0],[0.693,0.43,"C",0,0],[0.721,0.32,"C",0,0],[0.744,0.525,"C",0,0],[0.772,0.415,"C",0,0],[0.795,0.62,"C",0,0],[0.824,0.51,"C",0,0],[0.847,0.715,"C",0,0],[0.875,0.605,"C",0,0],[0.898,0.81,"C",0,0],[0.926,0.701,"C",0,0],[0.949,0.905,"C",0,0],[0.977,0.796,"C",0,0],[1.0,1.0,"C",0,0],[0.619,0.13,"C",1,0],[0.591,0.24,"C",1,0],[0.564,0.091,"S",1,0],[0.543,0.312,"C",1,0],[0.467,0.468,"C",1,0],[0.442,0.637,"C",1,0]],"b":[[0,1,1],[1,2,1],[2,3,1],[3,4,1],[4,5,1],[5,6,1],[6,7,1],[7,8,1],[8,9,1],[9,10,1],[10,11,1],[11,12,1],[12,13,1],[13,14,1],[14,15,1],[15,16,1],[16,17,4],[17,18,4],[18,19,4],[19,20,4],[20,21,4],[21,22,4],[22,23,4],[23,24,4],[24,25,4],[25,26,4],[26,27,4],[27,28,4],[28,29,4],[29,30,1],[30,31,1],[31,32,1],[32,33,1],[33,34,1],[34,35,1],[35,36,1],[36,37,1],[37,38,1],[38,39,1],[39,40,1],[40,41,1],[41,42,1],[42,43,1],[29,44,4],[44,45,4],[45,46,4],[46,47,4],[22,48,4],[48,49,4],[49,16,4],[48,19,4],[47,21,4],[47,25,4],[45,26,4]],"ar":10.626,"n":50},"S-AR-PHPN-0293":{"a":[[0.621,0.849,"C",0,0],[0.695,0.758,"C",0,0],[0.773,0.833,"C",0,0],[0.778,1.0,"O",0,0],[0.847,0.742,"C",1,0],[0.926,0.817,"C",1,0],[1.0,0.726,"C",1,0],[0.995,0.559,"C",1,0],[0.916,0.484,"C",1,0],[0.911,0.317,"C",0,0],[0.833,0.242,"C",0,0],[0.828,0.075,"C",0,0],[0.749,0.0,"C",0,0],[0.675,0.091,"C",0,0],[0.596,0.016,"C",0,0],[0.522,0.107,"C",0,0],[0.527,0.274,"C",0,0],[0.453,0.365,"C",1,0],[0.375,0.29,"C",1,0],[0.301,0.381,"C",1,0],[0.222,0.306,"C",1,0],[0.148,0.397,"C",1,0],[0.069,0.322,"C",0,0],[0.153,0.564,"C",1,0],[0.079,0.655,"C",0,0],[0.084,0.822,"C",0,0],[0.0,0.58,"O",0,0],[0.232,0.639,"C",1,0],[0.305,0.548,"C",1,0],[0.384,0.623,"C",1,0],[0.458,0.532,"C",1,0],[0.537,0.607,"C",0,0],[0.611,0.516,"C",0,0],[0.606,0.349,"C",0,0],[0.68,0.258,"C",0,0],[0.759,0.333,"C",0,0],[0.842,0.575,"C",1,0]],"b":[[0,1,1],[1,2,1],[2,3,2],[2,4,1],[4,5,4],[5,6,4],[6,7,4],[7,8,4],[8,9,1],[9,10,1],[10,11,1],[11,12,1],[12,13,1],[13,14,1],[14,15,1],[15,16,1],[16,17,1],[17,18,4],[18,19,4],[19,20,4],[20,21,4],[21,22,1],[21,23,4],[23,24,1],[24,25,1],[24,26,2],[23,27,4],[27,28,4],[28,29,4],[29,30,4],[30,31,1],[31,32,1],[32,33,1],[33,34,1],[34,35,1],[8,36,4],[36,4,4],[35,10,1],[34,13,1],[33,16,1],[30,17,4],[28,19,4]],"ar":1.89,"n":37},"L-AR-PHPN-0293":{"a":[[0.618,0.843,"C",0,0],[0.694,0.755,"C",0,0],[0.772,0.833,"C",0,0],[0.774,1.0,"O",0,0],[0.847,0.745,"C",1,0],[0.925,0.824,"C",1,0],[1.0,0.736,"C",1,0],[0.997,0.569,"C",1,0],[0.919,0.491,"C",1,0],[0.916,0.324,"C",0,0],[0.991,0.236,"O",0,0],[0.838,0.245,"C",0,0],[0.835,0.079,"C",0,0],[0.757,0.0,"C",0,0],[0.682,0.088,"C",0,0],[0.604,0.009,"C",0,0],[0.529,0.097,"C",0,0],[0.532,0.264,"C",0,0],[0.457,0.352,"C",1,0],[0.379,0.273,"C",1,0],[0.304,0.361,"C",1,0],[0.226,0.283,"C",1,0],[0.15,0.371,"C",1,0],[0.072,0.292,"C",0,0],[0.153,0.537,"C",1,0],[0.078,0.625,"C",0,0],[0.081,0.792,"C",0,0],[0.0,0.547,"O",0,0],[0.231,0.616,"C",1,0],[0.306,0.528,"C",1,0],[0.384,0.607,"C",1,0],[0.46,0.519,"C",1,0],[0.538,0.597,"C",0,0],[0.54,0.764,"O",0,0],[0.613,0.509,"C",0,0],[0.61,0.343,"C",0,0],[0.685,0.255,"C",0,0],[0.763,0.333,"C",0,0],[0.844,0.579,"C",1,0]],"b":[[0,1,1],[1,2,1],[2,3,2],[2,4,1],[4,5,4],[5,6,4],[6,7,4],[7,8,4],[8,9,1],[9,10,2],[9,11,1],[11,12,1],[12,13,1],[13,14,1],[14,15,1],[15,16,1],[16,17,1],[17,18,1],[18,19,4],[19,20,4],[20,21,4],[21,22,4],[22,23,1],[22,24,4],[24,25,1],[25,26,1],[25,27,2],[24,28,4],[28,29,4],[29,30,4],[30,31,4],[31,32,1],[32,33,2],[32,34,1],[34,35,1],[35,36,1],[36,37,1],[8,38,4],[38,4,4],[37,11,1],[36,14,1],[35,17,1],[31,18,4],[29,20,4]],"ar":1.884,"n":39},"S-RE-Benzo-0293":{"a":[[0.292,0.0,"O",0,0],[0.301,0.289,"S",0,0],[0.204,0.476,"C",1,0],[0.078,0.436,"C",1,0],[0.0,0.664,"C",1,0],[0.048,0.933,"C",1,0],[0.173,0.974,"C",1,0],[0.251,0.745,"C",1,0],[0.378,0.725,"C",1,0],[0.469,0.926,"C",1,0],[0.591,0.846,"C",1,0],[0.699,1.0,"S",1,0],[0.796,0.813,"C",1,0],[0.922,0.854,"C",1,0],[1.0,0.625,"C",1,0],[0.952,0.356,"C",1,0],[0.827,0.316,"C",1,0],[0.749,0.544,"C",1,0],[0.622,0.565,"C",1,0],[0.531,0.363,"C",1,0],[0.409,0.443,"C",1,0]],"b":[[0,1,2],[1,2,1],[2,3,4],[3,4,4],[4,5,4],[5,6,4],[6,7,4],[7,8,1],[8,9,4],[9,10,4],[10,11,4],[11,12,4],[12,13,4],[13,14,4],[14,15,4],[15,16,4],[16,17,4],[17,18,4],[18,19,4],[19,20,4],[20,1,1],[7,2,4],[20,8,4],[18,10,4],[17,12,4]],"ar":2.286,"n":21},"L-RE-Benzo-0293":{"a":[[0.719,1.0,"O",0,0],[0.705,0.77,"S",0,0],[0.799,0.614,"C",1,0],[0.926,0.638,"C",1,0],[1.0,0.45,"C",1,0],[0.948,0.239,"C",1,0],[0.822,0.215,"C",1,0],[0.747,0.403,"C",1,0],[0.621,0.428,"C",1,0],[0.526,0.273,"C",1,0],[0.405,0.346,"C",1,0],[0.379,0.572,"C",1,0],[0.474,0.727,"C",1,0],[0.595,0.654,"C",1,0],[0.253,0.597,"C",1,0],[0.178,0.785,"C",1,0],[0.052,0.761,"C",1,0],[0.0,0.55,"C",1,0],[0.074,0.362,"C",1,0],[0.201,0.386,"C",1,0],[0.295,0.23,"S",0,0],[0.281,0.0,"O",0,0]],"b":[[0,1,2],[1,2,1],[2,3,4],[3,4,4],[4,5,4],[5,6,4],[6,7,4],[7,8,1],[8,9,4],[9,10,4],[10,11,4],[11,12,4],[12,13,4],[11,14,1],[14,15,4],[15,16,4],[16,17,4],[17,18,4],[18,19,4],[19,20,1],[20,21,2],[13,1,1],[19,14,4],[7,2,4],[13,8,4],[20,10,1]],"ar":1.822,"n":22},"S-AS-Thio-0293":{"a":[[1.0,0.635,"C",0,0],[0.978,0.516,"C",0,0],[0.916,0.495,"C",0,0],[0.894,0.377,"C",0,0],[0.831,0.355,"C",0,0],[0.809,0.237,"C",0,0],[0.747,0.215,"C",0,0],[0.725,0.097,"C",0,0],[0.765,0.0,"C",0,0],[0.706,0.312,"C",1,0],[0.643,0.29,"C",1,0],[0.602,0.387,"C",1,0],[0.493,0.395,"C",1,0],[0.449,0.304,"C",1,0],[0.387,0.335,"C",1,0],[0.343,0.245,"C",1,0],[0.36,0.124,"C",0,0],[0.281,0.276,"C",1,0],[0.264,0.397,"C",1,0],[0.202,0.427,"C",0,0],[0.185,0.549,"O",0,0],[0.158,0.337,"C",0,0],[0.096,0.368,"C",0,0],[0.052,0.277,"C",0,0],[0.079,0.489,"C",0,0],[0.017,0.52,"C",0,0],[0.0,0.641,"C",0,0],[0.308,0.487,"C",1,0],[0.37,0.456,"C",1,0],[0.414,0.547,"C",1,0],[0.397,0.668,"C",1,0],[0.441,0.758,"C",1,0],[0.503,0.728,"C",1,0],[0.555,0.798,"S",1,0],[0.605,0.72,"C",1,0],[0.668,0.742,"C",1,0],[0.69,0.86,"C",0,0],[0.753,0.882,"C",0,0],[0.774,1.0,"C",0,0],[0.793,0.785,"C",0,0],[0.709,0.645,"C",1,0],[0.687,0.527,"C",1,0],[0.728,0.43,"C",1,0],[0.79,0.452,"C",0,0],[0.812,0.57,"O",0,0],[0.624,0.505,"C",1,0],[0.584,0.602,"C",1,0],[0.52,0.607,"C",1,0],[0.476,0.516,"C",1,0],[0.335,0.699,"C",0,0],[0.318,0.82,"C",0,0],[0.256,0.851,"C",0,0],[0.239,0.972,"C",0,0],[0.291,0.608,"C",0,0]],"b":[[0,1,1],[1,2,1],[2,3,1],[3,4,1],[4,5,1],[5,6,1],[6,7,1],[7,8,1],[6,9,1],[9,10,4],[10,11,4],[11,12,4],[12,13,4],[13,14,4],[14,15,4],[15,16,1],[15,17,4],[17,18,4],[18,19,1],[19,20,2],[19,21,1],[21,22,1],[22,23,1],[22,24,1],[24,25,1],[25,26,1],[18,27,4],[27,28,4],[28,29,4],[29,30,4],[30,31,4],[31,32,4],[32,33,4],[33,34,4],[34,35,4],[35,36,1],[36,37,1],[37,38,1],[37,39,1],[35,40,4],[40,41,4],[41,42,4],[42,43,1],[43,44,2],[41,45,4],[45,46,4],[46,47,4],[47,48,4],[30,49,1],[49,50,1],[50,51,1],[51,52,1],[49,53,1],[43,4,1],[42,9,4],[45,11,4],[48,12,4],[28,14,4],[48,29,4],[53,27,1],[47,32,4],[46,34,4]],"ar":1.982,"n":54},"L-AS-Thio-0293":{"a":[[0.0,0.369,"C",0,0],[0.022,0.487,"C",0,0],[0.085,0.507,"C",0,0],[0.107,0.625,"C",0,0],[0.17,0.646,"C",0,0],[0.192,0.764,"C",0,0],[0.255,0.785,"C",0,0],[0.277,0.903,"C",0,0],[0.237,1.0,"C",0,0],[0.296,0.687,"C",1,0],[0.358,0.708,"C",1,0],[0.399,0.611,"C",1,0],[0.508,0.601,"C",1,0],[0.552,0.691,"C",1,0],[0.614,0.659,"C",1,0],[0.659,0.749,"C",1,0],[0.642,0.87,"C",0,0],[0.72,0.717,"C",1,0],[0.737,0.596,"C",1,0],[0.799,0.564,"C",0,0],[0.815,0.442,"O",0,0],[0.843,0.654,"C",0,0],[0.905,0.622,"C",0,0],[0.949,0.712,"C",0,0],[0.922,0.5,"C",0,0],[0.983,0.469,"C",0,0],[1.0,0.347,"C",0,0],[0.692,0.506,"C",1,0],[0.631,0.537,"C",1,0],[0.586,0.448,"C",1,0],[0.603,0.326,"C",1,0],[0.559,0.236,"C",1,0],[0.497,0.268,"C",1,0],[0.48,0.39,"C",1,0],[0.417,0.395,"C",1,0],[0.394,0.277,"C",1,0],[0.332,0.257,"C",1,0],[0.309,0.139,"C",0,0],[0.35,0.041,"O",0,0],[0.247,0.118,"C",0,0],[0.224,0.0,"C",0,0],[0.206,0.215,"C",0,0],[0.291,0.354,"C",1,0],[0.314,0.472,"C",1,0],[0.273,0.569,"C",1,0],[0.21,0.549,"C",0,0],[0.188,0.431,"O",0,0],[0.376,0.493,"C",1,0],[0.444,0.199,"S",0,0],[0.441,0.073,"O",0,0],[0.525,0.479,"C",1,0],[0.665,0.294,"C",0,0],[0.682,0.173,"C",0,0],[0.743,0.141,"C",0,0],[0.76,0.02,"C",0,0],[0.709,0.384,"C",0,0],[0.771,0.353,"O",0,0]],"b":[[0,1,1],[1,2,1],[2,3,1],[3,4,1],[4,5,1],[5,6,1],[6,7,1],[7,8,1],[6,9,1],[9,10,4],[10,11,4],[11,12,4],[12,13,4],[13,14,4],[14,15,4],[15,16,1],[15,17,4],[17,18,4],[18,19,1],[19,20,2],[19,21,1],[21,22,1],[22,23,1],[22,24,1],[24,25,1],[25,26,1],[18,27,4],[27,28,4],[28,29,4],[29,30,4],[30,31,4],[31,32,4],[32,33,4],[33,34,4],[34,35,4],[35,36,4],[36,37,1],[37,38,2],[37,39,1],[39,40,1],[39,41,1],[36,42,4],[42,43,4],[43,44,4],[44,45,1],[45,46,2],[43,47,4],[35,48,1],[48,49,2],[33,50,4],[30,51,1],[51,52,1],[52,53,1],[53,54,1],[51,55,1],[55,56,2],[45,4,1],[44,9,4],[47,11,4],[50,12,4],[28,14,4],[50,29,4],[55,27,1],[48,32,1],[47,34,4]],"ar":1.983,"n":57},"Emulsifiers_SodiumDodecylbenzeneSulfonate":{"a":[[0.0,0.426,"C",0,0],[0.057,0.607,"C",0,0],[0.123,0.492,"C",0,0],[0.18,0.673,"C",0,0],[0.245,0.557,"C",0,0],[0.302,0.738,"C",0,0],[0.368,0.623,"C",0,0],[0.425,0.804,"C",0,0],[0.491,0.688,"C",0,0],[0.548,0.869,"C",0,0],[0.614,0.754,"C",0,0],[0.671,0.935,"C",0,0],[0.736,0.819,"C",1,0],[0.793,1.0,"C",1,0],[0.859,0.885,"C",1,0],[0.868,0.589,"C",1,0],[0.934,0.474,"S",0,0],[0.962,0.749,"O",0,0],[0.907,0.199,"O",0,0],[1.0,0.359,"O",0,-1],[0.811,0.408,"C",1,0],[0.745,0.524,"C",1,0],[0.575,0.0,"Na",0,1]],"b":[[0,1,1],[1,2,1],[2,3,1],[3,4,1],[4,5,1],[5,6,1],[6,7,1],[7,8,1],[8,9,1],[9,10,1],[10,11,1],[11,12,1],[12,13,4],[13,14,4],[14,15,4],[15,16,1],[16,17,2],[16,18,2],[16,19,1],[15,20,4],[20,21,4],[21,12,4]],"ar":4.174,"n":23},"AntiStrip_OleylAmidoamine":{"a":[[1.0,0.0,"C",0,0],[0.947,0.048,"C",0,0],[0.932,0.238,"C",0,0],[0.879,0.286,"C",0,0],[0.864,0.476,"C",0,0],[0.811,0.524,"C",0,0],[0.795,0.714,"C",0,0],[0.742,0.762,"C",0,0],[0.727,0.952,"C",0,0],[0.674,1.0,"C",0,0],[0.636,0.857,"C",0,0],[0.583,0.905,"C",0,0],[0.545,0.762,"C",0,0],[0.492,0.809,"C",0,0],[0.455,0.667,"C",0,0],[0.402,0.714,"C",0,0],[0.364,0.571,"C",0,0],[0.311,0.619,"C",0,0],[0.295,0.809,"O",0,0],[0.273,0.476,"N",0,0],[0.22,0.524,"C",0,0],[0.182,0.381,"C",0,0],[0.129,0.428,"N",0,0],[0.091,0.286,"C",0,0],[0.038,0.333,"C",0,0],[0.0,0.19,"N",0,0]],"b":[[0,1,1],[1,2,1],[2,3,1],[3,4,1],[4,5,1],[5,6,1],[6,7,1],[7,8,1],[8,9,2],[9,10,1],[10,11,1],[11,12,1],[12,13,1],[13,14,1],[14,15,1],[15,16,1],[16,17,1],[17,18,2],[17,19,1],[19,20,1],[20,21,1],[21,22,1],[22,23,1],[23,24,1],[24,25,1]],"ar":3.629,"n":26},"Polymer_PolyEthylene":{"a":[[0.0,0.96,"C",0,0],[0.014,0.0,"C",0,0],[0.029,0.961,"C",0,0],[0.043,0.001,"C",0,0],[0.058,0.962,"C",0,0],[0.072,0.002,"C",0,0],[0.087,0.964,"C",0,0],[0.101,0.004,"C",0,0],[0.116,0.965,"C",0,0],[0.13,0.005,"C",0,0],[0.145,0.966,"C",0,0],[0.159,0.006,"C",0,0],[0.174,0.967,"C",0,0],[0.188,0.007,"C",0,0],[0.203,0.968,"C",0,0],[0.217,0.008,"C",0,0],[0.232,0.969,"C",0,0],[0.246,0.009,"C",0,0],[0.261,0.971,"C",0,0],[0.275,0.011,"C",0,0],[0.29,0.972,"C",0,0],[0.304,0.012,"C",0,0],[0.319,0.973,"C",0,0],[0.333,0.013,"C",0,0],[0.348,0.974,"C",0,0],[0.362,0.014,"C",0,0],[0.377,0.975,"C",0,0],[0.391,0.015,"C",0,0],[0.406,0.976,"C",0,0],[0.42,0.016,"C",0,0],[0.435,0.978,"C",0,0],[0.449,0.018,"C",0,0],[0.464,0.979,"C",0,0],[0.478,0.019,"C",0,0],[0.493,0.98,"C",0,0],[0.507,0.02,"C",0,0],[0.522,0.981,"C",0,0],[0.536,0.021,"C",0,0],[0.551,0.982,"C",0,0],[0.565,0.022,"C",0,0],[0.58,0.984,"C",0,0],[0.594,0.024,"C",0,0],[0.609,0.985,"C",0,0],[0.623,0.025,"C",0,0],[0.638,0.986,"C",0,0],[0.652,0.026,"C",0,0],[0.667,0.987,"C",0,0],[0.681,0.027,"C",0,0],[0.696,0.988,"C",0,0],[0.71,0.028,"C",0,0],[0.725,0.989,"C",0,0],[0.739,0.029,"C",0,0],[0.754,0.991,"C",0,0],[0.768,0.031,"C",0,0],[0.783,0.992,"C",0,0],[0.797,0.032,"C",0,0],[0.812,0.993,"C",0,0],[0.826,0.033,"C",0,0],[0.841,0.994,"C",0,0],[0.855,0.034,"C",0,0],[0.87,0.995,"C",0,0],[0.884,0.035,"C",0,0],[0.899,0.996,"C",0,0],[0.913,0.036,"C",0,0],[0.928,0.998,"C",0,0],[0.942,0.038,"C",0,0],[0.957,0.999,"C",0,0],[0.971,0.039,"C",0,0],[0.986,1.0,"C",0,0],[1.0,0.04,"C",0,0]],"b":[[0,1,1],[1,2,1],[2,3,1],[3,4,1],[4,5,1],[5,6,1],[6,7,1],[7,8,1],[8,9,1],[9,10,1],[10,11,1],[11,12,1],[12,13,1],[13,14,1],[14,15,1],[15,16,1],[16,17,1],[17,18,1],[18,19,1],[19,20,1],[20,21,1],[21,22,1],[22,23,1],[23,24,1],[24,25,1],[25,26,1],[26,27,1],[27,28,1],[28,29,1],[29,30,1],[30,31,1],[31,32,1],[32,33,1],[33,34,1],[34,35,1],[35,36,1],[36,37,1],[37,38,1],[38,39,1],[39,40,1],[40,41,1],[41,42,1],[42,43,1],[43,44,1],[44,45,1],[45,46,1],[46,47,1],[47,48,1],[48,49,1],[49,50,1],[50,51,1],[51,52,1],[52,53,1],[53,54,1],[54,55,1],[55,56,1],[56,57,1],[57,58,1],[58,59,1],[59,60,1],[60,61,1],[61,62,1],[62,63,1],[63,64,1],[64,65,1],[65,66,1],[66,67,1],[67,68,1],[68,69,1]],"ar":114.801,"n":70},"SBS_3_7":{"a":[[1.0,0.527,"C",0,0],[0.985,0.468,"C",0,0],[0.971,0.536,"C",0,0],[0.956,0.477,"C",0,0],[0.955,0.349,"C",0,0],[0.94,0.29,"C",0,0],[0.926,0.358,"C",0,0],[0.911,0.299,"C",0,0],[0.896,0.367,"C",0,0],[0.881,0.308,"C",0,0],[0.867,0.376,"C",0,0],[0.852,0.317,"C",0,0],[0.838,0.385,"C",0,0],[0.823,0.326,"C",0,0],[0.809,0.394,"C",0,0],[0.794,0.335,"C",0,0],[0.779,0.403,"C",0,0],[0.764,0.344,"C",0,0],[0.75,0.412,"C",0,0],[0.735,0.353,"C",0,0],[0.721,0.421,"C",0,0],[0.706,0.362,"C",0,0],[0.691,0.43,"C",0,0],[0.676,0.371,"C",0,0],[0.662,0.439,"C",0,0],[0.647,0.38,"C",0,0],[0.633,0.448,"C",0,0],[0.618,0.389,"C",0,0],[0.604,0.457,"C",0,0],[0.589,0.398,"C",0,0],[0.574,0.466,"C",0,0],[0.559,0.407,"C",0,0],[0.545,0.475,"C",0,0],[0.53,0.416,"C",0,0],[0.516,0.484,"C",0,0],[0.501,0.425,"C",0,0],[0.486,0.493,"C",0,0],[0.471,0.434,"C",0,0],[0.457,0.502,"C",0,0],[0.442,0.443,"C",0,0],[0.428,0.511,"C",0,0],[0.413,0.452,"C",0,0],[0.399,0.52,"C",0,0],[0.384,0.461,"C",0,0],[0.369,0.529,"C",0,0],[0.354,0.469,"C",0,0],[0.34,0.538,"C",0,0],[0.325,0.478,"C",0,0],[0.311,0.547,"C",0,0],[0.296,0.487,"C",0,0],[0.281,0.556,"C",0,0],[0.266,0.496,"C",0,0],[0.252,0.564,"C",0,0],[0.237,0.505,"C",0,0],[0.223,0.573,"C",0,0],[0.208,0.514,"C",0,0],[0.193,0.582,"C",0,0],[0.178,0.523,"C",0,0],[0.164,0.591,"C",0,0],[0.149,0.532,"C",0,0],[0.135,0.6,"C",0,0],[0.12,0.541,"C",0,0],[0.106,0.609,"C",0,0],[0.091,0.55,"C",0,0],[0.076,0.618,"C",0,0],[0.061,0.559,"C",0,0],[0.061,0.432,"C",0,0],[0.046,0.373,"C",0,0],[0.045,0.246,"C",0,0],[0.059,0.177,"C",0,0],[0.03,0.186,"C",1,0],[0.016,0.254,"C",1,0],[0.001,0.195,"C",1,0],[0.0,0.068,"C",1,0],[0.014,0.0,"C",1,0],[0.029,0.059,"C",1,0],[0.075,0.364,"C",1,0],[0.074,0.237,"C",1,0],[0.089,0.168,"C",1,0],[0.104,0.228,"C",1,0],[0.104,0.355,"C",1,0],[0.09,0.423,"C",1,0],[0.077,0.746,"C",1,0],[0.063,0.814,"C",1,0],[0.063,0.941,"C",1,0],[0.078,1.0,"C",1,0],[0.093,0.932,"C",1,0],[0.092,0.805,"C",1,0],[0.926,0.486,"C",1,0],[0.912,0.554,"C",1,0],[0.913,0.681,"C",1,0],[0.928,0.74,"C",1,0],[0.942,0.672,"C",1,0],[0.941,0.545,"C",1,0],[0.969,0.281,"C",1,0],[0.984,0.34,"C",1,0],[0.999,0.272,"C",1,0],[0.998,0.145,"C",1,0],[0.983,0.086,"C",1,0],[0.969,0.154,"C",1,0],[0.971,0.663,"C",1,0],[0.986,0.722,"C",1,0],[0.987,0.849,"C",1,0],[0.973,0.917,"C",1,0],[0.958,0.858,"C",1,0],[0.957,0.731,"C",1,0]],"b":[[0,1,1],[1,2,1],[2,3,1],[3,4,1],[4,5,1],[5,6,1],[6,7,1],[7,8,1],[8,9,1],[9,10,2],[10,11,1],[11,12,1],[12,13,1],[13,14,2],[14,15,1],[15,16,1],[16,17,1],[17,18,2],[18,19,1],[19,20,1],[20,21,1],[21,22,2],[22,23,1],[23,24,1],[24,25,1],[25,26,2],[26,27,1],[27,28,1],[28,29,1],[29,30,2],[30,31,1],[31,32,1],[32,33,1],[33,34,2],[34,35,1],[35,36,1],[36,37,1],[37,38,2],[38,39,1],[39,40,1],[40,41,1],[41,42,2],[42,43,1],[43,44,1],[44,45,1],[45,46,2],[46,47,1],[47,48,1],[48,49,1],[49,50,2],[50,51,1],[51,52,1],[52,53,1],[53,54,2],[54,55,1],[55,56,1],[56,57,1],[57,58,2],[58,59,1],[59,60,1],[60,61,1],[61,62,2],[62,63,1],[63,64,1],[64,65,1],[65,66,1],[66,67,1],[67,68,1],[68,69,1],[68,70,1],[70,71,4],[71,72,4],[72,73,4],[73,74,4],[74,75,4],[66,76,1],[76,77,4],[77,78,4],[78,79,4],[79,80,4],[80,81,4],[64,82,1],[82,83,4],[83,84,4],[84,85,4],[85,86,4],[86,87,4],[6,88,1],[88,89,4],[89,90,4],[90,91,4],[91,92,4],[92,93,4],[4,94,1],[94,95,4],[95,96,4],[96,97,4],[97,98,4],[98,99,4],[2,100,1],[100,101,4],[101,102,4],[102,103,4],[103,104,4],[104,105,4],[75,70,4],[81,76,4],[87,82,4],[93,88,4],[99,94,4],[105,100,4]],"ar":7.524,"n":106},"Carbon_Nano_Tube":{"a":[[0.248,0.92,"C",1,0],[0.319,0.928,"C",1,0],[0.357,0.751,"C",1,0],[0.324,0.565,"C",1,0],[0.252,0.557,"C",1,0],[0.214,0.735,"C",1,0],[0.143,0.727,"C",1,0],[0.105,0.905,"C",1,0],[0.033,0.897,"C",1,0],[0.0,0.711,"C",1,0],[0.038,0.533,"C",1,0],[0.109,0.541,"C",1,0],[0.148,0.363,"C",1,0],[0.114,0.178,"C",1,0],[0.067,0.783,"C",1,0],[0.106,0.795,"C",1,0],[0.171,0.802,"C",1,0],[0.21,0.799,"C",1,0],[0.9,0.265,"C",1,0],[0.867,0.08,"C",1,0],[0.795,0.072,"C",1,0],[0.757,0.249,"C",1,0],[0.686,0.241,"C",1,0],[0.652,0.056,"C",1,0],[0.581,0.048,"C",1,0],[0.543,0.225,"C",1,0],[0.471,0.217,"C",1,0],[0.438,0.032,"C",1,0],[0.367,0.024,"C",1,0],[0.328,0.202,"C",1,0],[0.257,0.194,"C",1,0],[0.224,0.008,"C",1,0],[0.152,0.0,"C",1,0],[0.219,0.371,"C",1,0],[0.362,0.387,"C",1,0],[0.433,0.395,"C",1,0],[0.467,0.581,"C",1,0],[0.538,0.589,"C",1,0],[0.571,0.775,"C",1,0],[0.533,0.952,"C",1,0],[0.462,0.944,"C",1,0],[0.429,0.759,"C",1,0],[0.643,0.783,"C",1,0],[0.676,0.968,"C",1,0],[0.748,0.976,"C",1,0],[0.786,0.798,"C",1,0],[0.752,0.613,"C",1,0],[0.681,0.605,"C",1,0],[0.648,0.419,"C",1,0],[0.576,0.411,"C",1,0],[0.79,0.435,"C",1,0],[0.862,0.443,"C",1,0],[0.895,0.629,"C",1,0],[0.967,0.637,"C",1,0],[1.0,0.822,"C",1,0],[0.962,1.0,"C",1,0],[0.891,0.992,"C",1,0],[0.857,0.806,"C",1,0],[0.177,0.614,"C",1,0],[0.105,0.606,"C",1,0]],"b":[[0,1,4],[1,2,4],[2,3,4],[3,4,4],[4,5,4],[5,6,4],[6,7,4],[7,8,4],[8,9,4],[9,10,4],[10,11,4],[11,12,4],[12,13,4],[13,14,4],[14,15,4],[15,16,4],[16,17,4],[17,18,4],[18,19,4],[19,20,4],[20,21,4],[21,22,4],[22,23,4],[23,24,4],[24,25,4],[25,26,4],[26,27,4],[27,28,4],[28,29,4],[29,30,4],[30,31,4],[31,32,4],[30,33,4],[29,34,4],[34,35,4],[35,36,4],[36,37,4],[37,38,4],[38,39,4],[39,40,4],[40,41,4],[38,42,4],[42,43,4],[43,44,4],[44,45,4],[45,46,4],[46,47,4],[47,48,4],[48,49,4],[46,50,4],[50,51,4],[51,52,4],[52,53,4],[53,54,4],[54,55,4],[55,56,4],[56,57,4],[53,58,4],[58,59,4],[5,0,4],[11,6,4],[33,12,4],[41,36,4],[47,42,4],[57,52,4],[41,2,4],[57,45,4],[34,3,4],[49,37,4],[33,4,4],[54,9,4],[59,10,4],[32,13,4],[59,14,4],[58,17,4],[51,18,4],[50,21,4],[48,22,4],[49,25,4],[35,26,4]],"ar":2.937,"n":60},"Graphine":{"a":[[1.0,0.5,"C",1,0],[0.938,0.333,"C",1,0],[0.812,0.333,"C",1,0],[0.75,0.167,"C",1,0],[0.625,0.167,"C",1,0],[0.562,0.0,"C",1,0],[0.438,0.0,"C",1,0],[0.375,0.167,"C",1,0],[0.25,0.167,"C",1,0],[0.188,0.333,"C",1,0],[0.062,0.333,"C",1,0],[0.0,0.5,"C",1,0],[0.062,0.667,"C",1,0],[0.188,0.667,"C",1,0],[0.25,0.833,"C",1,0],[0.375,0.833,"C",1,0],[0.437,1.0,"C",1,0],[0.562,1.0,"C",1,0],[0.625,0.833,"C",1,0],[0.75,0.833,"C",1,0],[0.812,0.667,"C",1,0],[0.938,0.667,"C",1,0],[0.75,0.5,"C",1,0],[0.625,0.5,"C",1,0],[0.562,0.333,"C",1,0],[0.437,0.333,"C",1,0],[0.375,0.5,"C",1,0],[0.25,0.5,"C",1,0],[0.437,0.667,"C",1,0],[0.562,0.667,"C",1,0]],"b":[[0,1,4],[1,2,4],[2,3,4],[3,4,4],[4,5,4],[5,6,4],[6,7,4],[7,8,4],[8,9,4],[9,10,4],[10,11,4],[11,12,4],[12,13,4],[13,14,4],[14,15,4],[15,16,4],[16,17,4],[17,18,4],[18,19,4],[19,20,4],[20,21,4],[20,22,4],[22,23,4],[23,24,4],[24,25,4],[25,26,4],[26,27,4],[26,28,4],[28,29,4],[21,0,4],[29,23,4],[22,2,4],[24,4,4],[25,7,4],[27,9,4],[27,13,4],[28,15,4],[29,18,4]],"ar":1.54,"n":30,"note":"largest fragment of 2 (C30H14 x 2 = C60H28)"},"PhaseChange_Stearic Acid":{"a":[[0.0,0.818,"C",0,0],[0.056,0.498,"C",0,0],[0.111,0.838,"C",0,0],[0.167,0.519,"C",0,0],[0.222,0.859,"C",0,0],[0.278,0.539,"C",0,0],[0.333,0.879,"C",0,0],[0.389,0.559,"C",0,0],[0.444,0.899,"C",0,0],[0.501,0.579,"C",0,0],[0.556,0.919,"C",0,0],[0.612,0.599,"C",0,0],[0.667,0.939,"C",0,0],[0.723,0.62,"C",0,0],[0.778,0.96,"C",0,0],[0.834,0.64,"C",0,0],[0.889,0.98,"C",0,0],[0.945,0.66,"C",0,0],[0.946,0.0,"O",0,0],[1.0,1.0,"O",0,0]],"b":[[0,1,1],[1,2,1],[2,3,1],[3,4,1],[4,5,1],[5,6,1],[6,7,1],[7,8,1],[8,9,1],[9,10,1],[10,11,1],[11,12,1],[12,13,1],[13,14,1],[14,15,1],[15,16,1],[16,17,1],[17,18,2],[17,19,1]],"ar":10.287,"n":20}};
+function stepOf(root) { var s = parseInt(root.dataset.step || '0', 10); return isNaN(s) ? 0 : s; }
+function icoIn(n, x, y, s, col) { return '<svg x="' + x + '" y="' + y + '" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="' + col + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (IC[n] || '') + '</svg>'; }
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+var ECOL = { C: '#231F20', N: '#4F7FB0', O: '#D9534F', S: '#E37F1A', Na: '#7A3306', Cl: '#2E8B57', Si: '#6E655C', P: '#C8610C' };
+/* 분자 그리기: 상자(x,y,w,h) 안에 맞춤 · 결합선 + 헤테로 원자 표시 · frac = 그려진 비율(0~1) · hiO = 산소 강조 */
+function drawMol(id, x, y, w, h, opt) {
+  var m = MOL2D[id]; if (!m) return ''; opt = opt || {}; var pad = 14, W = w - 2 * pad, H = h - 2 * pad, ar = m.ar, sw, sh; var frac = opt.frac == null ? 1 : Math.max(0, Math.min(1, opt.frac));
+  if (W / H > ar) { sh = H; sw = H * ar; } else { sw = W; sh = W / ar; }
+  var ox = x + pad + (W - sw) / 2, oy = y + pad + (H - sh) / 2, o = '', n = m.b.length, lim = Math.ceil(n * frac);
+  function P(i) { return [ox + m.a[i][0] * sw, oy + m.a[i][1] * sh]; }
+  var lw = opt.lw || Math.max(1.6, Math.min(3.2, 90 / Math.sqrt(m.n * 4)));
+  for (var k = 0; k < lim; k++) { var b = m.b[k], p = P(b[0]), q = P(b[1]), col = opt.col || '#231F20';
+    if (b[2] === 2 || b[2] === 3) { var dx = q[1] - p[1], dy = -(q[0] - p[0]), L = Math.hypot(dx, dy) || 1, off = lw * 1.4; dx = dx / L * off; dy = dy / L * off;
+      o += '<line x1="' + (p[0] + dx).toFixed(1) + '" y1="' + (p[1] + dy).toFixed(1) + '" x2="' + (q[0] + dx).toFixed(1) + '" y2="' + (q[1] + dy).toFixed(1) + '" stroke="' + col + '" stroke-width="' + lw + '"/><line x1="' + (p[0] - dx).toFixed(1) + '" y1="' + (p[1] - dy).toFixed(1) + '" x2="' + (q[0] - dx).toFixed(1) + '" y2="' + (q[1] - dy).toFixed(1) + '" stroke="' + col + '" stroke-width="' + lw + '"/>'; }
+    else o += '<line x1="' + p[0].toFixed(1) + '" y1="' + p[1].toFixed(1) + '" x2="' + q[0].toFixed(1) + '" y2="' + q[1].toFixed(1) + '" stroke="' + col + '" stroke-width="' + lw + (b[2] === 4 ? '" stroke-dasharray="0" opacity=".95' : '') + '"/>'; }
+  var shown = {}; for (k = 0; k < lim; k++) { shown[m.b[k][0]] = 1; shown[m.b[k][1]] = 1; }
+  var r = Math.max(5, Math.min(9, 120 / Math.sqrt(m.n * 6)));
+  m.a.forEach(function (a, i) { if (a[2] === 'C' || !shown[i]) return; var p = P(i), c = ECOL[a[2]] || '#231F20', big = opt.hiO && a[2] === 'O';
+    o += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (big ? r * 1.6 : r) + '" fill="' + c + '"' + (big ? ' class="pulse"' : '') + '/><text x="' + p[0].toFixed(1) + '" y="' + (p[1] + r * 0.45).toFixed(1) + '" text-anchor="middle" font-size="' + (r * 1.3).toFixed(0) + '" font-weight="700" fill="#fff">' + a[2] + '</text>'; });
+  return o;
+}
+var SARA_COL = { saturate: '#2E8B57', aromatic: '#4F7FB0', resin: '#E37F1A', asphaltene: '#231F20' };
+var MOLS = [['SA-Squalane', 'Squalane', 'saturate', 422.83, 92, 30, 62, 0, 0, 0, 0.0], ['SA-Hopane', 'Hopane', 'saturate', 482.88, 97, 35, 62, 0, 0, 0, 0.0], ['AR-DOCHN', 'DOCHN', 'aromatic', 406.7, 76, 30, 46, 0, 0, 0, 0.333], ['AR-PHPN', 'PHPN', 'aromatic', 464.74, 79, 35, 44, 0, 0, 0, 0.457], ['RE-Benzo', 'Benzobis-BT', 'resin', 290.41, 30, 18, 10, 2, 0, 0, 1.0], ['RE-Pyrid', 'Pyridinohopane', 'resin', 503.86, 94, 36, 57, 0, 1, 0, 0.139], ['RE-Quin', 'Quinolinohopane', 'resin', 553.92, 100, 40, 59, 0, 1, 0, 0.225], ['RE-Thio', 'Thioisorenieratane', 'resin', 572.99, 101, 40, 60, 1, 0, 0, 0.4], ['RE-Trim', 'TMB-oxane', 'resin', 414.72, 80, 29, 50, 0, 0, 1, 0.207], ['AS-Phenol', 'Asp-phenol', 'asphaltene', 574.89, 97, 42, 54, 0, 0, 1, 0.476], ['AS-Pyrrole', 'Asp-pyrrole', 'asphaltene', 888.38, 148, 66, 81, 0, 1, 0, 0.485], ['AS-Thio', 'Asp-thiophene', 'asphaltene', 707.12, 114, 51, 62, 1, 0, 0, 0.471], ['AS-HighS13', __L('HighS13 (고황)','HighS13 (high sulfur)'), 'asphaltene', 729.26, 118, 47, 68, 3, 0, 0, 0.383]];
+/* [id, name, sara, MW, atoms, C, H, S, N, O, f_a] */
+var AAA1 = { 'SA-Squalane': 4, 'SA-Hopane': 4, 'AR-PHPN': 11, 'AR-DOCHN': 13, 'RE-Quin': 4, 'RE-Pyrid': 4, 'RE-Thio': 4, 'RE-Benzo': 15, 'RE-Trim': 5, 'AS-Pyrrole': 2, 'AS-Phenol': 3, 'AS-Thio': 3, 'AS-HighS13': 3 };
+function molById(id) { for (var i = 0; i < MOLS.length; i++) if (MOLS[i][0] === id) return MOLS[i]; }
+
+/* ---- 조성 → 개수 (저장소 composition_to_counts.py 와 같은 규칙) ---- */
+function countsFor(target, atomsTarget) {
+  var groups = {}; MOLS.forEach(function (m) { (groups[m[2]] = groups[m[2]] || []).push(m[0]); });
+  function wt(c) { var tot = 0, w = { saturate: 0, aromatic: 0, resin: 0, asphaltene: 0 }; for (var b in c) { var m = molById(b); tot += c[b] * m[3]; w[m[2]] += c[b] * m[3]; } for (var k in w) w[k] = tot ? w[k] / tot : 0; return [w, tot]; }
+  function err(c) { var w = wt(c)[0], e = 0; for (var k in target) e += Math.abs(w[k] - target[k]); return e; }
+  function natoms(c) { var n = 0; for (var b in c) n += c[b] * molById(b)[4]; return n; }
+  function build(totalMass) {
+    var cnt = {};
+    for (var s in groups) { var mem = groups[s], massF = target[s] * totalMass, den = 0; mem.forEach(function (b) { den += AAA1[b] * molById(b)[3]; }); var k = den ? massF / den : 0; var sum = 0; mem.forEach(function (b) { cnt[b] = Math.round(k * AAA1[b]); sum += cnt[b]; }); if (sum === 0 && target[s] > 0) { var best = mem[0]; mem.forEach(function (b) { if (AAA1[b] > AAA1[best]) best = b; }); cnt[best] = 1; } }
+    for (var it = 0; it < 200; it++) { var e0 = err(cnt), best = null; for (var b in cnt) { var s2 = molById(b)[2]; for (var d = -1; d <= 1; d += 2) { if (cnt[b] + d < 0) continue; var gsum = 0; groups[s2].forEach(function (x) { gsum += cnt[x]; }); if (d === -1 && gsum <= 1 && target[s2] > 0) continue; var c2 = {}; for (var q in cnt) c2[q] = cnt[q]; c2[b] += d; var e = err(c2); if (e < e0 - 1e-9) { e0 = e; best = [b, d]; } } } if (!best) break; cnt[best[0]] += best[1]; }
+    return cnt;
+  }
+  var totalMass = 3000, cnt = build(totalMass); while (natoms(cnt) < atomsTarget) { totalMass *= 1.08; cnt = build(totalMass); }
+  var w = wt(cnt), el = { C: 0, H: 0, S: 0 }; for (var b in cnt) { var m = molById(b); el.C += cnt[b] * m[5]; el.H += cnt[b] * m[6]; el.S += cnt[b] * m[7]; }
+  var L = Math.pow(w[1] / 6.02214076e23 / 0.2, 1 / 3) * 1e8;
+  return { counts: cnt, wt: w[0], mass: w[1], atoms: natoms(cnt), n: Object.keys(cnt).reduce(function (a, b) { return a + cnt[b]; }, 0), HC: el.H / el.C, SC: el.S / el.C, L: L };
+}
+
+/* ---- 레이더 (표지 compact · 14장 big) ---- */
+var RADAR_AX = ['S', 'A', 'R', 'As', 'H/C', 'S/C ×100', 'f_a'];
+var RADAR = { 'AAA-1': [11.1, 31.9, 39.7, 17.2, 1.373, 1.59, 0.397], 'AAK-1': [6.5, 31.3, 41.9, 20.2, 1.35, 1.56, 0.411], 'AAM-1': [2.1, 41.9, 50.8, 5.1, 1.452, 0.62, 0.337], '내 목표': [14.8, 45.0, 24.4, 15.8, 1.423, 1.14, 0.363] };
+var RADAR_MAX = [20, 60, 60, 25, 2.0, 2.0, 0.5], RADAR_COL = { 'AAA-1': '#4F7FB0', 'AAK-1': '#2E8B57', 'AAM-1': '#6E655C', '내 목표': '#C8610C' };
+function radarSVG(W, H, cx, cy, R, show, frac, big) {
+  var o = '', n = RADAR_AX.length;
+  function pt(i, v) { var a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + R * v * Math.cos(a), cy + R * v * Math.sin(a)]; }
+  [0.25, 0.5, 0.75, 1].forEach(function (g) { var d = ''; for (var i = 0; i < n; i++) { var p = pt(i, g); d += (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); } o += '<path d="' + d + 'Z" fill="none" stroke="#E2D8CA" stroke-width="' + (g === 1 ? 2 : 1) + '"/>'; });
+  for (var i = 0; i < n; i++) { var p = pt(i, 1), q = pt(i, 1.18); o += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '" stroke="#E2D8CA"/><text x="' + q[0].toFixed(1) + '" y="' + (q[1] + 6).toFixed(1) + '" text-anchor="middle" class="cfh" font-size="' + (big ? 20 : 15) + '">' + RADAR_AX[i] + '</text>'; }
+  show.forEach(function (name, si) { var v = RADAR[name], f = Math.max(0, Math.min(1, frac[si])), d = ''; for (var i = 0; i < n; i++) { var p = pt(i, Math.min(1.05, v[i] / RADAR_MAX[i]) * f); d += (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); } var mine = name === __L('내 목표','My target'); o += '<path d="' + d + 'Z" fill="' + RADAR_COL[name] + '" fill-opacity="' + (mine ? 0.18 : 0.06) + '" stroke="' + RADAR_COL[name] + '" stroke-width="' + (mine ? 4 : 2.5) + '"' + (mine ? '' : ' stroke-dasharray="8 6"') + '/>'; });
+  return o;
+}
+EMB["radar"] = function (root, RAF) {
+  var t0 = CLK(), names = ['AAA-1', 'AAK-1', 'AAM-1', __L('내 목표','My target')];
+  function f(now) { var t = ((now - t0) / 1000) % 9, o = '<svg viewBox="0 0 560 560" class="cfig">'; var fr = names.map(function (nm, i) { return (t - i * 1.6) / 1.4; }); o += radarSVG(560, 560, 280, 290, 170, names, fr, false);
+    names.forEach(function (nm, i) { o += '<rect x="' + (40 + i * 125) + '" y="520" width="18" height="6" fill="' + RADAR_COL[nm] + '"/><text x="' + (64 + i * 125) + '" y="527" class="cfs" font-size="15">' + nm + '</text>'; });
+    o += __L('<text x="280" y="34" text-anchor="middle" class="cfh" font-size="18">7축 레이더 · SARA · H/C · S/C · f_a</text></svg>','<text x="280" y="34" text-anchor="middle" class="cfh" font-size="18">7-axis radar · SARA · H/C · S/C · f_a</text></svg>'); root.innerHTML = o; RAF(f); }
+  RAF(f);
+};
+EMB["radarbig"] = function (root, RAF) {
+  var t0 = CLK(), names = ['AAA-1', 'AAK-1', 'AAM-1', __L('내 목표','My target')], W = 1588, H = 560;
+  var notes = [__L('AAA-1: 수지 40 % · 아스팔텐 17 % · H/C 1.373 · 72분자','AAA-1: resin 40 % · asphaltene 17 % · H/C 1.373 · 72 molecules'), __L('AAK-1: 포화분 6.5 % · 아스팔텐 20 % · H/C 1.350 · 60분자','AAK-1: saturate 6.5 % · asphaltene 20 % · H/C 1.350 · 60 molecules'), __L('AAM-1: 방향족 42 % · 아스팔텐 5 % · H/C 1.452 · S/C 0.0062 · 90분자','AAM-1: aromatic 42 % · asphaltene 5 % · H/C 1.452 · S/C 0.0062 · 90 molecules'), __L('내 목표 15/45/25/15: H/C 1.423 · S/C 0.0114 · f_a 0.363 · AAM-1 ↔ AAA-1 사이','My target 15/45/25/15: H/C 1.423 · S/C 0.0114 · f_a 0.363 · between AAM-1 ↔ AAA-1')];
+  function f(now) { var st = stepOf(root), t = st ? st * 3 - 0.1 : ((now - t0) / 1000) % 12, k = Math.min(3, Math.floor(t / 3)), o = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cfig">';
+    var fr = names.map(function (nm, i) { return t - i * 3 < 0 ? 0 : Math.min(1, (t - i * 3) / 1.2); }); o += radarSVG(W, H, 420, 285, 215, names, fr, true);
+    o += '<rect x="900" y="40" width="650" height="480" rx="18" fill="#FFFFFF" stroke="#E2D8CA" stroke-width="2"/>';
+    o += __L('<text x="930" y="86" class="cfh" font-size="24">축 7 · 값 범위(눈금 최대)</text>','<text x="930" y="86" class="cfh" font-size="24">7 axes · value range (scale max)</text>');
+    var rows = [['S · A · R · As', __L('질량 분율 % · 최대 20 · 60 · 60 · 25','Mass fraction % · max 20 · 60 · 60 · 25')], ['H/C', __L('수소/탄소 원자비 · 최대 2.0','Hydrogen/carbon atom ratio · max 2.0')], ['S/C × 100', __L('황/탄소 · 최대 2.0','Sulfur/carbon · max 2.0')], ['f_a', __L('방향족 C 분율 · 최대 0.5','Aromatic C fraction · max 0.5')]];
+    rows.forEach(function (r, i) { o += '<text x="930" y="' + (130 + i * 40) + '" class="cfm" font-size="20">' + r[0] + '</text><text x="1130" y="' + (130 + i * 40) + '" class="cfs" font-size="19">' + r[1] + '</text>'; });
+    names.forEach(function (nm, i) { var on = i === k; o += '<rect x="930" y="' + (300 + i * 52) + '" width="590" height="42" rx="10" fill="' + (on ? '#FFF1E0' : '#F6F0E7') + '"' + (on ? ' stroke="#F99D1C" stroke-width="2"' : '') + '/><rect x="944" y="' + (316 + i * 52) + '" width="22" height="8" fill="' + RADAR_COL[nm] + '"/><text x="980" y="' + (327 + i * 52) + '" class="cfh" font-size="19">' + nm + '</text><text x="1090" y="' + (327 + i * 52) + '" class="cfs" font-size="17">' + RADAR[nm].slice(0, 4).map(function (x) { return x.toFixed(1); }).join(' · ') + ' % · H/C ' + RADAR[nm][4].toFixed(3) + '</text>'; });
+    o += '<rect x="30" y="500" width="840" height="46" rx="12" fill="#FFF1E0"/><text x="450" y="530" text-anchor="middle" class="cfh" font-size="18">' + notes[k] + '</text></svg>'; root.innerHTML = o; RAF(f); }
+  RAF(f);
+};
+
+/* ---- 5장: PG 등급 온도 눈금 ---- */
+EMB["pgscale"] = function (root, RAF) {
+  var t0 = CLK(), W = 1588, H = 560, X0 = 140, X1 = 1450, Tmin = -40, Tmax = 90;
+  function X(T) { return X0 + (T - Tmin) / (Tmax - Tmin) * (X1 - X0); }
+  function f(now) { var st = stepOf(root), t = st ? [3.9, 7.9, 11.9][st - 1] : ((now - t0) / 1000) % 12, k = Math.min(2, Math.floor(t / 4)), u = (t % 4) / 4, o = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cfig">';
+    o += '<rect x="' + X(-40) + '" y="230" width="' + (X(90) - X(-40)) + '" height="26" rx="13" fill="url(#g)"/><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#4F7FB0"/><stop offset=".45" stop-color="#F6F0E7"/><stop offset="1" stop-color="#D9534F"/></linearGradient></defs>';
+    for (var T = -40; T <= 90; T += 10) o += '<line x1="' + X(T) + '" y1="262" x2="' + X(T) + '" y2="276" stroke="#6E655C" stroke-width="2"/><text x="' + X(T) + '" y="302" text-anchor="middle" class="cfm" font-size="18" fill="#4A4540">' + T + '</text>';
+    o += '<text x="' + ((X0 + X1) / 2) + __L('" y="336" text-anchor="middle" class="cfs">시험 온도 (°C)</text>','" y="336" text-anchor="middle" class="cfs">Test temperature (°C)</text>');
+    var hotX = X(64), coldX = X(-22), cur = k === 0 ? X(-40 + 104 * Math.min(1, u * 1.3)) : (k === 1 ? X(64 - 86 * Math.min(1, u * 1.3)) : (u < 0.5 ? hotX : coldX));
+    if (k >= 0) o += '<line x1="' + hotX + '" y1="200" x2="' + hotX + '" y2="262" stroke="#D9534F" stroke-width="4"/><text x="' + hotX + __L('" y="186" text-anchor="middle" class="cfh" fill="#D9534F" font-size="22">고온 등급 64</text>','" y="186" text-anchor="middle" class="cfh" fill="#D9534F" font-size="22">High-T grade 64</text>');
+    if (k >= 1) o += '<line x1="' + coldX + '" y1="200" x2="' + coldX + '" y2="262" stroke="#4F7FB0" stroke-width="4"/><text x="' + coldX + __L('" y="186" text-anchor="middle" class="cfh" fill="#4F7FB0" font-size="22">저온 등급 −22</text>','" y="186" text-anchor="middle" class="cfh" fill="#4F7FB0" font-size="22">Low-T grade −22</text>');
+    o += '<polygon points="' + cur.toFixed(1) + ',226 ' + (cur - 14).toFixed(1) + ',200 ' + (cur + 14).toFixed(1) + ',200" fill="#231F20"/><circle class="pulse" cx="' + cur.toFixed(1) + '" cy="243" r="9" fill="#231F20"/>';
+    o += '<rect x="140" y="60" width="600" height="100" rx="16" fill="#FFF1E0"/><text x="440" y="100" text-anchor="middle" class="cfh" font-size="30">PG <tspan fill="#D9534F">64</tspan>-<tspan fill="#4F7FB0">22</tspan></text><text x="440" y="138" text-anchor="middle" class="cfs" font-size="20">' + [__L('고온 64 °C 에서 소성변형 저항 보증','Rutting resistance guaranteed at high 64 °C'), __L('저온 −22 °C 에서 균열 저항 보증','Cracking resistance guaranteed at low −22 °C'), __L('두 온도 · 지표 4 · 노화 단계 2 뒤에도 만족','Satisfied at both temperatures · 4 indicators · and after 2 aging stages')][k] + '</text>';
+    var cards = [[__L('DSR · 고온','DSR · high T'), __L('G*/sinδ (소성변형) · G*·sinδ (피로)','G*/sinδ (rutting) · G*·sinδ (fatigue)'), '#D9534F'], [__L('BBR · 저온','BBR · low T'), __L('크리프 강성 S · m-value','Creep stiffness S · m-value'), '#4F7FB0'], [__L('노화 단계','Aging stages'), __L('RTFO 단기 → PAV 장기 뒤 재시험','Retest after RTFO short-term → PAV long-term'), '#6E655C']];
+    cards.forEach(function (c, i) { var on = k === 2 && u * 3 >= i, x = 140 + i * 450; o += '<rect x="' + x + '" y="380" width="420" height="150" rx="16" fill="' + (on ? '#FFFFFF' : '#F6F0E7') + '" stroke="' + (on ? c[2] : '#E2D8CA') + '" stroke-width="' + (on ? 3 : 2) + '" opacity="' + (k === 2 ? 1 : 0.45) + '"/><text x="' + (x + 24) + '" y="426" class="cfh" font-size="22" fill="' + c[2] + '">' + c[0] + '</text><text x="' + (x + 24) + '" y="470" class="cfs" font-size="19">' + c[1] + '</text><text x="' + (x + 24) + '" y="505" class="cfmu" font-size="16">' + [__L('MD 대응: η(T) · G*(ω) (W09)','MD counterpart: η(T) · G*(ω) (W09)'), __L('MD 대응: Tg · G(t) (W09)','MD counterpart: Tg · G(t) (W09)'), __L('MD 대응: 조성 치환 U → S → L (11-4)','MD counterpart: composition substitution U → S → L (11-4)')][i] + '</text>'; });
+    o += '</svg>'; root.innerHTML = o; RAF(f); }
+  RAF(f);
+};
+
+/* ---- 10장: SARA 분획 절차 (컬럼 용출 · 분획별 대표 분자 카드 붙음) ---- */
+EMB["fraction"] = function (root, RAF) {
+  var t0 = CLK(), W = 1588, H = 560, groups = [['asphaltene', __L('As · 아스팔텐 · n-헵탄 불용 · 20 wt%','As · asphaltene · n-heptane insoluble · 20 wt%'), ['AS-Phenol', 'AS-Pyrrole', 'AS-Thio', 'AS-HighS13']], ['saturate', __L('S · 포화분 · n-헵탄 용출 · 11 wt%','S · saturates · n-heptane eluted · 11 wt%'), ['SA-Squalane', 'SA-Hopane']], ['aromatic', __L('A · 방향족 · 톨루엔 용출 · 38 wt%','A · aromatics · toluene eluted · 38 wt%'), ['AR-DOCHN', 'AR-PHPN']], ['resin', __L('R · 수지 · 톨루엔 · 메탄올 용출 · 31 wt%','R · resins · toluene · methanol eluted · 31 wt%'), ['RE-Benzo', 'RE-Pyrid', 'RE-Quin', 'RE-Thio', 'RE-Trim']]];
+  function f(now) { var st = stepOf(root), t = st ? st * 3 - 0.1 : ((now - t0) / 1000) % 12, k = Math.min(3, Math.floor(t / 3)), u = (t % 3) / 3, o = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cfig">';
+    /* 왼쪽: 플라스크 + 컬럼 */
+    o += __L('<rect x="40" y="40" width="440" height="500" rx="18" fill="#F6F0E7"/><text x="260" y="78" class="cfh" text-anchor="middle" font-size="21">아스팔트 바인더 (수만 종 혼합물)</text>','<rect x="40" y="40" width="440" height="500" rx="18" fill="#F6F0E7"/><text x="260" y="78" class="cfh" text-anchor="middle" font-size="21">Asphalt binder (mixture of tens of thousands of species)</text>');
+    o += '<path d="M200 100 h120 v60 l60 120 v170 h-240 v-170 l60 -120 z" fill="#FFFFFF" stroke="#6E655C" stroke-width="3"/>';
+    var lvl = 440 - (k === 0 ? 0 : 0); o += '<rect x="142" y="' + (lvl - 150) + '" width="236" height="150" fill="#231F20" opacity=".85"/>';
+    if (k === 0) { var drop = 160 + 180 * Math.min(1, u * 1.5); o += '<text x="260" y="90" class="cfs" text-anchor="middle" font-size="16"> </text><circle cx="260" cy="' + drop + __L('" r="9" fill="#4F7FB0"/><text x="340" y="130" class="cfm" font-size="17" fill="#4F7FB0">n-헵탄 투입</text>','" r="9" fill="#4F7FB0"/><text x="340" y="130" class="cfm" font-size="17" fill="#4F7FB0">n-heptane added</text>'); if (u > 0.5) o += __L('<rect x="150" y="420" width="220" height="16" fill="#111" /><text x="260" y="470" class="cfh" text-anchor="middle" font-size="18" fill="#FBB44E">침전 = 아스팔텐 (불용분) · 여과로 회수</text>','<rect x="150" y="420" width="220" height="16" fill="#111" /><text x="260" y="470" class="cfh" text-anchor="middle" font-size="18" fill="#FBB44E">Precipitate = asphaltenes (insoluble) · recovered by filtration</text>'); }
+    else { o += __L('<rect x="150" y="420" width="220" height="16" fill="#111"/><text x="260" y="470" class="cfs" text-anchor="middle" font-size="17">가용분 말텐 = S + A + R → 컬럼</text>','<rect x="150" y="420" width="220" height="16" fill="#111"/><text x="260" y="470" class="cfs" text-anchor="middle" font-size="17">Soluble maltenes = S + A + R → column</text>'); }
+    /* 컬럼 */
+    o += __L('<rect x="520" y="60" width="90" height="420" rx="12" fill="#FFFFFF" stroke="#6E655C" stroke-width="3"/><text x="565" y="508" class="cfs" text-anchor="middle" font-size="16">컬럼 크로마토그래피</text>','<rect x="520" y="60" width="90" height="420" rx="12" fill="#FFFFFF" stroke="#6E655C" stroke-width="3"/><text x="565" y="508" class="cfs" text-anchor="middle" font-size="16">Column chromatography</text>');
+    var band = [['#2E8B57', 1], ['#4F7FB0', 2], ['#E37F1A', 3]];
+    band.forEach(function (b, i) { var kk = b[1], y0 = 90 + i * 110, prog = k > kk ? 1 : (k === kk ? u : 0), yy = y0 + prog * (420 - y0 - 40); o += '<rect x="530" y="' + yy.toFixed(0) + '" width="70" height="40" rx="8" fill="' + b[0] + '" opacity="' + (k >= kk ? 0.95 : 0.25) + '"/>'; });
+    o += '<text x="565" y="' + 40 + __L('" class="cfmu" text-anchor="middle" font-size="15">용출 순서 = 저극성부터</text>','" class="cfmu" text-anchor="middle" font-size="15">Elution order = from low polarity</text>');
+    /* 오른쪽: 분획 카드 4 */
+    groups.forEach(function (g, gi) { var y = 48 + gi * 126, on = gi <= k, col = SARA_COL[g[0]]; o += '<rect x="660" y="' + y + '" width="900" height="112" rx="14" fill="' + (on ? '#FFFFFF' : '#F6F0E7') + '" stroke="' + (on ? col : '#E2D8CA') + '" stroke-width="' + (gi === k ? 3 : 2) + '" opacity="' + (on ? 1 : 0.5) + '"/><rect x="660" y="' + y + '" width="10" height="112" rx="5" fill="' + col + '"/><text x="690" y="' + (y + 30) + '" class="cfh" font-size="19">' + g[1] + '</text><text x="690" y="' + (y + 102) + __L('" class="cfmu" font-size="15">대표 분자 ','" class="cfmu" font-size="15">Representative molecules ') + g[2].length + __L('종</text>',' types</text>');
+      if (on) g[2].forEach(function (id, mi) { var show = gi < k ? 1 : Math.min(1, Math.max(0, (u * g[2].length - mi) + 0.3)); if (show > 0) o += drawMol(id, 690 + mi * 170, y + 36, 160, 62, { frac: show, lw: 1.5 }); }); });
+    o += '</svg>'; root.innerHTML = o; RAF(f); }
+  RAF(f);
+};
+
+/* ---- 11장: 13분자 격자 (정적 · 차례로 그려짐) ---- */
+EMB["molgrid"] = function (root, RAF) {
+  var t0 = CLK(), W = 1588, H = 560;
+  function f(now) { var t = Math.min(13, ((now - t0) / 1000) * 20), o = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cfig">';
+    MOLS.forEach(function (m, i) { var col = i % 7, row = Math.floor(i / 7), x = 20 + col * 224, y = 10 + row * 275, w = 210, h = 262, fr = Math.max(0, Math.min(1, t - i)); if (fr <= 0) return;
+      o += '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="14" fill="#FFFFFF" stroke="' + SARA_COL[m[2]] + '" stroke-width="2.5"/><rect x="' + x + '" y="' + y + '" width="' + w + '" height="8" rx="4" fill="' + SARA_COL[m[2]] + '"/>';
+      o += drawMol(m[0], x + 4, y + 14, w - 8, 150, { frac: fr, lw: 1.6 });
+      o += '<text x="' + (x + w / 2) + '" y="' + (y + 190) + '" text-anchor="middle" class="cfh" font-size="16">' + m[1] + '</text><text x="' + (x + w / 2) + '" y="' + (y + 214) + '" text-anchor="middle" class="cfm" font-size="15">MW ' + m[3].toFixed(0) + ' · H/C ' + (m[6] / m[5]).toFixed(2) + '</text><text x="' + (x + w / 2) + '" y="' + (y + 238) + '" text-anchor="middle" class="cfmu" font-size="14">f_a ' + m[10].toFixed(2) + (m[7] ? ' · S ' + m[7] : '') + (m[8] ? ' · N ' + m[8] : '') + (m[9] ? ' · O ' + m[9] : '') + '</text>'; });
+    o += '<rect x="1586" y="300" width="0" height="0"/></svg>'; root.innerHTML = o; if (t < 13) RAF(f); }
+  RAF(f);
+};
+
+/* ---- 17장: 첨가제 카드 넘기기 (SMILES 타이핑 → 구조 → 기술자) ---- */
+var ADDS = [['SBS_3_7', __L('SBS 세그먼트 3:7','SBS segment 3:7'), __L('고분자 개질제','Polymer modifier'), 'C106H138', 1412.3, 32.78, 0.0, 0.34, 'gaff2', __L('탄성 회복 · 고온 강성','Elastic recovery · high-T stiffness')], ['AntiStrip_OleylAmidoamine', __L('올레일 아미도아민','Oleyl amidoamine'), __L('계면 · 부착 증진','Interface · adhesion promoter'), 'C22H45N3O', 367.6, 4.69, 67.2, 0.0, 'gaff2', __L('아민 머리 + 지방산 꼬리 · 박리 저항','Amine head + fatty-acid tail · stripping resistance')], ['PhaseChange_Stearic Acid', __L('스테아르산','Stearic acid'), __L('왁스 · 상변화','Wax · phase change'), 'C18H36O2', 284.5, 6.33, 37.3, 0.0, 'gaff2', __L('상변화 · 작업성','Phase change · workability')], ['Emulsifiers_SodiumDodecylbenzeneSulfonate', __L('SDBS 유화제','SDBS emulsifier'), __L('계면 · 부착 증진','Interface · adhesion promoter'), 'C18H29NaO3S', 348.5, 2.06, 57.2, 0.33, 'gaff2', __L('음이온 계면활성 · Na⁺','Anionic surfactant · Na⁺')], ['Graphine', __L('그래핀 조각 (판 2장)','Graphene fragment (2 sheets)'), __L('나노 · 무기','Nano · inorganic'), 'C30H14 × 2', 748.9, 17.33, 0.0, 1.0, 'gaff2', __L('방향족 1.0 · 그림 = 판 1장','Aromatic 1.0 · drawing = 1 sheet')]];
+var ADD_SMI = { 'SBS_3_7': __L('CC[C@@H](C[C@@H](C[C@@H](CC/C=C/CC/C=C/CC/C=C/CC/C=C/… (201자 · 스티렌 3 : 부타디엔 7)','CC[C@@H](C[C@@H](C[C@@H](CC/C=C/CC/C=C/CC/C=C/CC/C=C/… (201 chars · styrene 3 : butadiene 7)'), 'AntiStrip_OleylAmidoamine': 'CCCCCCCC/C=C\\CCCCCCCC(=O)NCCNCCN', 'PhaseChange_Stearic Acid': 'CCCCCCCCCCCCCCCCCC(=O)O', 'Emulsifiers_SodiumDodecylbenzeneSulfonate': 'CCCCCCCCCCCCc1ccc(S(=O)(=O)[O-])cc1.[Na+]', 'Graphine': __L('c1cc2cc3ccc4cc5cccc6cc7ccc8cc(c1)c2c1c3c4c(c56)c7c81 . (같은 판 1장 더 · C30H14 × 2)','c1cc2cc3ccc4cc5cccc6cc7ccc8cc(c1)c2c1c3c4c(c56)c7c81 . (1 more of the same sheet · C30H14 × 2)') };
+EMB["addcards"] = function (root, RAF) {
+  var t0 = CLK(), W = 1588, H = 560;
+  function f(now) { var st = stepOf(root), t = st ? st * 3 - 0.1 : ((now - t0) / 1000) % 15, k = Math.min(4, Math.floor(t / 3)), u = (t % 3) / 3, a = ADDS[k], smi = ADD_SMI[a[0]], o = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cfig">';
+    /* 카드 스택 (뒤) */
+    for (var i = 4; i > k; i--) o += '<rect x="' + (70 + (i - k) * 8) + '" y="' + (50 - (i - k) * 8) + '" width="900" height="470" rx="18" fill="#F6F0E7" stroke="#E2D8CA"/>';
+    o += '<rect x="70" y="50" width="900" height="470" rx="18" fill="#FFFFFF" stroke="#F99D1C" stroke-width="3"/>';
+    var typed = smi.slice(0, Math.floor(smi.length * Math.min(1, u * 3)));
+    o += '<rect x="96" y="76" width="848" height="48" rx="10" fill="#231F20"/><text x="112" y="107" font-family="JetBrains Mono, monospace" font-size="19" fill="#FBB44E">' + esc(typed) + (u < 0.45 ? '▌' : '') + '</text>';
+    var fr = Math.max(0, (u - 0.2) / 0.45); if (fr > 0) o += drawMol(a[0], 96, 140, 848, 360, { frac: fr, lw: 2 });
+    o += __L('<text x="520" y="512" text-anchor="middle" class="cfmu" font-size="15">SMILES 한 줄 → RDKit 2D · 3D · 기술자 · 라이브러리 ','<text x="520" y="512" text-anchor="middle" class="cfmu" font-size="15">One SMILES line → RDKit 2D · 3D · descriptors · library ') + (k + 1) + __L(' / 5 (전체 23종)</text>',' / 5 (23 types in total)</text>');
+    /* 오른쪽 기술자 */
+    var show = u > 0.6 || st;
+    o += '<rect x="1010" y="50" width="540" height="470" rx="18" fill="#F6F0E7"/><text x="1040" y="96" class="cfh" font-size="24">' + a[1] + '</text><text x="1040" y="128" class="cfm" font-size="18">' + a[2] + ' · ' + a[3] + '</text>';
+    var rows = [['MW', a[4] + ' g/mol'], ['logP', a[5]], ['TPSA', a[6] + ' Å²'], [__L('방향족 C 분율','Aromatic C fraction'), a[7]], [__L('힘장','Force field'), a[8]], [__L('역할','Role'), a[9]]];
+    rows.forEach(function (r, i) { var on = show ? 1 : Math.max(0, Math.min(1, (u - 0.3) * 8 - i)); o += '<rect x="1040" y="' + (150 + i * 56) + '" width="480" height="46" rx="10" fill="#FFFFFF" opacity="' + on + '"/><text x="1058" y="' + (180 + i * 56) + '" class="cfs" font-size="18" opacity="' + on + '">' + r[0] + '</text><text x="1500" y="' + (180 + i * 56) + '" text-anchor="end" class="cfh" font-size="19" opacity="' + on + '">' + r[1] + '</text>'; });
+    o += '</svg>'; root.innerHTML = o; RAF(f); }
+  RAF(f);
+};
+
+/* ---- 23장: 노화 전후 (AS-Thio U → S → L) ---- */
+var AGE = [['U-AS-Thio', 'AS-Thio', __L('비노화 U','Unaged U'), 'C51H62S', 707.12, 0, 0.0, __L('케톤 0 · 술폭사이드 0','Ketone 0 · sulfoxide 0')], ['S-AS-Thio', 'S-AS-Thio-0293', __L('단기 노화 S (RTFOT)','Short-term aging S (RTFOT)'), 'C51H58O2S', 735.09, 2, 51.2, __L('케톤 2 (C=O)','Ketone 2 (C=O)')], ['L-AS-Thio', 'L-AS-Thio-0293', __L('장기 노화 L (PAV)','Long-term aging L (PAV)'), 'C51H54O5S', 779.06, 5, 85.3, __L('케톤 4 + 술폭사이드 1 (S=O)','Ketone 4 + sulfoxide 1 (S=O)')]];
+EMB["aging"] = function (root, RAF) {
+  var t0 = CLK(), W = 1588, H = 560;
+  function f(now) { var st = stepOf(root), t = st ? st * 4 - 0.1 : ((now - t0) / 1000) % 12, k = Math.min(2, Math.floor(t / 4)), u = (t % 4) / 4, a = AGE[k], o = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cfig">';
+    o += '<rect x="40" y="30" width="900" height="500" rx="18" fill="#FFFFFF" stroke="#E2D8CA" stroke-width="2"/>';
+    o += drawMol(a[1], 60, 60, 860, 400, { hiO: k > 0 && u > 0.3, lw: 2.2 });
+    o += '<rect x="60" y="470" width="860" height="44" rx="10" fill="' + ['#F6F0E7', '#FFF1E0', '#FBE3E1'][k] + '"/><text x="490" y="499" text-anchor="middle" class="cfh" font-size="20">' + a[2] + ' · ' + a[3] + ' · ' + a[7] + '</text>';
+    /* 오른쪽 숫자 카드 */
+    var cards = [[__L('분자량','Molecular weight'), a[4].toFixed(1) + ' g/mol', [707.12, 735.09, 779.06]], [__L('산소 수 O','Oxygen count O'), a[5] + '', [0, 2, 5]], [__L('TPSA (극성 표면)','TPSA (polar surface)'), a[6].toFixed(1) + ' Å²', [0, 51.2, 85.3]]];
+    cards.forEach(function (c, i) { var y = 40 + i * 150; o += '<rect x="980" y="' + y + '" width="570" height="130" rx="16" fill="' + (i === 2 ? '#FFF1E0' : '#F6F0E7') + '"/><text x="1004" y="' + (y + 36) + '" class="cfs" font-size="18">' + c[0] + '</text><text x="1004" y="' + (y + 84) + '" class="cfh" font-size="40" fill="#C8610C">' + c[1] + '</text>';
+      var mx = Math.max.apply(null, c[2]) || 1; c[2].forEach(function (v, j) { var on = j <= k; o += '<rect x="' + (1330 + j * 70) + '" y="' + (y + 110 - 70 * v / mx) + '" width="50" height="' + (70 * v / mx) + '" rx="6" fill="' + (on ? ['#6E655C', '#E37F1A', '#D9534F'][j] : '#E2D8CA') + '"/><text x="' + (1355 + j * 70) + '" y="' + (y + 126) + '" text-anchor="middle" class="cfmu" font-size="13">' + ['U', 'S', 'L'][j] + '</text>'; }); });
+    o += __L('<text x="1265" y="520" text-anchor="middle" class="cfs" font-size="17">같은 골격 · 산소만 증가 → 극성 ↑ · 응집 ↑ · 점도 · Tg ↑ (W09 에서 계산)</text>','<text x="1265" y="520" text-anchor="middle" class="cfs" font-size="17">Same skeleton · only oxygen increases → polarity ↑ · aggregation ↑ · viscosity · Tg ↑ (computed in W09)</text>');
+    o += '</svg>'; root.innerHTML = o; RAF(f); }
+  RAF(f);
+};
+
+/* ---- 24장: SARA 이동 A → R → As (방향 · 콜로이드 모형) ---- */
+EMB["sarashift"] = function (root, RAF) {
+  var t0 = CLK(), W = 1588, H = 560, base = [11, 38, 31, 20], shift = [[0, 0, 0, 0], [0, -4, 1, 3], [0, -9, 2, 7]], names = ['S', 'A', 'R', 'As'], cols = ['#2E8B57', '#4F7FB0', '#E37F1A', '#231F20'];
+  function f(now) { var st = stepOf(root), t = st ? st * 3.3 - 0.1 : ((now - t0) / 1000) % 10, k = Math.min(2, Math.floor(t / 3.3)), u = Math.min(1, (t % 3.3) / 2), o = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cfig">';
+    var prev = shift[Math.max(0, k - 1)], cur = shift[k], vals = base.map(function (b, i) { return b + prev[i] + (cur[i] - prev[i]) * (k ? u : 1); });
+    o += __L('<text x="400" y="40" text-anchor="middle" class="cfh" font-size="22">분획 wt% (측정 예 11 · 38 · 31 · 20 에서 방향만)</text>','<text x="400" y="40" text-anchor="middle" class="cfh" font-size="22">Fraction wt% (direction only, from measured example 11 · 38 · 31 · 20)</text>');
+    var x = 60; vals.forEach(function (v, i) { var w = v / 100 * 700; o += '<rect x="' + x.toFixed(1) + '" y="70" width="' + w.toFixed(1) + '" height="60" fill="' + cols[i] + '"/><text x="' + (x + w / 2).toFixed(1) + '" y="108" text-anchor="middle" class="cfw" font-size="20">' + names[i] + ' ' + v.toFixed(0) + '</text>'; x += w; });
+    if (k > 0) { o += __L('<path d="M330 150 q100 50 230 0" fill="none" stroke="#C8610C" stroke-width="4" class="flow" stroke-dasharray="12 8"/><text x="445" y="200" text-anchor="middle" class="cfh" fill="#C8610C" font-size="20">A → R → As (산화 · 극성 · 분자량 증가 방향)</text>','<path d="M330 150 q100 50 230 0" fill="none" stroke="#C8610C" stroke-width="4" class="flow" stroke-dasharray="12 8"/><text x="445" y="200" text-anchor="middle" class="cfh" fill="#C8610C" font-size="20">A → R → As (direction of oxidation · polarity · molecular-weight increase)</text>'); }
+    /* 콜로이드 모형 */
+    var cx = 1150, cy = 300, nAs = 1 + k, shell = 44 - k * 10; o += __L('<rect x="820" y="60" width="700" height="470" rx="18" fill="#FFFFFF" stroke="#E2D8CA" stroke-width="2"/><text x="1170" y="96" text-anchor="middle" class="cfh" font-size="22">콜로이드 모형 · ','<rect x="820" y="60" width="700" height="470" rx="18" fill="#FFFFFF" stroke="#E2D8CA" stroke-width="2"/><text x="1170" y="96" text-anchor="middle" class="cfh" font-size="22">Colloidal model · ') + [__L('수지 껍질 두꺼움 · 응집체 작음','Thick resin shell · small aggregates'), __L('껍질 얇아짐 · 응집체 뭉침 시작','Shell thins · aggregates begin to cluster'), __L('껍질 부족 → 응집체 결합 · 크기 증가','Shell deficient → aggregates bond · size grows')][k] + '</text>';
+    for (var i = 0; i < 2 + k; i++) { var ax = cx - 120 + i * (k === 2 ? 70 : 120), ay = cy + (i % 2) * 30; o += '<circle cx="' + ax + '" cy="' + ay + '" r="' + (56 + shell) + '" fill="#F99D1C" fill-opacity=".35"/><circle cx="' + ax + '" cy="' + ay + '" r="56" fill="#231F20"/><text x="' + ax + '" y="' + (ay + 6) + '" text-anchor="middle" class="cfw" font-size="15">As</text>'; }
+    o += __L('<text x="1170" y="470" text-anchor="middle" class="cfs" font-size="18">주황 = 수지 껍질(두께 ','<text x="1170" y="470" text-anchor="middle" class="cfs" font-size="18">Orange = resin shell (thickness ') + shell + __L(') · 검정 = 아스팔텐 적층 코어 3.6 Å</text><text x="1170" y="505" text-anchor="middle" class="cfh" font-size="19" fill="#C8610C">',') · black = asphaltene stacked core 3.6 Å</text><text x="1170" y="505" text-anchor="middle" class="cfh" font-size="19" fill="#C8610C">') + [__L('매질(S · A)이 응집체를 분산','Medium (S · A) disperses the aggregates'), __L('강성 ↑ · 저온 완화 ↓','Stiffness ↑ · low-T relaxation ↓'), __L('강성 · 취성 ↑ → 저온 균열 · 피로 파괴','Stiffness · brittleness ↑ → low-T cracking · fatigue failure')][k] + '</text>';
+    o += '</svg>'; root.innerHTML = o; RAF(f); }
+  RAF(f);
+};
+
+/* ===== 12장 조작형: SARA 슬라이더 → 개수 ===== */
+(function () {
+  var root = document.getElementById('sim-sara'); if (!root) return;
+  var svg = root.querySelector('#sara-svg'), cb = root.querySelector('#sara-cb'), st = { S: 15, A: 45, R: 25, As: 15 }, seed = 3;
+  function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+  function draw() {
+    var sum = st.S + st.A + st.R + st.As || 1, tgt = { saturate: st.S / sum, aromatic: st.A / sum, resin: st.R / sum, asphaltene: st.As / sum };
+    var r = countsFor(tgt, 3000), o = '';
+    cb.innerHTML = ['saturate', 'aromatic', 'resin', 'asphaltene'].map(function (s, i) { var e = Math.round((r.wt[s] - tgt[s]) * 1000) / 10 || 0; return '<span class="fc ' + ['gr', 'bl', 'or', 'dk'][i] + '">' + ['S', 'A', 'R', 'As'][i] + ' <em>' + (r.wt[s] * 100).toFixed(1) + __L('</em> % · 오차 ','</em> % · error ') + (e >= 0 ? '+' : '') + e.toFixed(1) + '</span>'; }).join('') + '<span class="tot nosum">' + r.n + __L(' 분자</span>',' molecules</span>');
+    /* 상자: 분자 하나 = 점 하나(크기 ∝ MW) */
+    seed = 3; var bx = 20, by = 20, bw = 300, bh = 290; o += '<rect x="' + bx + '" y="' + by + '" width="' + bw + '" height="' + bh + '" rx="12" fill="#FFFFFF" stroke="#F99D1C" stroke-width="3" stroke-dasharray="10 8"/>';
+    MOLS.forEach(function (m) { for (var i = 0; i < (r.counts[m[0]] || 0); i++) o += '<circle cx="' + (bx + 16 + rnd() * (bw - 32)).toFixed(1) + '" cy="' + (by + 16 + rnd() * (bh - 32)).toFixed(1) + '" r="' + (6 + m[3] / 90).toFixed(1) + '" fill="' + SARA_COL[m[2]] + '" fill-opacity=".85"/>'; });
+    o += '<text x="' + (bx + bw / 2) + '" y="' + (by + bh + 24) + __L('" text-anchor="middle" class="cfmu" font-size="15">점 = 분자 · 크기 ∝ 분자량 · L ','" text-anchor="middle" class="cfmu" font-size="15">Dot = molecule · size ∝ molecular weight · L ') + r.L.toFixed(1) + ' Å</text>';
+    /* 개수 표 */
+    var x0 = 360; MOLS.forEach(function (m, i) { var col = Math.floor(i / 7), row = i % 7, x = x0 + col * 370, y = 36 + row * 40, n = r.counts[m[0]] || 0; o += '<rect x="' + x + '" y="' + (y - 24) + '" width="8" height="30" rx="3" fill="' + SARA_COL[m[2]] + '"/><text x="' + (x + 20) + '" y="' + y + '" class="cfs" font-size="15">' + m[1] + '</text><text x="' + (x + 228) + '" y="' + y + '" class="cfm" font-size="15" fill="#6E655C">MW ' + m[3].toFixed(0) + '</text><text x="' + (x + 350) + '" y="' + y + '" text-anchor="end" class="cfh" font-size="19" fill="' + (n ? '#C8610C' : '#B9AE9E') + '">' + n + '</text>'; });
+    svg.innerHTML = o;
+    root.querySelector('[data-o=n]').textContent = r.n; root.querySelector('[data-o=at]').textContent = r.atoms.toLocaleString('ko-KR'); root.querySelector('[data-o=L]').textContent = r.L.toFixed(1) + ' Å'; root.querySelector('[data-o=hc]').textContent = r.HC.toFixed(3); root.querySelector('[data-o=sc]').textContent = r.SC.toFixed(4);
+  }
+  root.querySelectorAll('input[type=range]').forEach(function (inp) { inp.addEventListener('input', function () { st[inp.dataset.k] = +inp.value; root.querySelector('[data-o=' + inp.dataset.k + ']').textContent = inp.value; draw(); }); });
+  function set(o) { for (var k in o) { st[k] = o[k]; root.querySelector('input[data-k=' + k + ']').value = o[k]; root.querySelector('[data-o=' + k + ']').textContent = o[k]; } draw(); }
+  root.querySelector('[data-act=meas]').onclick = function () { set({ S: 11, A: 38, R: 31, As: 20 }); };
+  root.querySelector('[data-act=reset]').onclick = function () { set({ S: 15, A: 45, R: 25, As: 15 }); };
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,917 @@
+<!doctype html>
+<html lang="ko" data-v="3">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>W06 LAMMPS 입력과 구조 생성 · 입력 스크립트 5구간 · data 파일 · 4단계 프로토콜 · Packmol 벌크 셀</title>
+<link rel="stylesheet" href="../../common/deck.css">
+</head>
+<body>
+
+<!-- 1 표지 -->
+<section class="slide v3 cover">
+<div class="stop">
+<div class="ribbon"></div>
+<div class="cover-txt">
+<p class="eb a" style="--d:0"><span class="ko" data-i>건설소재 역설계 도구 개발을 위한 AI와 분자동역학 활용 · WEEK 06 · 모듈 M2 LAMMPS · 차시 6-1 ~ 6-4 · 50분</span><span class="en" data-i>AI and Molecular Dynamics for Inverse Design of Construction Materials · WEEK 06 · Module M2 LAMMPS · Sessions 6-1 ~ 6-4 · 50 min</span></p>
+<h1 class="cover-h a" style="--d:1"><span class="ko" data-i>LAMMPS 입력과 구조 생성</span><span class="en" data-i>LAMMPS input and structure generation</span></h1>
+<p class="cover-sub a" style="--d:2"><span class="ko" data-i>입력 스크립트 5구간 · data 파일 · 4단계 프로토콜 · Packmol 벌크 셀 · 톨루엔 50분자 첫 실행</span><span class="en" data-i>5 input-script sections · data file · 4-stage protocol · Packmol bulk cell · first run of 50 toluene molecules</span></p>
+<p class="who a" style="--d:3"><span class="ko" data-i><b>윤태영</b> 연구위원 · 한국건설기술연구원 도로교통연구본부 · 과학기술연합대학원대학교(UST) 교수</span><span class="en" data-i><b>Taeyoung Yun</b> Senior Research Fellow · Department of Highway & Transportation Research, Korea Institute of Civil Engineering and Building Technology (KICT) · Professor, University of Science and Technology (UST)</span></p>
+<div class="rel a" style="--d:4;justify-content:flex-start"><span><span class="ko" data-i>준비물 · 터미널(mdai) · Claude Code</span><span class="en" data-i>Needed · terminal (mdai) · Claude Code</span></span><span>LAMMPS · Packmol (environment.yml)</span><span><span class="ko" data-i>W05 결과 파일 없이 진행</span><span class="en" data-i>Proceed without W05 result files</span></span></div>
+</div>
+<div class="cover-fig"><div class="emb" data-emb="script5c" data-dur="15"></div></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 2 오늘 만들 것 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>오늘 만들 것 · 4차시 · 50분</span><span class="en" data-i>What we build today · 4 sessions · 50 min</span></p>
+<div class="hrow"><span class="hico" data-ico="package-check"></span><h2 class="h"><span class="ko" data-i>오늘의 완성물 2개: LJ 유체 첫 실행 로그 · 톨루엔 50분자 상자와 NPT 로그</span><span class="en" data-i>2 deliverables today: first-run log of LJ fluid · 50-toluene box and NPT log</span></h2></div>
+<p class="sub"><span class="ko" data-i>W05 결과 파일 미사용 · 오늘: 명령 2줄 · 노트북 실행 2번 · Claude Code 지시 2개 · 슬라이더 2개</span><span class="en" data-i>W05 result files not used · today: 2 commands · 2 notebook runs · 2 Claude Code prompts · 2 sliders</span></p>
+<div class="bd today">
+<div class="goal">
+<div class="it white a" style="--d:1">
+<div class="ih"><span class="icb" data-ico="terminal"></span><div><p class="k"><span class="ko" data-i>완성물 ①</span><span class="en" data-i>Deliverable ①</span></p><h4><span class="ko" data-i>LJ 유체 64원자 · lmp -in in.lj → log.lj</span><span class="en" data-i>LJ fluid 64 atoms · lmp -in in.lj → log.lj</span></h4></div></div>
+<pre class="code">   Step   Temp     PotEng    TotEng    Density
+      0   240.0   -22.039    23.031    0.2394
+    500   227.5   -19.642    23.080    0.2394
+   1000   223.1   -18.787    23.100    0.2394
+Loop time of 0.021 s on 1 procs for 1000 steps</pre>
+<p><span class="ko" data-i>W03 의 상자를 LAMMPS 가 1,000스텝 · 0.02 초 실행 · 파일 2개(data · in)</span><span class="en" data-i>LAMMPS runs the W03 box for 1,000 steps in 0.02 s · 2 files (data · in)</span></p>
+</div>
+<div class="it dark a" style="--d:2">
+<div class="ih"><span class="icb" data-ico="box"></span><div><p class="k"><span class="ko" data-i>완성물 ②</span><span class="en" data-i>Deliverable ②</span></p><h4>toluene_box.data · in.toluene · log.toluene</h4></div></div>
+<div class="cb plain"><span class="fc dk"><span class="ko" data-i>분자 <em>50</em></span><span class="en" data-i>Molecules <em>50</em></span></span><span class="fc dk"><span class="ko" data-i>원자 <em>750</em></span><span class="en" data-i>Atoms <em>750</em></span></span><span class="fc dk">L <em>33.69</em> Å</span><span class="fc dk"><span class="ko" data-i>게이트 <em>pass</em></span><span class="en" data-i>Gate <em>pass</em></span></span></div>
+<p><span class="ko" data-i>Packmol ρ0 0.2 · 3.0 Å → GAFF2 data → 최소화 + NPT 298 K · 밀도 0.200 → 0.309 (6 ps)</span><span class="en" data-i>Packmol ρ0 0.2 · 3.0 Å → GAFF2 data → minimization + NPT 298 K · density 0.200 → 0.309 (6 ps)</span></p>
+</div>
+</div>
+<div class="plan">
+<div class="lines">
+<div class="ln a" style="--d:1"><span class="nn">6-1</span><div><h4><span class="ko" data-i>LAMMPS 와 설치</span><span class="en" data-i>LAMMPS and installation</span></h4><p><span class="ko" data-i>엔진 · 패키지 4 · 설치 2줄 · 용어 6 · P6-1</span><span class="en" data-i>Engine · 4 packages · 2-line install · 6 terms · P6-1</span></p></div><span class="min"><span class="ko" data-i>12.5분</span><span class="en" data-i>12.5 min</span></span></div>
+<div class="ln a" style="--d:2"><span class="nn">6-2</span><div><h4><span class="ko" data-i>입력 스크립트</span><span class="en" data-i>Input script</span></h4><p><span class="ko" data-i>5구간 · 단위계 · pair_style · 7단락 조작 · 출력 4종</span><span class="en" data-i>5 sections · unit system · pair_style · 7 paragraphs to edit · 4 outputs</span></p></div><span class="min"><span class="ko" data-i>13분</span><span class="en" data-i>13 min</span></span></div>
+<div class="ln a" style="--d:3"><span class="nn">6-3</span><div><h4><span class="ko" data-i>프로토콜 · data · 힘장 파일</span><span class="en" data-i>Protocol · data · force-field files</span></h4><p><span class="ko" data-i>4단계 · data 구조 · 계수 파일 · P6-2</span><span class="en" data-i>4 stages · data structure · coefficient file · P6-2</span></p></div><span class="min"><span class="ko" data-i>13분</span><span class="en" data-i>13 min</span></span></div>
+<div class="ln a" style="--d:4"><span class="nn">6-4</span><div><h4><span class="ko" data-i>Packmol 과 벌크 셀</span><span class="en" data-i>Packmol and bulk cell</span></h4><p><span class="ko" data-i>도구 3 · 개수 역산 · 허용 거리 · 품질 게이트</span><span class="en" data-i>3 tools · count back-calculation · tolerance · quality gate</span></p></div><span class="min"><span class="ko" data-i>14.5분</span><span class="en" data-i>14.5 min</span></span></div>
+</div>
+<div class="foot a" style="--d:4"><span class="ko" data-i>준비물: <b>mdai 의 LAMMPS · Packmol</b>(lmp -h 확인 · 없으면 expected_output 로그로 진행) · Claude Code(W01 12장)</span><span class="en" data-i>Needed: <b>LAMMPS · Packmol in mdai</b> (check lmp -h · if missing, continue with expected_output logs) · Claude Code (W01 slide 12)</span></div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>계획서 50분 · 원본 04주차 4-1 ~ 4-4 · 운영 예제 = 톨루엔 50분자(Toluene.mol · GAFF2 공개 파라미터) · 원본 04#20 squalane 100 + DOCHN 100</span><span class="en" data-i>Plan 50 min · original week-04 4-1 ~ 4-4 · working example = 50 toluene molecules (Toluene.mol · public GAFF2 parameters) · original 04#20 squalane 100 + DOCHN 100</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 3 차시 6-1 -->
+<section class="slide v3 dark">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>차시 6-1 · 12.5분 · 영상 1편</span><span class="en" data-i>Session 6-1 · 12.5 min · 1 video</span></p>
+<div class="bd hub">
+<div class="hubc a" style="--d:0"><span class="hubic" data-ico="cpu"></span><p class="hubk"><span class="ko" data-i>차시</span><span class="en" data-i>Session</span></p><p class="hubn">1</p><p class="hubt"><span class="ko" data-i>LAMMPS 와 설치</span><span class="en" data-i>LAMMPS and installation</span></p><p class="hubs"><span class="ko" data-i>엔진의 범위 · 패키지 4 · CPU 설치 · 첫 실행</span><span class="en" data-i>Engine scope · 4 packages · CPU install · first run</span></p></div>
+<div class="hubr">
+<div class="it dark a" style="--d:1"><div class="ih"><span class="icb" data-ico="package-check"></span><div><p class="k"><span class="ko" data-i>이 차시에서 만들 것</span><span class="en" data-i>What we build in this session</span></p><h4><span class="ko" data-i>LJ 유체 64원자 첫 실행 로그 (P6-1)</span><span class="en" data-i>First-run log of LJ fluid 64 atoms (P6-1)</span></h4></div></div><p><span class="ko" data-i>W03 상자를 data · in 두 파일로 → lmp 한 줄 → thermo 표 읽기</span><span class="en" data-i>W03 box as data · in files → one lmp line → read the thermo table</span></p></div>
+<div class="it dark a" style="--d:2"><div class="ih"><span class="icb" data-ico="map"></span><div><p class="k"><span class="ko" data-i>강좌 안의 위치</span><span class="en" data-i>Where this fits</span></p><h4><span class="ko" data-i>파이프라인 ③ MD 계산의 엔진</span><span class="en" data-i>Pipeline ③ engine of MD calculation</span></h4></div></div><p><span class="ko" data-i>환경 = mdai(environment.yml) · GPU · KOKKOS = docs/install_gpu.md · 명령은 2차시부터</span><span class="en" data-i>Environment = mdai (environment.yml) · GPU · KOKKOS = docs/install_gpu.md · commands from session 2</span></p></div>
+</div>
+</div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 4 FIG LAMMPS 개요 · 패키지 -->
+<section class="slide v3" data-src="04주차#6,04주차#10">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>6-1 · 무엇</span><span class="en" data-i>6-1 · What</span></p>
+<div class="hrow"><span class="hico" data-ico="cpu"></span><h2 class="h"><span class="ko" data-i>LAMMPS = 힘장으로 Newton 방정식을 적분하는 엔진 · 기능은 패키지 단위</span><span class="en" data-i>LAMMPS = engine that integrates Newton's equations with a force field · features come in packages</span></h2></div>
+<p class="sub"><span class="ko" data-i>전자 계산 없이 힘장으로 힘 · 영역 분할로 병렬 · GUI 없음 · 사용 가능 명령 = 빌드에 포함된 패키지 범위</span><span class="en" data-i>Forces from force field, no electronic calculation · domain decomposition for parallelism · no GUI · available commands = packages included in the build</span></p>
+<div class="bd">
+<div class="row">
+<div class="grid c2 tight" style="flex:1">
+<div class="it a" style="--d:1"><div class="ih"><span class="icb" data-ico="atom"></span><div><h4><span class="ko" data-i>힘장 → 힘 → 적분</span><span class="en" data-i>Force field → force → integration</span></h4></div></div><p><span class="ko" data-i>W03 의 MD 순환을 수십만 원자로 · 전자 없음(ReaxFF 는 W12)</span><span class="en" data-i>W03 MD cycle scaled to hundreds of thousands of atoms · no electrons (ReaxFF in W12)</span></p></div>
+<div class="it a" style="--d:2"><div class="ih"><span class="icb" data-ico="grid-2x2"></span><div><h4><span class="ko" data-i>영역 분할 + MPI</span><span class="en" data-i>Domain decomposition + MPI</span></h4></div></div><p><span class="ko" data-i>상자를 코어 수만큼 나눠 병렬 · 10만 원자 이하는 노트북 CPU</span><span class="en" data-i>Split box by core count for parallel runs · under 100k atoms: laptop CPU</span></p></div>
+<div class="it a" style="--d:3"><div class="ih"><span class="icb" data-ico="terminal"></span><div><h4><span class="ko" data-i>텍스트 명령 한 줄씩</span><span class="en" data-i>One text command at a time</span></h4></div></div><p><span class="ko" data-i>in · data · 계수 파일 · 모든 결정을 파일로 기록</span><span class="en" data-i>in · data · coefficient files · every decision recorded in files</span></p></div>
+<div class="it hot a" style="--d:4"><div class="ih"><span class="icb" data-ico="blocks"></span><div><h4><span class="ko" data-i>패키지 = 기능 묶음</span><span class="en" data-i>Package = feature bundle</span></h4></div></div><p><span class="ko" data-i>없는 명령 = 「Unrecognized … style」(W07 실패 감지)</span><span class="en" data-i>Missing command = "Unrecognized … style" (W07 failure detection)</span></p></div>
+</div>
+<div class="col" style="width:600px;flex:none">
+<table class="t"><thead><tr><th><span class="ko" data-i>패키지</span><span class="en" data-i>Package</span></th><th><span class="ko" data-i>추가 기능</span><span class="en" data-i>Added features</span></th><th><span class="ko" data-i>이 강좌</span><span class="en" data-i>This course</span></th></tr></thead><tbody>
+<tr class="hl"><td>MOLECULE</td><td><span class="ko" data-i>결합 · 각 · 이면각 항</span><span class="en" data-i>Bond · angle · dihedral terms</span></td><td><span class="ko" data-i>필수</span><span class="en" data-i>Required</span></td></tr>
+<tr class="hl"><td>KSPACE</td><td><span class="ko" data-i>장거리 쿨롱 (pppm · ewald)</span><span class="en" data-i>Long-range Coulomb (pppm · ewald)</span></td><td><span class="ko" data-i>필수</span><span class="en" data-i>Required</span></td></tr>
+<tr><td>RIGID</td><td><span class="ko" data-i>강체 · 구속 물 모델</span><span class="en" data-i>Rigid body · constrained water models</span></td><td><span class="ko" data-i>필수</span><span class="en" data-i>Required</span></td></tr>
+<tr><td>EXTRA-DUMP</td><td><span class="ko" data-i>추가 출력 형식</span><span class="en" data-i>Extra output formats</span></td><td><span class="ko" data-i>필수</span><span class="en" data-i>Required</span></td></tr>
+<tr><td>GPU · KOKKOS</td><td><span class="ko" data-i>가속 · 결과 불변 · 속도만</span><span class="en" data-i>Acceleration · results unchanged · speed only</span></td><td><span class="ko" data-i>선택</span><span class="en" data-i>Optional</span></td></tr></tbody></table>
+<pre class="code">$ lmp -h | grep -A3 "Installed packages"
+<span class="k">... KSPACE ... MOLECULE ... RIGID ...</span>
+<span class="k">EXTRA-DUMP ... REAXFF ...</span>   <span class="c"># mdai · 22 Jul 2025</span></pre>
+</div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 04주차 덱 #6 · #10 · 패키지 목록 = mdai 환경 lmp -h 출력(LAMMPS 22 Jul 2025 Update 6)</span><span class="en" data-i>Original week-04 deck #6 · #10 · package list = lmp -h output of the mdai environment (LAMMPS 22 Jul 2025 Update 6)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 5 FIG 설치 -->
+<section class="slide v3" data-src="04주차#7">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>6-1 · 어떻게</span><span class="en" data-i>6-1 · How</span></p>
+<div class="hrow"><span class="hico" data-ico="download"></span><h2 class="h"><span class="ko" data-i>설치: mdai 환경(environment.yml) · CPU 빌드 · 확인 2줄(목록 · in.lj)</span><span class="en" data-i>Install: mdai environment (environment.yml) · CPU build · 2 check lines (list · in.lj)</span></h2></div>
+<p class="sub"><span class="ko" data-i>LAMMPS · Packmol = mdai 에 포함 · 설치 실패 1순위는 conda MPI 와 시스템 MPI 혼용 · 학기 중 버전 고정</span><span class="en" data-i>LAMMPS · Packmol = included in mdai · #1 install failure is mixing conda MPI with system MPI · pin versions during the term</span></p>
+<div class="bd">
+<div class="row">
+<pre class="code fill" style="flex:1"><span class="c"><span class="ko" data-i># 강좌 환경 mdai · 처음 1회 (이미 있으면 생략)</span><span class="en" data-i># Course environment mdai · 1 time only (skip if present)</span></span>
+conda env create -f <span class="o">environment.yml</span>  <span class="c"><span class="ko" data-i># lammps · packmol 포함</span><span class="en" data-i># includes lammps · packmol</span></span>
+conda activate mdai
+<span class="c"><span class="ko" data-i># 기록: LAMMPS 22 Jul 2025 Update 6 · CPU · MPI 없음</span><span class="en" data-i># Record: LAMMPS 22 Jul 2025 Update 6 · CPU · no MPI</span></span>
+
+<span class="c"><span class="ko" data-i># 확인 ① 패키지 목록에 MOLECULE · KSPACE · RIGID · EXTRA-DUMP</span><span class="en" data-i># Check ① package list has MOLECULE · KSPACE · RIGID · EXTRA-DUMP</span></span>
+lmp -h | grep -A3 "Installed packages"
+<span class="c"><span class="ko" data-i># 확인 ② 노트북 01 의 LJ 유체 1,000스텝 정상 종료</span><span class="en" data-i># Check ② notebook 01 LJ fluid finishes normally in 1,000 steps</span></span>
+lmp -in in.lj        <span class="k"># → Total wall time: 0:00:00</span></pre>
+<div class="col" style="width:640px;flex:none">
+<div class="grid c2 tight">
+<div class="it a" style="--d:1"><div class="ih"><span class="icb" data-ico="cpu"></span><div><h4><span class="ko" data-i>CPU · MPI 없음</span><span class="en" data-i>CPU · no MPI</span></h4></div></div><p><span class="ko" data-i>10만 원자 이하는 노트북으로 충분</span><span class="en" data-i>Under 100k atoms a laptop is enough</span></p></div>
+<div class="it a" style="--d:2"><div class="ih"><span class="icb" data-ico="lock"></span><div><h4><span class="ko" data-i>버전 고정</span><span class="en" data-i>Pin versions</span></h4></div></div><p><span class="ko" data-i>실험 ID 에 빌드 종류 기록</span><span class="en" data-i>Record build type in experiment ID</span></p></div>
+<div class="it a" style="--d:3"><div class="ih"><span class="icb" data-ico="monitor"></span><div><h4>Windows = WSL2</h4></div></div><p><span class="ko" data-i>저장소는 WSL 홈 안에</span><span class="en" data-i>Keep repository inside WSL home</span></p></div>
+<div class="it a" style="--d:4"><div class="ih"><span class="icb" data-ico="zap"></span><div><h4><span class="ko" data-i>GPU · 소스 빌드</span><span class="en" data-i>GPU · source build</span></h4></div></div><p><span class="ko" data-i>선택 · docs/install_gpu.md</span><span class="en" data-i>Optional · docs/install_gpu.md</span></p></div>
+</div>
+<div class="foot a" style="--d:4"><span class="ko" data-i>lmp 없음 → <b>Claude Code 에 원인 · 조치 요청</b>(승인 후 실행) · 못 깔면 expected_output 의 로그로 이번 주 진행</span><span class="en" data-i>lmp missing → <b>ask Claude Code for cause · action</b> (run after approval) · if install fails, use expected_output logs this week</span></div>
+</div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 04주차 덱 #7 · 환경 = repo/environment.yml · 이전 버전 고정 명령 = repo/week06/docs/checklist_and_commands.md §7 · 소스 빌드 · GPU = repo/week06/docs/install_gpu.md</span><span class="en" data-i>Original week-04 deck #7 · environment = repo/environment.yml · older version-pinning commands = repo/week06/docs/checklist_and_commands.md §7 · source build · GPU = repo/week06/docs/install_gpu.md</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 6 DEF 6 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>용어 정의</span><span class="en" data-i>Key terms</span></p>
+<div class="hrow"><span class="hico" data-ico="book-marked"></span><h2 class="h"><span class="ko" data-i>새 용어 6: 입력 · data 파일 · 패키지 · 초기 구조 · 허용 거리 · 고리 관통</span><span class="en" data-i>6 new terms: input · data file · package · initial structure · tolerance · ring threading</span></h2></div>
+<p class="sub"><span class="ko" data-i>영어 병기 · 한 줄 정의 · 다시 나오는 곳: W07 · W08 · W09 · W11</span><span class="en" data-i>English given · one-line definition · where it returns: W07 · W08 · W09 · W11</span></p>
+<div class="bd">
+<div class="defs icon w06-def6">
+<div class="defcard icon a" style="--d:1"><span class="lic" data-ico="file-code"></span><p class="term"><span class="ko" data-i>입력 스크립트<em>input script · in.*</em></span><span class="en" data-i>Input script<em>input script · in.*</em></span></p><p class="def"><span class="ko" data-i>위에서 아래로 한 줄씩 해석하는 절차 파일 · 같은 명령 재사용 = 덮어쓰기</span><span class="en" data-i>Procedure file interpreted line by line from top to bottom · reusing the same command = overwrite</span></p><p class="again"><span class="ko" data-i>9 · 12장</span><span class="en" data-i>slides 9 · 12</span></p></div>
+<div class="defcard icon a" style="--d:2"><span class="lic" data-ico="database"></span><p class="term"><span class="ko" data-i>data 파일<em>data file</em></span><span class="en" data-i>data file<em>data file</em></span></p><p class="def"><span class="ko" data-i>구조 + 토폴로지: 개수 → 상자 → Masses → Atoms → Bonds · Angles · Dihedrals</span><span class="en" data-i>Structure + topology: counts → box → Masses → Atoms → Bonds · Angles · Dihedrals</span></p><p class="again"><span class="ko" data-i>16장</span><span class="en" data-i>slide 16</span></p></div>
+<div class="defcard icon a" style="--d:3"><span class="lic" data-ico="blocks"></span><p class="term"><span class="ko" data-i>패키지<em>package</em></span><span class="en" data-i>Package<em>package</em></span></p><p class="def"><span class="ko" data-i>빌드 때 고르는 기능 묶음 · 필수 4 (MOLECULE · KSPACE · RIGID · EXTRA-DUMP)</span><span class="en" data-i>Feature bundle chosen at build time · 4 required (MOLECULE · KSPACE · RIGID · EXTRA-DUMP)</span></p><p class="again"><span class="ko" data-i>4장</span><span class="en" data-i>slide 4</span></p></div>
+<div class="defcard icon a" style="--d:4"><span class="lic" data-ico="boxes"></span><p class="term"><span class="ko" data-i>초기 구조<em>initial structure</em></span><span class="en" data-i>Initial structure<em>initial structure</em></span></p><p class="def"><span class="ko" data-i>MD 를 시작할 좌표 한 벌 · 무작위 배치 → 최소화 · 어닐링 필수</span><span class="en" data-i>One set of coordinates to start MD from · random placement → minimization · annealing mandatory</span></p><p class="again"><span class="ko" data-i>21 · 22장</span><span class="en" data-i>slides 21 · 22</span></p></div>
+<div class="defcard icon a" style="--d:4"><span class="lic" data-ico="ruler"></span><p class="term"><span class="ko" data-i>허용 거리<em>tolerance</em></span><span class="en" data-i>Tolerance<em>tolerance</em></span></p><p class="def"><span class="ko" data-i>Packmol 이 보장하는 분자간 원자 최소 거리 · 이 강좌 3.0 Å</span><span class="en" data-i>Minimum interatomic distance between molecules guaranteed by Packmol · 3.0 Å in this course</span></p><p class="again"><span class="ko" data-i>23 · 24장</span><span class="en" data-i>slides 23 · 24</span></p></div>
+<div class="defcard icon a" style="--d:4"><span class="lic" data-ico="unlink"></span><p class="term"><span class="ko" data-i>고리 관통<em>ring threading</em></span><span class="en" data-i>Ring threading<em>ring threading</em></span></p><p class="def"><span class="ko" data-i>결합이 다른 분자 고리를 꿴 패킹 · 최소화 · MD 로 해소 불가</span><span class="en" data-i>Packing where a bond threads another molecule's ring · cannot be resolved by minimization or MD</span></p><p class="again"><span class="ko" data-i>23 · 25장</span><span class="en" data-i>slides 23 · 25</span></p></div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>정의 문구 = 저장소 GLOSSARY.md</span><span class="en" data-i>Definitions = repository GLOSSARY.md</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 7 MAKE P6-1 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>6-1 · 만들어 보기</span><span class="en" data-i>6-1 · Try it</span></p>
+<div class="hrow"><span class="hico" data-ico="play"></span><h2 class="h"><span class="ko" data-i>만들어 보기 P6-1: LJ 유체 64원자 → lj.data · in.lj → lmp 한 줄 → log 읽기</span><span class="en" data-i>Try it P6-1: LJ fluid 64 atoms → lj.data · in.lj → one lmp line → read the log</span></h2></div>
+<div class="bd">
+<div class="make">
+<div class="left a" style="--d:1">
+<pre class="code"><span class="c"><span class="ko" data-i># 환경: 터미널(mdai) · week06 에서 claude</span><span class="en" data-i># Environment: terminal (mdai) · claude in week06</span></span>
+python3 scripts/build_lj_lammps.py   <span class="c"># → out/lj.data</span>
+cd out &amp;&amp; lmp -in in.lj              <span class="c"># → log.lj</span>
+<span class="c"><span class="ko" data-i># Claude Code 가 승인 후 실행 → out/P6-1_result.md</span><span class="en" data-i># Claude Code runs after approval → out/P6-1_result.md</span></span></pre>
+<div class="prompt" data-id="P6-1"><span class="ko" data-i>scripts/build_lj_lammps.py 로 out/lj.data · out/in.lj 를 만들고 out 폴더에서 lmp -in in.lj 를 실행해라. 그다음 out/log.lj 의 thermo 표와 마지막 줄을 읽고 ① 열(Step · Temp · PotEng · KinEng · TotEng · Press · Density)마다 뜻과 units real 에서의 단위를 표로 써라. ② TotEng 의 처음과 끝 값으로 에너지 보존 오차(%)를 계산하고, NVE 에서 이 값이 뜻하는 바를 한 줄로 써라. ③ Density 가 변하지 않는 이유를 앙상블로 설명해라. ④ Loop time 과 스텝 수로 1 ns 를 돌리는 데 걸릴 시간을 추정해라. 숫자는 expected_output/log.lj 와 비교하고, 로그에 없는 값은 「확인 필요」로 표시해라. lmp 를 찾지 못하면 원인과 조치를 먼저 보고하고 내 승인 뒤 실행해라.</span><span class="en" data-i>Build out/lj.data and out/in.lj with scripts/build_lj_lammps.py and run lmp -in in.lj in the out folder. Then read the thermo table and last line of out/log.lj and ① tabulate, for each column (Step · Temp · PotEng · KinEng · TotEng · Press · Density), its meaning and unit under units real. ② Compute the energy-conservation error (%) from the first and last TotEng and state in one line what it means for NVE. ③ Explain with the ensemble why Density does not change. ④ Estimate the time to run 1 ns from Loop time and step count. Compare numbers with expected_output/log.lj and mark any value not in the log as "needs check". If lmp is not found, report cause and action first and run after my approval.</span></div>
+</div>
+<div class="expect a" style="--d:2">
+<h4><span class="tic" data-ico="terminal"></span><span class="ko" data-i>기대 결과 · log.lj (mdai 실행 결과)</span><span class="en" data-i>Expected output · log.lj (mdai run result)</span></h4>
+<pre class="code">  Step   Temp    PotEng   TotEng    Press   Density
+     0   240.0   -22.039   23.031   -70.1   0.2394
+   500   227.5   -19.642   23.080   501.2   0.2394
+  1000   223.1   -18.787   23.100   439.0   0.2394
+Loop time of 0.021 on 1 procs for 1000 steps
+<span class="k">Total wall time: 0:00:00</span></pre>
+<table class="t"><thead><tr><th><span class="ko" data-i>열</span><span class="en" data-i>Column</span></th><th><span class="ko" data-i>뜻 · 단위</span><span class="en" data-i>Meaning · unit</span></th><th><span class="ko" data-i>읽기</span><span class="en" data-i>Reading</span></th></tr></thead><tbody>
+<tr><td>TotEng</td><td>K + U · kcal/mol</td><td><span class="ko" data-i>23.031 → 23.100 · 0.3 % · NVE 보존 (W05 드리프트)</span><span class="en" data-i>23.031 → 23.100 · 0.3 % · NVE conserved (W05 drift)</span></td></tr>
+<tr><td>Density</td><td>g/cm³</td><td><span class="ko" data-i>0.2394 고정 · NVE = 상자 불변</span><span class="en" data-i>0.2394 fixed · NVE = box unchanged</span></td></tr>
+<tr><td>Loop time</td><td><span class="ko" data-i>초 / 1,000 스텝</span><span class="en" data-i>s / 1,000 steps</span></td><td><span class="ko" data-i>0.021 s → 1 ns(10⁶ 스텝) ≈ 21 s</span><span class="en" data-i>0.021 s → 1 ns (10⁶ steps) ≈ 21 s</span></td></tr></tbody></table>
+<p class="cap"><span class="ko" data-i>W03 노트북 02 와 같은 상자 · 파이썬 1,000스텝 수십 초 ↔ LAMMPS 0.02 초</span><span class="en" data-i>Same box as W03 notebook 02 · Python 1,000 steps tens of s ↔ LAMMPS 0.02 s</span></p>
+</div>
+</div>
+<div class="check a" style="--d:3"><p><span class="ko" data-i>「Total wall time」 이 찍혔는가 · Density 열이 0.2394 로 일정한가</span><span class="en" data-i>Was "Total wall time" printed · is the Density column constant at 0.2394</span></p><p><span class="ko" data-i>보고의 E 보존 오차가 0.3 % 안팎인가 · 로그에 없는 값 → 「확인 필요」 표시</span><span class="en" data-i>Is the E-conservation error in the report around 0.3 % · value not in the log → mark "needs check"</span></p></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>week06/notebooks/01_lammps_first_run.ipynb · scripts/build_lj_lammps.py · 지시 원문 week06/prompts.md · P6-1 · 수치 = expected_output/log.lj</span><span class="en" data-i>week06/notebooks/01_lammps_first_run.ipynb · scripts/build_lj_lammps.py · original prompts week06/prompts.md · P6-1 · values = expected_output/log.lj</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 8 차시 6-2 -->
+<section class="slide v3 dark">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>차시 6-2 · 13분 · 영상 1편</span><span class="en" data-i>Session 6-2 · 13 min · 1 video</span></p>
+<div class="bd hub">
+<div class="hubc a" style="--d:0"><span class="hubic" data-ico="file-code"></span><p class="hubk"><span class="ko" data-i>차시</span><span class="en" data-i>Session</span></p><p class="hubn">2</p><p class="hubt"><span class="ko" data-i>입력 스크립트</span><span class="en" data-i>Input script</span></p><p class="hubs"><span class="ko" data-i>5구간 → 단위계 → 힘장 세 줄 → 7단락 → 출력 4종</span><span class="en" data-i>5 sections → unit system → three force-field lines → 7 paragraphs → 4 outputs</span></p></div>
+<div class="hubr">
+<div class="it dark a" style="--d:1"><div class="ih"><span class="icb" data-ico="package-check"></span><div><p class="k"><span class="ko" data-i>이 차시에서 만들 것</span><span class="en" data-i>What we build in this session</span></p><h4><span class="ko" data-i>in 파일 한 벌을 구간 단위로 읽는 눈</span><span class="en" data-i>Eyes that read an in file section by section</span></h4></div></div><p><span class="ko" data-i>낯선 스크립트도 「어느 구간인가」부터 · 7단락 조작형으로 인수 · 위험 · 산출물</span><span class="en" data-i>Start any unfamiliar script by asking "which section is this" · interactive 7 paragraphs: arguments · risks · outputs</span></p></div>
+<div class="it dark a" style="--d:2"><div class="ih"><span class="icb" data-ico="map"></span><div><p class="k"><span class="ko" data-i>강좌 안의 위치</span><span class="en" data-i>Where this fits</span></p><h4><span class="ko" data-i>W07 템플릿 생성의 재료</span><span class="en" data-i>Material for W07 template generation</span></h4></div></div><p><span class="ko" data-i>5구간이 곧 템플릿의 빈칸 · 온도 · 시드 · 스텝 수가 바뀌는 자리</span><span class="en" data-i>The 5 sections are the template blanks · where temperature · seed · step count change</span></p></div>
+</div>
+</div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 9 ANIM 5구간 ↔ 상자 -->
+<section class="slide v3" data-src="04주차#15,04주차#16">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>6-2 · 무엇</span><span class="en" data-i>6-2 · What</span></p>
+<div class="hrow"><span class="hico" data-ico="file-code"></span><h2 class="h"><span class="ko" data-i>스크립트 5구간: 초기화 → 원자 정의 → 힘장 → 실행 설정 → 출력 · 실행</span><span class="en" data-i>Script 5 sections: initialize → define atoms → force field → run settings → output · run</span></h2></div>
+<p class="sub"><span class="ko" data-i>왼쪽 구간 타이핑 ↔ 오른쪽 상자 반응 · 명령 순서 = 위 → 아래 · 같은 명령 재입력 = 앞 설정 덮어쓰기</span><span class="en" data-i>Type in left sections ↔ right box reacts · command order = top → bottom · retyping the same command = overwrites earlier setting</span></p>
+<div class="bd"><div class="emb" data-emb="script5" data-dur="15" data-steps="5" data-labels="① 초기화|② 원자 정의|③ 힘장|④ 실행 설정|⑤ 출력 · 실행" data-labels-en="① Initialize|② Define atoms|③ Force field|④ Run settings|⑤ Output · run"></div></div>
+<div class="stepslot"></div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 04주차 덱 #15 · #16 · 스크립트 = week06/out/in.toluene (참고 사례(연구 플랫폼 설정)와 같은 형식 · W04 23장 네 줄)</span><span class="en" data-i>Original week-04 deck #15 · #16 · script = week06/out/in.toluene (same format as reference case (research platform settings) · W04 slide 23 four lines)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 10 FIG 단위계 · data 헤더 -->
+<section class="slide v3" data-src="04주차#17,04주차#24">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>6-2 · 어떻게</span><span class="en" data-i>6-2 · How</span></p>
+<div class="hrow"><span class="hico" data-ico="ruler"></span><h2 class="h"><span class="ko" data-i>units real = Å · kcal/mol · fs · atm · data 헤더에서 먼저 보는 4항목</span><span class="en" data-i>units real = Å · kcal/mol · fs · atm · 4 items to check first in the data header</span></h2></div>
+<p class="sub"><span class="ko" data-i>단위계 = 첫 줄 1회 · 이후 모든 수치의 해석 기준 · 힘장 계수(kcal/mol)와 단위 일치 필수</span><span class="en" data-i>Unit system = once on line 1 · basis for reading every later number · must match force-field coefficients (kcal/mol)</span></p>
+<div class="bd">
+<div class="row">
+<div class="col" style="width:620px;flex:none">
+<table class="t"><thead><tr><th><span class="ko" data-i>물리량</span><span class="en" data-i>Quantity</span></th><th>units real</th><th>units metal</th></tr></thead><tbody>
+<tr><td><span class="ko" data-i>거리</span><span class="en" data-i>Distance</span></td><td class="mono">Å</td><td class="mono">Å</td></tr>
+<tr class="hl"><td><span class="ko" data-i>에너지</span><span class="en" data-i>Energy</span></td><td class="mono">kcal/mol</td><td class="mono">eV</td></tr>
+<tr><td><span class="ko" data-i>시간</span><span class="en" data-i>Time</span></td><td class="mono">fs</td><td class="mono">ps</td></tr>
+<tr><td><span class="ko" data-i>압력</span><span class="en" data-i>Pressure</span></td><td class="mono">atm</td><td class="mono">bar</td></tr>
+<tr><td><span class="ko" data-i>밀도</span><span class="en" data-i>Density</span></td><td class="mono">g/cm³</td><td class="mono">g/cm³</td></tr></tbody></table>
+<div class="it warm a" style="--d:2"><p><span class="ko" data-i>metal 로 바꾸면 같은 계수 0.0988 이 <b>kcal/mol 대신 eV</b> 로 해석 → 23배 센 힘장 · 경고 없음</span><span class="en" data-i>Switch to metal and the same coefficient 0.0988 is read as <b>eV instead of kcal/mol</b> → force field 23x stronger · no warning</span></p></div>
+</div>
+<div class="col fill">
+<pre class="code"><span class="c"><span class="ko" data-i># toluene_box.data 헤더 — 먼저 보는 4항목</span><span class="en" data-i># toluene_box.data header — 4 items to check first</span></span>
+<span class="k">750 atoms</span>            4 atom types      <span class="c"><span class="ko" data-i>① 원자 수 · ② 타입 수</span><span class="en" data-i>① atom count · ② type count</span></span>
+750 bonds            4 bond types
+1200 angles          5 angle types
+1500 dihedrals       6 dihedral types
+<span class="k">0.0 33.6936 xlo xhi</span>  <span class="ko" data-i>(ylo · zlo 같음)</span><span class="en" data-i>(ylo · zlo same)</span>   <span class="c"><span class="ko" data-i>③ 상자 L 33.69 Å</span><span class="en" data-i>③ box L 33.69 Å</span></span>
+Masses / Pair Coeffs / Bond Coeffs / Angle Coeffs / Dihedral Coeffs
+Atoms # full : id mol type <span class="k">q</span> x y z      <span class="c">④ Σq = −5e−5 ≈ 0</span>
+Bonds / Angles / Dihedrals</pre>
+<div class="grid c3 tight">
+<div class="it a" style="--d:1"><p class="k"><span class="ko" data-i>원자 수 · 타입 수</span><span class="en" data-i>Atom count · type count</span></p><p><span class="ko" data-i>50 × 15 = 750 · 타입 4 = Masses 4행</span><span class="en" data-i>50 × 15 = 750 · 4 types = 4 Masses rows</span></p></div>
+<div class="it a" style="--d:2"><p class="k"><span class="ko" data-i>상자</span><span class="en" data-i>Box</span></p><p>ρ0 0.2 g/cm³ → L 33.69 Å</p></div>
+<div class="it a" style="--d:3"><p class="k"><span class="ko" data-i>전하 합</span><span class="en" data-i>Charge sum</span></p><p><span class="ko" data-i>|Σq| &lt; 1e−4 · 어긋나면 pppm 경고</span><span class="en" data-i>|Σq| &lt; 1e−4 · otherwise pppm warns</span></p></div>
+</div>
+</div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 04주차 덱 #17 · #24 (binderA.data 98,304 atoms · 68 types · 105.82 Å · 0.8123 → 0.9968 g/cm³) · 톨루엔 수치 = out/toluene_box.data</span><span class="en" data-i>Original week-04 deck #17 · #24 (binderA.data 98,304 atoms · 68 types · 105.82 Å · 0.8123 → 0.9968 g/cm³) · toluene values = out/toluene_box.data</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 11 FIG pair_style · kspace -->
+<section class="slide v3" data-src="04주차#18,04주차#19">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>6-2 · 어떻게</span><span class="en" data-i>6-2 · How</span></p>
+<div class="hrow"><span class="hico" data-ico="spline"></span><h2 class="h"><span class="ko" data-i>pair_style = 힘장이 결정 · pppm 1.0e-4 = 벌크 표준 · 데이터셋 전체 고정</span><span class="en" data-i>pair_style = set by the force field · pppm 1.0e-4 = bulk standard · fixed across the whole dataset</span></h2></div>
+<p class="sub"><span class="ko" data-i>네 줄 = W04 23장과 동일 · 스타일 선언 위치 = read_data <b>앞</b>(data 안의 Coeffs 절 해석의 전제)</span><span class="en" data-i>Four lines = same as W04 slide 23 · style declarations go <b>before</b> read_data (needed to parse Coeffs sections inside data)</span></p>
+<div class="bd">
+<div class="row">
+<table class="t" style="flex:1"><thead><tr><th><span class="ko" data-i>힘장</span><span class="en" data-i>Force field</span></th><th>pair_style</th><th>special_bonds</th><th><span class="ko" data-i>비고</span><span class="en" data-i>Note</span></th></tr></thead><tbody>
+<tr class="hl"><td>GAFF2 · AMBER</td><td class="mono">lj/cut/coul/long 12.0</td><td class="mono">amber</td><td><span class="ko" data-i>이 강좌 기준 · mix arithmetic</span><span class="en" data-i>This course standard · mix arithmetic</span></td></tr>
+<tr><td>OPLS-AA</td><td class="mono">lj/cut/coul/long 12.0</td><td class="mono">lj/coul 0 0 0.5</td><td>mix geometric</td></tr>
+<tr><td>COMPASS · PCFF</td><td class="mono">lj/class2/coul/long 12.0</td><td class="mono">lj/coul 0 0 1</td><td>Class II · 9-6</td></tr>
+<tr><td><span class="ko" data-i>ClayFF (계면)</span><span class="en" data-i>ClayFF (interface)</span></td><td class="mono">hybrid/overlay</td><td><span class="ko" data-i>유기 쪽 규약</span><span class="en" data-i>Organic-side convention</span></td><td>W08 · W10</td></tr></tbody></table>
+<pre class="code" style="width:720px;flex:none"><span class="c"><span class="ko" data-i># ③ 힘장 — read_data 보다 앞에</span><span class="en" data-i># ③ Force field — before read_data</span></span>
+pair_style     lj/cut/coul/long 12.0
+bond_style     harmonic
+angle_style    harmonic
+dihedral_style fourier
+special_bonds  amber        <span class="c"># 1-4: lj 0.5 · coul 0.8333</span>
+read_data      toluene_box.data
+pair_modify    mix arithmetic tail yes
+kspace_style   pppm 1.0e-4
+kspace_modify  slab 3.0     <span class="c"><span class="ko" data-i># 계면 계만 (W08)</span><span class="en" data-i># Interface systems only (W08)</span></span>
+neighbor       2.0 bin</pre>
+</div>
+<div class="foot a" style="--d:2"><span class="ko" data-i>순서를 바꾸면 <b>ERROR: Must define pair_style before Pair Coeffs</b> · 첫 실행에서 실제로 만난 오류 · tail 해제 시 밀도 1~2 % 과소 · 컷오프 · 정확도는 데이터셋 전체 고정</span><span class="en" data-i>Wrong order gives <b>ERROR: Must define pair_style before Pair Coeffs</b> · an error actually hit on the first run · turning tail off underestimates density by 1~2 % · cutoff · accuracy fixed across the whole dataset</span></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 04주차 덱 #18 · #19 · 세 줄의 물리 = W04 17 · 18장 · 오류 문구 = expected_output/run_toluene 1차 실행 로그</span><span class="en" data-i>Original week-04 deck #18 · #19 · physics of the three lines = W04 slides 17 · 18 · error text = 1st-run log of expected_output/run_toluene</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 12 SIM 7단락 -->
+<section class="slide v3" data-src="04주차#20">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>6-2 · 확인 · 조작형</span><span class="en" data-i>6-2 · Check · interactive</span></p>
+<div class="hrow"><span class="hico" data-ico="sliders-horizontal"></span><h2 class="h"><span class="ko" data-i>완전한 스크립트 7단락: 단락마다 인수 · 빠지면 생기는 일 · 산출물 · 셀 밀도</span><span class="en" data-i>Complete script in 7 paragraphs: arguments per paragraph · what happens if missing · outputs · cell density</span></h2></div>
+<p class="sub"><span class="ko" data-i>단락 버튼을 누르면 인수 표 · 위험 · 산출물 · 셀 밀도 동시 변화 · 「실패 상태」 = ④ 최소화 누락</span><span class="en" data-i>Press a paragraph button → argument table · risk · output · cell density change together · "failure state" = ④ minimization omitted</span></p>
+<div class="bd">
+<div class="sim" id="sim-script" style="grid-template-columns:360px minmax(0,1fr)">
+<div class="ctl">
+<div class="chips" data-g="blk"></div>
+<button type="button" data-act="next"><span class="ko" data-i>다음 단락 ▶</span><span class="en" data-i>Next paragraph ▶</span></button>
+<button type="button" class="alt" data-act="fail"><span class="ko" data-i>실패 상태 (④ minimize 누락)</span><span class="en" data-i>Failure state (④ minimize omitted)</span></button>
+<button type="button" class="alt" data-act="reset"><span class="ko" data-i>처음 (①)</span><span class="en" data-i>Start (①)</span></button>
+<p class="note">squalane 100 + DOCHN 100 · 298 K · M 82,950 g/mol</p>
+</div>
+<div class="view">
+<div class="w06-simrow"><pre class="code" data-o="code"></pre><table class="t" data-o="args"></table></div>
+<p class="note" data-o="why" style="padding:0 22px"></p>
+<div class="kpi"><div><span class="ko" data-i>단락 <b data-o="title"> · </b></span><span class="en" data-i>Paragraph <b data-o="title"> · </b></span></div><div><span class="ko" data-i>셀 ρ (g/cm³) <b data-o="dens"> · </b></span><span class="en" data-i>Cell ρ (g/cm³) <b data-o="dens"> · </b></span></div><div><span class="ko" data-i>산출물 <b data-o="out"> · </b></span><span class="en" data-i>Output <b data-o="out"> · </b></span></div></div>
+<div class="w06-risk"><span class="ko" data-i><b data-o="risk-k">주의</b></span><span class="en" data-i><b data-o="risk-k">Caution</b></span><span data-o="risk"> · </span></div>
+</div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 04주차 덱 #20 · 셀 밀도 = M/(0.60221·L³) · 같은 계산: week06/live/script_walkthrough.ipynb</span><span class="en" data-i>Original week-04 deck #20 · cell density = M/(0.60221·L³) · same calculation: week06/live/script_walkthrough.ipynb</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 13 ANIM 출력 4종 -->
+<section class="slide v3" data-src="04주차#24">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>6-2 · 확인</span><span class="en" data-i>6-2 · Check</span></p>
+<div class="hrow"><span class="hico" data-ico="folder-open"></span><h2 class="h"><span class="ko" data-i>출력 4종: log · lammpstrj · final.data · restart · 실험 ID 폴더 하나에</span><span class="en" data-i>4 outputs: log · lammpstrj · final.data · restart · in one experiment-ID folder</span></h2></div>
+<p class="sub"><span class="ko" data-i>run 진행 → 폴더에 파일 순차 생성 · 덤프 주기 = 표본 간격 · 네 종류 + in · data 를 한 폴더에(W07 파싱 · W16 적재가 읽는 구조)</span><span class="en" data-i>run proceeds → files appear in the folder in order · dump interval = sample interval · four types + in · data in one folder (structure read by W07 parsing · W16 loading)</span></p>
+<div class="bd"><div class="emb" data-emb="outputs4" data-dur="12" data-steps="4" data-labels="① log|② lammpstrj|③ final.data|④ restart"></div></div>
+<div class="stepslot"></div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 04주차 덱 #24 · 파일 크기 = expected_output/run_toluene (750원자 · 9,000스텝)</span><span class="en" data-i>Original week-04 deck #24 · file sizes = expected_output/run_toluene (750 atoms · 9,000 steps)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 14 차시 6-3 -->
+<section class="slide v3 dark">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>차시 6-3 · 13분 · 영상 1편</span><span class="en" data-i>Session 6-3 · 13 min · 1 video</span></p>
+<div class="bd hub">
+<div class="hubc a" style="--d:0"><span class="hubic" data-ico="route"></span><p class="hubk"><span class="ko" data-i>차시</span><span class="en" data-i>Session</span></p><p class="hubn">3</p><p class="hubt"><span class="ko" data-i>프로토콜 · data · 힘장 파일</span><span class="en" data-i>Protocol · data · force-field files</span></p><p class="hubs"><span class="ko" data-i>4단계 → data 구조 → 계수 파일 → 첫 NPT</span><span class="en" data-i>4 stages → data structure → coefficient file → first NPT</span></p></div>
+<div class="hubr">
+<div class="it dark a" style="--d:1"><div class="ih"><span class="icb" data-ico="package-check"></span><div><p class="k"><span class="ko" data-i>이 차시에서 만들 것</span><span class="en" data-i>What we build in this session</span></p><h4><span class="ko" data-i>톨루엔 상자의 첫 NPT 로그 (P6-2)</span><span class="en" data-i>First NPT log of the toluene box (P6-2)</span></h4></div></div><p><span class="ko" data-i>in.toluene ▶ 최소화 + NPT → 밀도가 0.2 에서 오르는 것을 로그로 확인</span><span class="en" data-i>in.toluene ▶ minimization + NPT → confirm in the log that density rises from 0.2</span></p></div>
+<div class="it dark a" style="--d:2"><div class="ih"><span class="icb" data-ico="map"></span><div><p class="k"><span class="ko" data-i>강좌 안의 위치</span><span class="en" data-i>Where this fits</span></p><h4><span class="ko" data-i>W05 실무 순서의 수치판</span><span class="en" data-i>Numeric version of the W05 practical workflow</span></h4></div></div><p><span class="ko" data-i>최소화 → 어닐링 → 평형화 → 생산 · data = 구조 · 계수 파일 = 타입별 상수(W04)</span><span class="en" data-i>Minimize → anneal → equilibrate → produce · data = structure · coefficient file = per-type constants (W04)</span></p></div>
+</div>
+</div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 15 ANIM 4단계 프로토콜 -->
+<section class="slide v3" data-src="04주차#25,04주차#36">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>6-3 · 어떻게</span><span class="en" data-i>6-3 · How</span></p>
+<div class="hrow"><span class="hico" data-ico="route"></span><h2 class="h"><span class="ko" data-i>4단계 프로토콜: 최소화 → 어닐링 600 → 298 K → 평형화 2 ns → 생산</span><span class="en" data-i>4-stage protocol: minimize → anneal 600 → 298 K → equilibrate 2 ns → produce</span></h2></div>
+<p class="sub"><span class="ko" data-i>커서가 지나는 단계의 조건이 켜지고 온도 · 밀도 곡선 표시 · 고정 순서 ≠ 조합(다른 온도 = 어닐링 생략 · 점도 = NVT 생산)</span><span class="en" data-i>Conditions switch on as the cursor passes each stage · temperature · density curves shown · fixed order ≠ combination (other temperature = skip annealing · viscosity = NVT production)</span></p>
+<div class="bd"><div class="emb" data-emb="proto4" data-dur="12" data-steps="4" data-labels="① 최소화|② 어닐링|③ 평형화|④ 생산" data-labels-en="① Minimize|② Anneal|③ Equilibrate|④ Produce"></div></div>
+<div class="stepslot"></div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 04주차 덱 #25 · #36 · 곡선은 개념(수치 = 표의 조건) · 벌크 셀 절차: 조성 → 개수 → ρ0 0.2 상자(6-4) → ① ~ ④</span><span class="en" data-i>Original week-04 deck #25 · #36 · curves are conceptual (values = conditions in the table) · bulk-cell procedure: composition → counts → ρ0 0.2 box (6-4) → ① ~ ④</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 16 ANIM data 파일 구조 -->
+<section class="slide v3" data-src="04주차#28,04주차#29">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>6-3 · 무엇</span><span class="en" data-i>6-3 · What</span></p>
+<div class="hrow"><span class="hico" data-ico="database"></span><h2 class="h"><span class="ko" data-i>data 파일 = 구조 + 토폴로지 · 6절: 헤더 → Masses → Atoms → 결합 3절</span><span class="en" data-i>data file = structure + topology · 6 sections: header → Masses → Atoms → 3 bond sections</span></h2></div>
+<p class="sub"><span class="ko" data-i>섹션 순차 펼침 · 개수 세어 올림 · 타입 번호 = 임의 · 의미 = 그 번호에 붙는 계수</span><span class="en" data-i>Sections unfold in order · counts tallied up · type number = arbitrary · meaning = coefficients attached to that number</span></p>
+<div class="bd"><div class="emb" data-emb="datafile" data-dur="14" data-steps="6" data-labels="헤더|Masses|Atoms|Bonds|Angles|Dihedrals" data-labels-en="Header|Masses|Atoms|Bonds|Angles|Dihedrals"></div></div>
+<div class="stepslot"></div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 04주차 덱 #28 · #29 (메탄 1분자 예) · 수치 = out/toluene_box.data (톨루엔 50 · build_report.json)</span><span class="en" data-i>Original week-04 deck #28 · #29 (1 methane molecule example) · values = out/toluene_box.data (toluene 50 · build_report.json)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 17 FIG 힘장 계수 파일 -->
+<section class="slide v3" data-src="04주차#30">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>6-3 · 어떻게</span><span class="en" data-i>6-3 · How</span></p>
+<div class="hrow"><span class="hico" data-ico="table"></span><h2 class="h"><span class="ko" data-i>힘장 계수 파일: Pair · Bond · Angle · Dihedral Coeffs · 타입 번호 1:1</span><span class="en" data-i>Force-field coefficient file: Pair · Bond · Angle · Dihedral Coeffs · 1:1 with type numbers</span></h2></div>
+<p class="sub"><span class="ko" data-i>번호 불일치 → 경고 없는 오답 · 계수 파일 = 분자 라이브러리에서 자동 생성 · 수작업 금지</span><span class="en" data-i>Number mismatch → silent wrong answer · coefficient file = auto-generated from the molecule library · no hand edits</span></p>
+<div class="bd">
+<div class="row">
+<pre class="code fill" style="flex:1"><span class="c"><span class="ko" data-i># toluene_box.data 안의 계수 절 (GAFF2 공개 파라미터)</span><span class="en" data-i># Coefficient sections inside toluene_box.data (public GAFF2 parameters)</span></span>
+Pair Coeffs # lj/cut/coul/long
+1 0.1078 3.39771   <span class="c"># c3  ε σ</span>
+2 0.0988 3.31521   <span class="c"># ca</span>
+3 0.0161 2.62548   <span class="c"># ha</span>
+4 0.0208 2.60018   <span class="c"># hc</span>
+Bond Coeffs # harmonic
+1 354.25 1.3986    <span class="c"># ca-ca  K r0</span>
+2 243.91 1.5147    <span class="c"># ca-c3</span>
+3 360.69 1.086     <span class="c"># ca-ha</span>
+Angle Coeffs # harmonic
+1 63.67 120.020    <span class="c"># ca-ca-ca  K θ0</span>
+Dihedral Coeffs # fourier
+1 1 3.625 2 180.0  <span class="c"># ca-ca-ca-ca</span></pre>
+<div class="col" style="width:720px;flex:none">
+<table class="t"><thead><tr><th><span class="ko" data-i>항</span><span class="en" data-i>Term</span></th><th><span class="ko" data-i>식</span><span class="en" data-i>Equation</span></th><th><span class="ko" data-i>계수 · 단위</span><span class="en" data-i>Coefficient · unit</span></th></tr></thead><tbody>
+<tr><td>pair</td><td>4ε[(σ/r)¹² − (σ/r)⁶]</td><td>ε kcal/mol · σ Å</td></tr>
+<tr><td>bond</td><td>K(r − r₀)²</td><td>K kcal/mol·Å² · r₀ Å</td></tr>
+<tr><td>angle</td><td>K(θ − θ₀)²</td><td>K kcal/mol·rad² · θ₀ °</td></tr>
+<tr><td>dihedral</td><td>Σ K[1 + cos(nφ − d)]</td><td>fourier · m K n d</td></tr></tbody></table>
+<div class="it warm a" style="--d:2"><p><span class="ko" data-i>원본 #30 의 ε 0.086 · K 478.4 · r₀ 1.387 은 <b>GAFF 1세대</b> 값 · 이 강좌 = GAFF2 공개 파라미터(W04 결정 16)</span><span class="en" data-i>ε 0.086 · K 478.4 · r₀ 1.387 in original #30 are <b>GAFF 1st-generation</b> values · this course = public GAFF2 parameters (W04 decision 16)</span></p></div>
+</div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 04주차 덱 #30 → 값은 week06/out/toluene_box.data (data/Toluene_gaff2.json) · special_bonds amber = 1-4 LJ 0.5 · 쿨롱 0.8333 (W04)</span><span class="en" data-i>Original week-04 deck #30 → values in week06/out/toluene_box.data (data/Toluene_gaff2.json) · special_bonds amber = 1-4 LJ 0.5 · Coulomb 0.8333 (W04)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 18 FIG 실행 확인 3 -->
+<section class="slide v3" data-src="04주차#23">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>6-3 · 확인</span><span class="en" data-i>6-3 · Check</span></p>
+<div class="hrow"><span class="hico" data-ico="line-chart"></span><h2 class="h"><span class="ko" data-i>실행 확인 3: T · P 설정값 주위 → 밀도 평탄 → 전 · 후반 차 0.5 % 이내</span><span class="en" data-i>3 run checks: T · P around set values → density flat → first-vs-second-half difference within 0.5 %</span></h2></div>
+<p class="sub"><span class="ko" data-i>톨루엔 상자 실제 로그(최소화 + NPT 6 ps) · 밀도 상승 중 → ② ③ 미통과 · 그래서 프로토콜 = 2 ns</span><span class="en" data-i>Actual toluene-box log (minimization + NPT 6 ps) · density still rising → ② ③ fail · hence protocol = 2 ns</span></p>
+<div class="bd">
+<div class="row">
+<div class="figw white fill"><svg viewBox="0 0 980 480" class="cfig" id="w06-runchart"></svg></div>
+<div class="col" style="width:600px;flex:none">
+<div class="it a" style="--d:1"><div class="ih"><span class="icb" data-ico="thermometer"></span><div><p class="k">① T · P</p><h4><span class="ko" data-i>설정값 주위에서 요동</span><span class="en" data-i>Fluctuates around set values</span></h4></div></div><p><span class="ko" data-i>298 K · 1 atm · 수백 fs 안에 도달 · 압력 = 큰 요동 폭</span><span class="en" data-i>298 K · 1 atm · reached within hundreds of fs · pressure = wide fluctuation</span></p></div>
+<div class="it a" style="--d:2"><div class="ih"><span class="icb" data-ico="trending-up"></span><div><p class="k"><span class="ko" data-i>② 밀도 평탄</span><span class="en" data-i>② Density flat</span></p><h4><span class="ko" data-i>추세가 사라져야 평형</span><span class="en" data-i>Equilibrium needs the trend to vanish</span></h4></div></div><p><span class="ko" data-i>6 ps 는 아직 상승 중 → NPT 를 2 ns 로(15장) · 밀도 변화 &lt; 0.5 %/ns</span><span class="en" data-i>6 ps still rising → NPT for 2 ns (slide 15) · density change &lt; 0.5 %/ns</span></p></div>
+<div class="it hot a" style="--d:3"><div class="ih"><span class="icb" data-ico="badge-check"></span><div><p class="k"><span class="ko" data-i>③ 전 · 후반</span><span class="en" data-i>③ First · second half</span></p><h4><span class="ko" data-i>평균 차 0.5 % 이내 → 후반 평균 보고</span><span class="en" data-i>Mean difference within 0.5 % → report second-half mean</span></h4></div></div><p><span class="ko" data-i>압축 구간은 평균에서 제외 · 생산 구간만 통계 (W05 t_eq)</span><span class="en" data-i>Exclude compression span from the mean · statistics from production span only (W05 t_eq)</span></p></div>
+</div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 04주차 덱 #23 (L 62 → 55 → 54 Å · ρ 0.58 → 0.83 → 0.87) · 곡선 = expected_output/run_toluene/log.toluene (mdai 실행)</span><span class="en" data-i>Original week-04 deck #23 (L 62 → 55 → 54 Å · ρ 0.58 → 0.83 → 0.87) · curves = expected_output/run_toluene/log.toluene (mdai run)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 19 MAKE P6-2 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>6-3 · 만들어 보기</span><span class="en" data-i>6-3 · Try it</span></p>
+<div class="hrow"><span class="hico" data-ico="play"></span><h2 class="h"><span class="ko" data-i>만들어 보기 P6-2: 톨루엔 상자 → 게이트 → data → in.toluene ▶ 첫 NPT</span><span class="en" data-i>Try it P6-2: toluene box → gate → data → in.toluene ▶ first NPT</span></h2></div>
+<div class="bd">
+<div class="make">
+<div class="left a" style="--d:1">
+<pre class="code"><span class="c"><span class="ko" data-i># 환경: 터미널(mdai) · week06 에서 claude</span><span class="en" data-i># Environment: terminal (mdai) · claude in week06</span></span>
+python3 scripts/build_toluene_box.py --run-lammps lmp
+<span class="c"># → out/toluene_box.data · in.toluene</span>
+<span class="c">#   build_report.json · log.toluene</span>
+<span class="c"><span class="ko" data-i># Claude Code 가 승인 후 실행 → out/P6-2_result.md</span><span class="en" data-i># Claude Code runs after approval → out/P6-2_result.md</span></span></pre>
+<div class="prompt" data-id="P6-2"><span class="ko" data-i>python3 scripts/build_toluene_box.py --run-lammps lmp 를 실행하고 out/build_report.json · log.toluene 을 expected_output/ 과 비교해라. 그다음 내 재료 분자 [톨루엔 · SMILES Cc1ccccc1 · 분자량 92.14 g/mol] 을 [50] 개 넣어 초기 밀도 0.2 g/cm³ 의 정육면체 상자를 만들려 한다. ① 상자 한 변 L 을 N·M/(ρ·N_A) 의 세제곱근으로 계산해라(Å · 소수 둘째 자리). ② Packmol 입력 파일(tolerance 3.0 · seed 기록 · inside box 는 경계 2 Å 안쪽)을 out/ 에 새 파일로 써라. ③ out/in.toluene 에서 내 분자로 바꿀 때 고쳐야 할 줄 3개와 고치지 말아야 할 줄 3개를 표로 써라. scripts/ 는 고치지 말고, 근거 없는 수치는 「확인 필요」로 표시해라.</span><span class="en" data-i>Run python3 scripts/build_toluene_box.py --run-lammps lmp and compare out/build_report.json · log.toluene with expected_output/. Then I want to put [50] molecules of my material [toluene · SMILES Cc1ccccc1 · molar mass 92.14 g/mol] into a cubic box with initial density 0.2 g/cm³. ① Compute box side L as the cube root of N·M/(ρ·N_A) (Å · to the second decimal place). ② Write a Packmol input file (tolerance 3.0 · record seed · inside box 2 Å inside the boundary) as a new file in out/. ③ Tabulate 3 lines to change and 3 lines not to change in out/in.toluene when swapping in my molecule. Do not edit scripts/ and mark any number without a basis as "needs check".</span></div>
+</div>
+<div class="expect a" style="--d:2">
+<h4><span class="tic" data-ico="terminal"></span><span class="ko" data-i>기대 결과 · build_report.json + log.toluene 첫 줄</span><span class="en" data-i>Expected output · build_report.json + first line of log.toluene</span></h4>
+<pre class="code">L_A 33.69 · tolerance 3.0 · seed 20240901
+packmol: exit 0 · Success! · min dist 3.283 Å · <span class="k">pass</span>
+<span class="ko" data-i>data: 750 atoms · 750 bonds · 1200 angles · 1500 dihedrals
+Σq −5e−5 → WARNING: not charge neutral (허용 범위)</span><span class="en" data-i>data: 750 atoms · 750 bonds · 1200 angles · 1500 dihedrals
+Σq −5e−5 → WARNING: not charge neutral (within tolerance)</span>
+<span class="c">Step  Temp   Press   Density  PotEng   ← log.toluene</span>
+   0  298.0  748.8   0.2000  -276.05
+6000  296.2  260.4   <span class="k">0.3085</span>   <span class="ko" data-i>382.56  ← 6 ps · 상승 중</span><span class="en" data-i>382.56  ← 6 ps · still rising</span></pre>
+<table class="t"><thead><tr><th><span class="ko" data-i>고치는 줄</span><span class="en" data-i>Lines to change</span></th><th><span class="ko" data-i>고치지 않는 줄</span><span class="en" data-i>Lines not to change</span></th></tr></thead><tbody>
+<tr><td><span class="ko" data-i>read_data 파일 이름</span><span class="en" data-i>read_data file name</span></td><td>pair_style · kspace · special_bonds</td></tr>
+<tr><td><span class="ko" data-i>velocity 의 온도 · 시드</span><span class="en" data-i>velocity temperature · seed</span></td><td>units · atom_style · boundary</td></tr>
+<tr><td><span class="ko" data-i>run 스텝 수</span><span class="en" data-i>run step count</span></td><td><span class="ko" data-i>minimize 인수</span><span class="en" data-i>minimize arguments</span></td></tr></tbody></table>
+<p class="cap"><span class="ko" data-i>보고의 L 이 33.69 와 다르면 N_A · 단위 환산(1 cm³ = 10²⁴ Å³) 재확인 지시</span><span class="en" data-i>If L in the report differs from 33.69, re-check N_A · unit conversion (1 cm³ = 10²⁴ Å³)</span></p>
+</div>
+</div>
+<div class="check a" style="--d:3"><p><span class="ko" data-i>build_report.json 의 "pass": true · atoms 750 · |Σq| &lt; 1e−4</span><span class="en" data-i>"pass": true in build_report.json · atoms 750 · |Σq| &lt; 1e−4</span></p><p><span class="ko" data-i>log.toluene 에 Total wall time 이 찍히고 Density 가 0.2 보다 커졌는가 · 못 돌리면 expected_output 로 W07</span><span class="en" data-i>Did Total wall time print in log.toluene and did Density rise above 0.2 · if it cannot run, go to W07 with expected_output</span></p></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>week06/notebooks/02_packmol_box.ipynb · scripts/build_toluene_box.py · 지시 원문 week06/prompts.md · P6-2</span><span class="en" data-i>week06/notebooks/02_packmol_box.ipynb · scripts/build_toluene_box.py · original prompts week06/prompts.md · P6-2</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 20 차시 6-4 -->
+<section class="slide v3 dark">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>차시 6-4 · 14.5분 · 영상 1편</span><span class="en" data-i>Session 6-4 · 14.5 min · 1 video</span></p>
+<div class="bd hub">
+<div class="hubc a" style="--d:0"><span class="hubic" data-ico="boxes"></span><p class="hubk"><span class="ko" data-i>차시</span><span class="en" data-i>Session</span></p><p class="hubn">4</p><p class="hubt"><span class="ko" data-i>Packmol 과 벌크 셀</span><span class="en" data-i>Packmol and bulk cell</span></p><p class="hubs"><span class="ko" data-i>도구 3 → 개수 역산 → 허용 거리 → 품질 게이트</span><span class="en" data-i>3 tools → count back-calculation → tolerance → quality gate</span></p></div>
+<div class="hubr">
+<div class="it dark a" style="--d:1"><div class="ih"><span class="icb" data-ico="package-check"></span><div><p class="k"><span class="ko" data-i>이 차시에서 만들 것</span><span class="en" data-i>What we build in this session</span></p><h4><span class="ko" data-i>내 재료 상자의 Packmol 조건 3: 개수 · L · 허용 거리</span><span class="en" data-i>3 Packmol conditions for my material's box: count · L · tolerance</span></h4></div></div><p><span class="ko" data-i>숫자 결정 도구: 계산기(22장) · 허용 거리 조작(23장)</span><span class="en" data-i>Number-deciding tools: calculator (slide 22) · tolerance control (slide 23)</span></p></div>
+<div class="it dark a" style="--d:2"><div class="ih"><span class="icb" data-ico="map"></span><div><p class="k"><span class="ko" data-i>강좌 안의 위치</span><span class="en" data-i>Where this fits</span></p><h4><span class="ko" data-i>파이프라인 ② 구조 생성의 첫 칸</span><span class="en" data-i>First cell of pipeline ② structure generation</span></h4></div></div><p><span class="ko" data-i>W08 계면 셀 · W11 SARA 13종 셀 = 같은 게이트 사용 · 게이트 없음 → 165건 중 96건 오염</span><span class="en" data-i>W08 interface cell · W11 13-species SARA cell = same gate · no gate → 96 of 165 contaminated</span></p></div>
+</div>
+</div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 21 FIG 도구 3 -->
+<section class="slide v3" data-src="04주차#32,04주차#33">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>6-4 · 무엇</span><span class="en" data-i>6-4 · What</span></p>
+<div class="hrow"><span class="hico" data-ico="boxes"></span><h2 class="h"><span class="ko" data-i>초기 구조 도구 3: RDKit(단분자 좌표) → Packmol(상자) → 타이핑(토폴로지)</span><span class="en" data-i>3 initial-structure tools: RDKit (single-molecule coordinates) → Packmol (box) → typing (topology)</span></h2></div>
+<p class="sub"><span class="ko" data-i>좌표만 만드는 도구(RDKit · Packmol)와 토폴로지까지 만드는 도구를 구분 · 결합 정보가 어디서 생겼는지 추적하기 위해</span><span class="en" data-i>Separate tools that make coordinates only (RDKit · Packmol) from those that also make topology · to trace where bond information came from</span></p>
+<div class="bd">
+<div class="exf a" style="--d:1">
+<div class="exs"><span class="exi" data-ico="atom"></span><div><h4>① RDKit</h4><p><span class="ko" data-i>SMILES → 3D → MMFF · 단분자 pdb · 좌표만</span><span class="en" data-i>SMILES → 3D → MMFF · single-molecule pdb · coordinates only</span></p></div></div><span class="exa"></span>
+<div class="exs hot"><span class="exi" data-ico="boxes"></span><div><h4>② Packmol</h4><p><span class="ko" data-i>개수 · 밀도로 겹침 없이 배치 · 좌표만</span><span class="en" data-i>Place without overlap by count · density · coordinates only</span></p></div></div><span class="exa"></span>
+<div class="exs"><span class="exi" data-ico="hash"></span><div><h4><span class="ko" data-i>③ 타이핑</span><span class="en" data-i>③ Typing</span></h4><p><span class="ko" data-i>antechamber · Moltemplate · 스크립트 → 타입 · 전하 · 결합</span><span class="en" data-i>antechamber · Moltemplate · scripts → types · charges · bonds</span></p></div></div><span class="exa"></span>
+<div class="exs"><span class="exi" data-ico="database"></span><div><h4><span class="ko" data-i>④ data 파일</span><span class="en" data-i>④ data file</span></h4><p><span class="ko" data-i>좌표 + 토폴로지 병합 → read_data</span><span class="en" data-i>Merge coordinates + topology → read_data</span></p></div></div>
+</div>
+<div class="row fill">
+<pre class="code fill" style="flex:1"><span class="c"><span class="ko" data-i># ① RDKit: SMILES → 3D → pdb (시드 지정 = 재현)</span><span class="en" data-i># ① RDKit: SMILES → 3D → pdb (set seed = reproducible)</span></span>
+<span class="k">from</span> rdkit <span class="k">import</span> Chem
+<span class="k">from</span> rdkit.Chem <span class="k">import</span> AllChem
+m = Chem.AddHs(Chem.MolFromSmiles(<span class="o">"Cc1ccccc1"</span>))
+AllChem.EmbedMolecule(m, randomSeed=<span class="o">7</span>)
+AllChem.MMFFOptimizeMolecule(m)
+Chem.MolToPDBFile(m, <span class="o">"toluene.pdb"</span>)</pre>
+<div class="col" style="width:700px;flex:none">
+<table class="t"><thead><tr><th><span class="ko" data-i>도구</span><span class="en" data-i>Tool</span></th><th><span class="ko" data-i>만드는 것</span><span class="en" data-i>Produces</span></th><th><span class="ko" data-i>명령 · 함수</span><span class="en" data-i>Command · function</span></th></tr></thead><tbody>
+<tr><td>RDKit</td><td><span class="ko" data-i>단분자 3D 좌표</span><span class="en" data-i>Single-molecule 3D coordinates</span></td><td class="mono">EmbedMolecule · MMFFOptimize</td></tr>
+<tr class="hl"><td>Packmol</td><td><span class="ko" data-i>상자 안 배치 · 좌표만</span><span class="en" data-i>Placement in box · coordinates only</span></td><td class="mono">structure · number · inside box</td></tr>
+<tr><td>antechamber · Moltemplate</td><td><span class="ko" data-i>타입 · 전하 · 결합 → data</span><span class="en" data-i>Types · charges · bonds → data</span></td><td class="mono">antechamber -c bcc · moltemplate.sh</td></tr></tbody></table>
+<div class="foot a" style="--d:3"><span class="ko" data-i>조성비가 정해진 혼합 바인더 셀(SARA 13종 · W11)의 사실상 표준 = <b>Packmol</b> · 타이핑은 W04 분자 준비 4단계</span><span class="en" data-i>De facto standard for mixed-binder cells with fixed composition (13 SARA species · W11) = <b>Packmol</b> · typing = W04 molecule preparation stage 4</span></div>
+</div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 04주차 덱 #32 · #33</span><span class="en" data-i>Original week-04 deck #32 · #33</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 22 SIM 개수 역산 -->
+<section class="slide v3" data-src="04주차#34">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>6-4 · 확인 · 조작형</span><span class="en" data-i>6-4 · Check · interactive</span></p>
+<div class="hrow"><span class="hico" data-ico="calculator"></span><h2 class="h"><span class="ko" data-i>개수 역산 계산기: L = (N M / ρ N_A)^⅓ · 톨루엔 50 · ρ0 0.2 → L 33.69 Å</span><span class="en" data-i>Count back-calculation calculator: L = (N M / ρ N_A)^⅓ · toluene 50 · ρ0 0.2 → L 33.69 Å</span></h2></div>
+<p class="sub"><span class="ko" data-i>분자 · 개수 · 초기 밀도를 고르면 상자 한 변 · 원자 수 · 컷오프 조건(L/2 &gt; 12 Å) 동시 변화 · 상자 = ρ0 0.2 로 크게 생성 → NPT 로 압축</span><span class="en" data-i>Pick molecule · count · initial density → box side · atom count · cutoff condition (L/2 &gt; 12 Å) change together · box generated large at ρ0 0.2 → compressed by NPT</span></p>
+<div class="bd">
+<div class="sim" id="sim-count">
+<div class="ctl">
+<label><span class="ko" data-i><b>분자 (M g/mol)</b></span><span class="en" data-i><b>Molecule (M g/mol)</b></span></label>
+<div class="chips" id="cnt_mol"></div>
+<label><span class="ko" data-i><b>분자 수 N <output data-o="n">50</output></b></span><span class="en" data-i><b>Molecule count N <output data-o="n">50</output></b></span><input type="range" min="10" max="1000" value="50" step="10" data-k="n"></label>
+<label><span class="ko" data-i><b>초기 밀도 ρ0 (g/cm³) <output data-o="rho">0.20</output></b></span><span class="en" data-i><b>Initial density ρ0 (g/cm³) <output data-o="rho">0.20</output></b></span><input type="range" min="0.1" max="1.0" value="0.2" step="0.05" data-k="rho"></label>
+<button type="button" class="alt" data-act="tol"><span class="ko" data-i>톨루엔 50 · 0.2 (이번 주)</span><span class="en" data-i>Toluene 50 · 0.2 (this week)</span></button>
+<button type="button" class="alt" data-act="orig"><span class="ko" data-i>바인더 640 · 1.0 → 80 Å (원본)</span><span class="en" data-i>Binder 640 · 1.0 → 80 Å (original)</span></button>
+<p class="note"><span class="ko" data-i>MD 워크플로우 ③ build(M-3): 같은 식으로 L 역산 · 단분자 상자 · <code>--comp Toluene=50 --rho0 0.2 --tol 3.0</code> → L 33.69 Å</span><span class="en" data-i>MD workflow ③ build (M-3): L back-calculated by same formula · single-molecule box · <code>--comp Toluene=50 --rho0 0.2 --tol 3.0</code> → L 33.69 Å</span></p>
+</div>
+<div class="view">
+<div class="cb" id="cnt_cb"></div>
+<svg viewBox="0 0 1160 300" id="cnt_svg"></svg>
+<div class="kpi"><div><span class="ko" data-i>한 변 L <b data-o="L"> · </b></span><span class="en" data-i>Side L <b data-o="L"> · </b></span></div><div><span class="ko" data-i>원자 수 <b data-o="atoms"> · </b></span><span class="en" data-i>Atoms <b data-o="atoms"> · </b></span></div><div>L/2 &gt; 12 Å <b data-o="rc"> · </b></div></div>
+</div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 04주차 덱 #34 (80 Å · ρ 1.0 · M̄ 480 → 약 640 분자 · ρ0 0.2 상자 137 Å) · 톨루엔 = scripts/build_toluene_box.py · 같은 계산: live/box_calculator.ipynb</span><span class="en" data-i>Original week-04 deck #34 (80 Å · ρ 1.0 · M̄ 480 → about 640 molecules · ρ0 0.2 box 137 Å) · toluene = scripts/build_toluene_box.py · same calculation: live/box_calculator.ipynb</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 23 SIM 허용 거리 -->
+<section class="slide v3" data-src="04주차#37">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>6-4 · 확인 · 조작형</span><span class="en" data-i>6-4 · Check · interactive</span></p>
+<div class="hrow"><span class="hico" data-ico="ruler"></span><h2 class="h"><span class="ko" data-i>허용 거리 tolerance: 작으면 고리 관통 × · 크면 패킹 실패 · 이 강좌 3.0 Å</span><span class="en" data-i>Tolerance: small → ring threading × · large → packing failure · this course 3.0 Å</span></h2></div>
+<p class="sub"><span class="ko" data-i>슬라이더 ↓ → 한 분자의 결합이 다른 고리 관통(×) · 관통 = 최소화 · MD 로 해소 불가 · 슬라이더 ↑ → 상자 미충전</span><span class="en" data-i>Slider ↓ → one molecule's bond threads another's ring (×) · threading cannot be resolved by minimization or MD · slider ↑ → box not filled</span></p>
+<div class="bd">
+<div class="sim" id="sim-tol">
+<div class="ctl">
+<label><b>tolerance (Å) <output data-o="tol">3.0</output></b><input type="range" min="1.5" max="4.0" value="3.0" step="0.1" data-k="tol"></label>
+<label><span class="ko" data-i><b>초기 밀도 ρ0</b></span><span class="en" data-i><b>Initial density ρ0</b></span></label>
+<div class="chips"><button type="button" data-rho="0.2"><span class="ko" data-i>0.2 g/cm³ (권장)</span><span class="en" data-i>0.2 g/cm³ (recommended)</span></button><button type="button" class="alt" data-rho="0.5">0.5 g/cm³</button></div>
+<button type="button" class="alt" data-act="fail"><span class="ko" data-i>실패 상태 (0.5 · 2.0 Å)</span><span class="en" data-i>Failure state (0.5 · 2.0 Å)</span></button>
+<button type="button" class="alt" data-act="reset"><span class="ko" data-i>권장 (0.2 · 3.0 Å)</span><span class="en" data-i>Recommended (0.2 · 3.0 Å)</span></button>
+</div>
+<div class="view">
+<svg viewBox="0 0 1160 330" id="tol_svg"></svg>
+<div class="kpi"><div><span class="ko" data-i>판정 <b data-o="verdict"> · </b></span><span class="en" data-i>Verdict <b data-o="verdict"> · </b></span></div><div><span class="ko" data-i>첫 시도 청정률(원본 스윕) <b data-o="rate"> · </b></span><span class="en" data-i>First-try clean rate (original sweep) <b data-o="rate"> · </b></span></div><div><span class="ko" data-i>게이트 거리 기준 0.9 × tol <b data-o="gate"> · </b></span><span class="en" data-i>Gate distance criterion 0.9 × tol <b data-o="gate"> · </b></span></div></div>
+</div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 04주차 덱 #37 (ρ0 · tolerance 스윕 25 · 58 · 92 %) · 톨루엔 셀 분자간 최소 거리 3.283 Å (build_report.json)</span><span class="en" data-i>Original week-04 deck #37 (ρ0 · tolerance sweep 25 · 58 · 92 %) · toluene cell min intermolecular distance 3.283 Å (build_report.json)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 24 TWEAK ρ0 · tolerance -->
+<section class="slide v3" data-src="04주차#37">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>6-4 · 바꿔 보기</span><span class="en" data-i>6-4 · Try it</span></p>
+<div class="hrow"><span class="hico" data-ico="git-compare"></span><h2 class="h"><span class="ko" data-i>ρ0 0.5 · 2.0 Å ↔ 0.2 · 3.0 Å: 첫 시도 청정률 25 % ↔ 92 % · 3회 99.9 %</span><span class="en" data-i>ρ0 0.5 · 2.0 Å ↔ 0.2 · 3.0 Å: first-try clean rate 25 % ↔ 92 % · 3 retries 99.9 %</span></h2></div>
+<p class="sub"><span class="ko" data-i>「목표 밀도의 절반에서 시작」= 최악 · 압축 거리가 길어도 관통 없는 쪽이 저비용 · 관통 발견 시점 = CED 음수 단계</span><span class="en" data-i>"Start at half the target density" = worst · a longer compression distance without threading is cheaper · threading found at the negative-CED stage</span></p>
+<div class="bd">
+<div class="tweak">
+<div class="pane before a" style="--d:1"><h3><span class="tic" data-ico="minus"></span><span class="ko" data-i>전 · ρ0 0.5 g/cm³ · tolerance 2.0 Å</span><span class="en" data-i>Before · ρ0 0.5 g/cm³ · tolerance 2.0 Å</span></h3>
+<div class="figw white"><svg viewBox="0 0 700 250"><rect x="40" y="30" width="190" height="190" fill="#FFF8EE" stroke="#D9534F" stroke-width="3"/><g fill="#4F7FB0"><circle cx="80" cy="70" r="12"/><circle cx="120" cy="90" r="12"/><circle cx="105" cy="130" r="12"/><circle cx="160" cy="80" r="12"/><circle cx="180" cy="140" r="12"/><circle cx="130" cy="170" r="12"/><circle cx="70" cy="180" r="12"/><circle cx="200" cy="190" r="12"/></g><line x1="120" y1="90" x2="160" y2="80" stroke="#D9534F" stroke-width="5"/><text x="140" y="60" text-anchor="middle" class="cfx" fill="#D9534F" font-size="34">×</text><text x="135" y="240" text-anchor="middle" class="cfmu"><tspan class="ko" data-i>L 짧음 · 빽빽 · 관통</tspan><tspan class="en" data-i>L short · dense · threading</tspan></text><g transform="translate(300,40)"><text x="0" y="20" class="cfh" font-size="20"><tspan class="ko" data-i>첫 시도 청정률</tspan><tspan class="en" data-i>First-try clean rate</tspan></text><rect x="0" y="36" width="340" height="30" rx="8" fill="#F6F0E7"/><rect x="0" y="36" width="85" height="30" rx="8" fill="#D9534F"/><text x="352" y="58" class="cfm" fill="#D9534F">25 %</text><text x="0" y="110" class="cfs"><tspan class="ko" data-i>96 / 165 건 오염 · C–C 2.67 Å(정상 1.40)</tspan><tspan class="en" data-i>96 / 165 contaminated · C–C 2.67 Å (normal 1.40)</tspan></text><text x="0" y="142" class="cfs"><tspan class="ko" data-i>CED 음수에서 발견 · exit 173 무시</tspan><tspan class="en" data-i>Found at negative CED · exit 173 ignored</tspan></text><text x="0" y="190" class="cfh" fill="#D9534F" font-size="20"><tspan class="ko" data-i>「목표의 절반」= 최악</tspan><tspan class="en" data-i>"Half the target" = worst</tspan></text></g></svg></div>
+<div class="n md nosum"><span class="ko" data-i>25 % 청정</span><span class="en" data-i>25 % clean</span></div>
+<p class="cap"><span class="ko" data-i>ρ0 0.2 · 2.0 Å 로 바꿔도 58 % · 밀도보다 허용 거리가 결정적</span><span class="en" data-i>Switching to ρ0 0.2 · 2.0 Å still gives 58 % · tolerance matters more than density</span></p></div>
+<div class="pane after a" style="--d:2"><h3><span class="tic" data-ico="plus"></span><span class="ko" data-i>후 · ρ0 0.2 g/cm³ · tolerance 3.0 Å</span><span class="en" data-i>After · ρ0 0.2 g/cm³ · tolerance 3.0 Å</span></h3>
+<div class="figw white"><svg viewBox="0 0 700 250"><rect x="20" y="15" width="230" height="230" fill="#F6FBF7" stroke="#2E8B57" stroke-width="3"/><g fill="#4F7FB0"><circle cx="60" cy="50" r="12"/><circle cx="140" cy="60" r="12"/><circle cx="215" cy="45" r="12"/><circle cx="50" cy="130" r="12"/><circle cx="135" cy="140" r="12"/><circle cx="220" cy="130" r="12"/><circle cx="70" cy="215" r="12"/><circle cx="160" cy="210" r="12"/></g><text x="135" y="20" text-anchor="middle" class="cfx" fill="#2E8B57" font-size="26">✓</text><g transform="translate(300,40)"><text x="0" y="20" class="cfh" font-size="20"><tspan class="ko" data-i>첫 시도 청정률</tspan><tspan class="en" data-i>First-try clean rate</tspan></text><rect x="0" y="36" width="340" height="30" rx="8" fill="#F6F0E7"/><rect x="0" y="36" width="313" height="30" rx="8" fill="#2E8B57"/><text x="352" y="58" class="cfm" fill="#2E8B57">92 %</text><text x="0" y="110" class="cfs"><tspan class="ko" data-i>3회 재시도(시드 변경) → 99.9 %</tspan><tspan class="en" data-i>3 retries (change seed) → 99.9 %</tspan></text><text x="0" y="142" class="cfs"><tspan class="ko" data-i>NPT 압축 거리 L 33.7 → 약 21 Å</tspan><tspan class="en" data-i>NPT compression distance L 33.7 → about 21 Å</tspan></text><text x="0" y="190" class="cfh" fill="#2E8B57" font-size="20"><tspan class="ko" data-i>느려도 깨끗한 쪽이 저비용</tspan><tspan class="en" data-i>Slower but clean is cheaper</tspan></text></g></svg></div>
+<div class="n md nosum">92 % → 99.9 %</div>
+<p class="cap"><span class="ko" data-i>이 강좌 · 참고 사례(연구 플랫폼 결과) 공통 권장점 · maxit 200 · 실패 시 시드 변경</span><span class="en" data-i>Recommended point common to this course · reference case (research platform result) · maxit 200 · change seed on failure</span></p></div>
+</div>
+<div class="check a" style="--d:3"><p><span class="ko" data-i>23장 슬라이더에서 2.0 → 3.0 으로 올리며 × 가 사라지는 tolerance 를 확인</span><span class="en" data-i>In the slide 23 slider, raise 2.0 → 3.0 and find the tolerance where × disappears</span></p><p><span class="ko" data-i>내 재료 상자(P6-2 결과)의 ρ0 · tolerance 가 0.2 · 3.0 인가</span><span class="en" data-i>Are ρ0 · tolerance of my material's box (P6-2 result) 0.2 · 3.0</span></p></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 04주차 덱 #37 · 참고 사례 구조 생성 품질 기준</span><span class="en" data-i>Original week-04 deck #37 · reference case structure-generation quality criteria</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 25 FIG 품질 게이트 3 -->
+<section class="slide v3" data-src="04주차#35,04주차#37">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>6-4 · 어떻게</span><span class="en" data-i>6-4 · How</span></p>
+<div class="hrow"><span class="hico" data-ico="shield-check"></span><h2 class="h"><span class="ko" data-i>품질 게이트 3: 수렴 보고 → 거리 검사 → 시드 변경 재시도 · 통과 후에만 data</span><span class="en" data-i>3 quality gates: convergence report → distance check → retry with new seed · data only after passing</span></h2></div>
+<p class="sub"><span class="ko" data-i>Packmol 출력은 게이트 통과 후 사용 · 관통 해소 = 시드 변경만 가능 · 최소화 · MD 로 해소 불가</span><span class="en" data-i>Use Packmol output only after the gate · threading is resolved only by changing seed · not by minimization or MD</span></p>
+<div class="bd">
+<div class="exf a" style="--d:1">
+<div class="exs"><span class="exi" data-ico="badge-check"></span><div><h4><span class="ko" data-i>① 수렴 보고</span><span class="en" data-i>① Convergence report</span></h4><p><span class="ko" data-i>exit 0 · 「Success!」 · 거리 위반 0</span><span class="en" data-i>exit 0 · "Success!" · 0 distance violations</span></p></div></div><span class="exa"></span>
+<div class="exs"><span class="exi" data-ico="ruler"></span><div><h4><span class="ko" data-i>② 거리 검사</span><span class="en" data-i>② Distance check</span></h4><p><span class="ko" data-i>분자간 최소 거리 ≥ 0.9 × tol</span><span class="en" data-i>Min intermolecular distance ≥ 0.9 × tol</span></p></div></div><span class="exa"></span>
+<div class="exs hot"><span class="exi" data-ico="refresh-cw"></span><div><h4><span class="ko" data-i>③ 실패 → 시드 변경</span><span class="en" data-i>③ Failure → change seed</span></h4><p><span class="ko" data-i>상한 3회 · ρ0 · tol 유지</span><span class="en" data-i>Up to 3 times · keep ρ0 · tol</span></p></div></div><span class="exa"></span>
+<div class="exs"><span class="exi" data-ico="database"></span><div><h4><span class="ko" data-i>④ data 작성</span><span class="en" data-i>④ Write data</span></h4><p><span class="ko" data-i>원자 수 · Σq · 어닐링 후 물성</span><span class="en" data-i>Atom count · Σq · post-anneal properties</span></p></div></div>
+</div>
+<div class="row fill">
+<pre class="code fill" style="flex:1"><span class="c"><span class="ko" data-i># build_report.json — 톨루엔 50 (게이트 결과 그대로)</span><span class="en" data-i># build_report.json — toluene 50 (gate result as is)</span></span>
+"packmol": { "exit_code": 0, "success_in_log": true,
+             "atom_count_ok": true, "n_atoms": 750,
+             "min_intermolecular_distance_A": <span class="k">3.283</span>,
+             "threshold_A": 2.7, "min_distance_ok": true,
+             "pass": <span class="k">true</span>, "attempt": 1, "seed": 20240901 }
+"data":    { "atoms": 750, "bonds": 750, "angles": 1200,
+             "dihedrals": 1500, "charge_sum": <span class="k">-5e-05</span> }</pre>
+<div class="col" style="width:620px;flex:none">
+<div class="it a" style="--d:2"><div class="ih"><span class="icb" data-ico="triangle-alert"></span><div><h4><span class="ko" data-i>출력 pdb 가 있어도 exit 173 이면 실패</span><span class="en" data-i>Even with an output pdb, exit 173 means failure</span></h4></div></div><p><span class="ko" data-i>미수렴 보고를 래퍼가 무시한 것이 165건 중 96건 오염의 원인</span><span class="en" data-i>The wrapper ignoring non-convergence caused the 96 of 165 contaminated</span></p></div>
+<div class="it a" style="--d:3"><div class="ih"><span class="icb" data-ico="calculator"></span><div><h4><span class="ko" data-i>검증 3: 원자 수 · |Σq| &lt; 1e−4 · 어닐링 후 물성</span><span class="en" data-i>3 checks: atom count · |Σq| &lt; 1e−4 · post-anneal properties</span></h4></div></div><p><span class="ko" data-i>원자 수 = Σ(분자 수 × 분자당 원자) · 주기경계 안쪽 2 Å</span><span class="en" data-i>Atom count = Σ(molecules × atoms per molecule) · 2 Å inside the periodic boundary</span></p></div>
+</div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 04주차 덱 #35 · #37 · 체크리스트 전문 = repo/week06/docs/checklist_and_commands.md · 수치 = out/build_report.json</span><span class="en" data-i>Original week-04 deck #35 · #37 · full checklist = repo/week06/docs/checklist_and_commands.md · values = out/build_report.json</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 26 다음 주차로 -->
+<section class="slide v3 accent">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>다음 주차로 · W07 Python 으로 MD 자동화</span><span class="en" data-i>Next week · W07 automating MD with Python</span></p>
+<div class="hrow"><span class="hico" data-ico="arrow-right"></span><h2 class="h"><span class="ko" data-i>오늘의 산출물 4: LJ 로그 · 톨루엔 data · in · 로그 → W07 템플릿의 입력</span><span class="en" data-i>4 outputs today: LJ log · toluene data · in · log → inputs to W07 template</span></h2></div>
+<p class="sub"><span class="ko" data-i>파일 3(in · data · 계수) · 5구간 · 4단계 프로토콜 · 타입 번호 ↔ 계수 대응 · 초기 구조는 ρ0 0.2 · 3.0 Å · seed 기록 · 게이트 통과 후</span><span class="en" data-i>3 files (in · data · coefficients) · 5 sections · 4-stage protocol · type number ↔ coefficient mapping · initial structure at ρ0 0.2 · 3.0 Å · record seed · after passing gate</span></p>
+<div class="bd">
+<div class="lines">
+<div class="ln a" style="--d:1"><span class="nn">01</span><div><h4><span class="ko" data-i>산출물</span><span class="en" data-i>Outputs</span></h4><p><span class="file">week06/out/log.lj</span> · <span class="file">toluene_box.data</span> · <span class="file">in.toluene</span> · <span class="file">log.toluene</span> · <span class="file">build_report.json</span> <span class="ko" data-i>· P6-1 · P6-2 결과</span><span class="en" data-i> · P6-1 · P6-2 results</span></p></div></div>
+<div class="ln a" style="--d:2"><span class="nn">02</span><div><h4><span class="ko" data-i>다음 주 W07</span><span class="en" data-i>Next week W07</span></h4><p><span class="ko" data-i>in.toluene 을 템플릿으로 → 온도 3 × 시드 3 자동 생성 · 실행 · 로그 파싱 · 실패 4유형 감지</span><span class="en" data-i>in.toluene as template → auto-generate 3 temperatures × 3 seeds · run · parse logs · detect 4 failure types</span></p></div></div>
+<div class="ln a" style="--d:3"><span class="nn">03</span><div><h4><span class="ko" data-i>못 끝냈다면</span><span class="en" data-i>If unfinished</span></h4><p><span class="file">week06/expected_output/</span> <span class="ko" data-i>의 data · in · log 로 W07 진행 가능</span><span class="en" data-i> data · in · log can carry you through W07</span></p></div></div>
+<div class="ln a" style="--d:4"><span class="nn">04</span><div><h4><span class="ko" data-i>퀴즈 · 용어 · 보충</span><span class="en" data-i>Quiz · key terms · supplements</span></h4><p><span class="file">week06/quiz.md</span> <span class="ko" data-i>5문항 ·</span><span class="en" data-i>5 questions ·</span> <span class="file">GLOSSARY.md</span> · <span class="file">docs/checklist_and_commands.md</span> · <span class="file">docs/install_gpu.md</span></p></div></div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>준비물: mdai 의 LAMMPS · Packmol (environment.yml) · Claude Code · M2 두 번째 주 = 자동화 · 세 번째 주 = 다층 구조</span><span class="en" data-i>Needed: LAMMPS · Packmol in mdai (environment.yml) · Claude Code · second M2 week = automation · third week = multilayer structure</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<script src="../../common/icons.js"></script>
+<script src="../../common/deck.js"></script>
+<script>
+function stepOf(root) { var s = parseInt(root.dataset.step || '0', 10); return isNaN(s) ? 0 : s; }
+function icoIn(n, x, y, s, col) { return '<svg x="' + x + '" y="' + y + '" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="' + col + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (IC[n] || '') + '</svg>'; }
+function mono(x, y, s, col, size, anchor) { return '<text x="' + x + '" y="' + y + '" font-family="JetBrains Mono, monospace" font-size="' + (size || 18) + '" fill="' + col + '"' + (anchor ? ' text-anchor="' + anchor + '"' : '') + '>' + s + '</text>'; }
+function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function ez(u) { u = Math.max(0, Math.min(1, u)); return 1 - Math.pow(1 - u, 3); }
+var RND = (function () { var s = 11; return function () { s = (s * 9301 + 49297) % 233280; return s / 233280; }; })();
+var MOLS = []; for (var i = 0; i < 50; i++) MOLS.push([RND(), RND(), RND() * 6.28]);
+function molSVG(x, y, r, ang, col, stroke) { var o = '', pts = []; for (var k = 0; k < 6; k++) { var a = ang + k * Math.PI / 3; pts.push([x + r * Math.cos(a), y + r * Math.sin(a)]); } var d = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('') + 'Z'; o += '<path d="' + d + '" fill="' + col + '" fill-opacity=".18" stroke="' + (stroke || col) + '" stroke-width="2"/>'; var mx = x + r * 1.7 * Math.cos(ang), my = y + r * 1.7 * Math.sin(ang); o += '<line x1="' + pts[0][0].toFixed(1) + '" y1="' + pts[0][1].toFixed(1) + '" x2="' + mx.toFixed(1) + '" y2="' + my.toFixed(1) + '" stroke="' + (stroke || col) + '" stroke-width="2"/><circle cx="' + mx.toFixed(1) + '" cy="' + my.toFixed(1) + '" r="' + (r * 0.3).toFixed(1) + '" fill="' + (stroke || col) + '"/>'; return o; }
+
+/* ===== 5구간 ↔ 상자 (9장 · 표지 compact) ===== */
+var SECS = [
+  { name: __L('① 초기화','① Initialize'), lines: ['units          real', 'atom_style     full', 'boundary       p p p'], note: __L('단위 · 원자 스타일 · 경계 · 이후 변경 불가','units · atom style · boundary · cannot change later') },
+  { name: __L('② 원자 정의','② Define atoms'), lines: ['read_data      toluene_box.data'], note: __L('상자 · 좌표 · 전하 · 결합 목록 한 번에 (750 원자)','Box · coordinates · charges · bond lists at once (750 atoms)') },
+  { name: __L('③ 힘장','③ Force field'), lines: ['pair_style     lj/cut/coul/long 12.0', 'kspace_style   pppm 1.0e-4', 'special_bonds  amber'], note: __L('컷오프 12 Å · 장거리 쿨롱 · 1-4 축소 · W04 와 일치','Cutoff 12 Å · long-range Coulomb · 1-4 scaling · matches W04') },
+  { name: __L('④ 실행 설정','④ Run settings'), lines: ['velocity  all create 298.0 4928459', 'timestep  1.0', 'fix eq all npt temp 298 298 100 iso 1 1 1000'], note: __L('초기 속도 · Δt 1 fs · NPT 조절기(완화 100 · 1000 fs)','Initial velocity · Δt 1 fs · NPT thermostat (relax 100 · 1000 fs)') },
+  { name: __L('⑤ 출력 · 실행','⑤ Output · run'), lines: ['thermo_style custom step temp press density', 'thermo    200', 'run       20000'], note: __L('기록 항목 · 주기 = 표본 간격 · 20 ps','Log items · interval = sample interval · 20 ps') }];
+function script5(root, RAF, compact) {
+  var W = compact ? 560 : 1588, H = compact ? 560 : 560, t0 = CLK(), P = 15, per = P / 5;
+  function f(now) {
+    var st = stepOf(root), t = st ? (st - 1) * per + per * 0.98 : ((now - t0) / 1000) % P, k = Math.min(4, Math.floor(t / per)), u = (t % per) / per, o = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cfig">';
+    /* 왼쪽 코드 */
+    var cw = compact ? 560 : 760, bx = compact ? 0 : 800, bw = compact ? 560 : 788, by = compact ? 250 : 0, bh = compact ? 310 : 560;
+    if (!compact) { o += '<rect x="0" y="0" width="' + cw + '" height="' + H + '" rx="18" fill="#231F20"/>'; var y = 46; for (var s = 0; s <= k; s++) { var on = s === k; o += '<rect x="16" y="' + (y - 22) + '" width="' + (cw - 32) + '" height="' + (SECS[s].lines.length * 24 + 32) + '" rx="12" fill="' + (on ? '#3A322D' : 'none') + '"' + (on ? ' stroke="#F99D1C" stroke-width="2"' : '') + '/>'; o += mono(32, y, SECS[s].name, on ? '#FBB44E' : '#CFC5B8', 19); y += 28; SECS[s].lines.forEach(function (l, i) { var full = s < k ? 1 : Math.min(1, (u * 1.3 - i * 0.25) / 0.5), n = Math.max(0, Math.floor(l.length * full)); o += mono(48, y, esc(l.slice(0, n)) + (full > 0 && full < 1 ? '▌' : ''), '#F4EEE6', 17); y += 24; }); y += 10; } }
+    else { o += '<rect x="0" y="0" width="560" height="240" rx="16" fill="#231F20"/>'; o += mono(20, 40, SECS[k].name, '#FBB44E', 20); SECS[k].lines.forEach(function (l, i) { var full = Math.min(1, (u * 1.3 - i * 0.25) / 0.5), n = Math.max(0, Math.floor(l.length * full)); o += mono(20, 76 + i * 30, esc(l.slice(0, n)) + (full > 0 && full < 1 ? '▌' : ''), '#F4EEE6', 16); }); o += '<text x="280" y="226" text-anchor="middle" class="cfmu" fill="#CFC5B8" font-size="16">' + SECS[k].note + '</text>'; }
+    /* 오른쪽 상자 */
+    var cx = bx + bw / 2, cy = by + bh / 2 + (compact ? -6 : 16), L0 = compact ? 190 : 360, shrink = k === 4 ? 1 - 0.3 * ez(u) : 1, Ls = L0 * shrink;
+    o += '<rect x="' + (bx + 1) + '" y="' + (by + 1) + '" width="' + (bw - 2) + '" height="' + (bh - 2) + '" rx="18" fill="#FFFFFF" stroke="#E2D8CA" stroke-width="2"/>';
+    o += '<rect x="' + (cx - Ls / 2).toFixed(1) + '" y="' + (cy - Ls / 2).toFixed(1) + '" width="' + Ls.toFixed(1) + '" height="' + Ls.toFixed(1) + '" fill="#FFF8EE" stroke="#F99D1C" stroke-width="3" stroke-dasharray="10 8"/>';
+    if (!compact) o += '<text x="' + cx + '" y="' + (by + bh - 16) + '" text-anchor="middle" class="cfmu">' + SECS[k].note + '</text>'; if (k === 0) o += '<text x="' + cx + '" y="' + (cy - Ls / 2 - 14) + '" text-anchor="middle" class="cfm" fill="#C8610C">units real · Å · kcal/mol · fs</text><text x="' + cx + '" y="' + (cy + Ls / 2 + 30) + __L('" text-anchor="middle" class="cfs">p p p · 세 방향 주기 경계 · 빈 상자</text>','" text-anchor="middle" class="cfs">p p p · periodic boundary in all three directions · empty box</text>');
+    if (k >= 1) { var nshow = k === 1 ? Math.floor(50 * Math.min(1, u * 1.4)) : 50; for (var m = 0; m < nshow; m++) { var mm = MOLS[m], mx = cx - Ls / 2 + 18 + mm[0] * (Ls - 36), my = cy - Ls / 2 + 18 + mm[1] * (Ls - 36), jit = k >= 3 ? Math.sin(now / 90 + m) * 2.5 : 0; o += molSVG(mx + jit, my - jit, compact ? 7 : 11, mm[2] + (k >= 3 ? now / 1200 : 0), '#4F7FB0'); } if (k === 1) o += '<text x="' + cx + '" y="' + (cy + Ls / 2 + 30) + '" text-anchor="middle" class="cfs">read_data → ' + (nshow * 15) + __L(' / 750 원자</text>',' / 750 atoms</text>'); }
+    if (k === 2) { var m0 = MOLS[7], mx0 = cx - Ls / 2 + 18 + m0[0] * (Ls - 36), my0 = cy - Ls / 2 + 18 + m0[1] * (Ls - 36), rc = Ls * 12 / 33.69; o += '<circle class="pulse" cx="' + mx0.toFixed(1) + '" cy="' + my0.toFixed(1) + '" r="' + rc.toFixed(1) + '" fill="#F99D1C" fill-opacity=".10" stroke="#C8610C" stroke-width="2" stroke-dasharray="6 5"/>'; for (var q = 0; q < 50; q++) { if (q === 7) continue; var mq = MOLS[q], qx = cx - Ls / 2 + 18 + mq[0] * (Ls - 36), qy = cy - Ls / 2 + 18 + mq[1] * (Ls - 36); if (Math.hypot(qx - mx0, qy - my0) < rc) o += '<line x1="' + mx0.toFixed(1) + '" y1="' + my0.toFixed(1) + '" x2="' + qx.toFixed(1) + '" y2="' + qy.toFixed(1) + '" stroke="#C8610C" stroke-width="1.5" stroke-dasharray="4 4"/>'; } o += '<text x="' + cx + '" y="' + (cy + Ls / 2 + 30) + __L('" text-anchor="middle" class="cfs">컷오프 12 Å 안의 이웃만 직접 계산 · 밖은 pppm</text>','" text-anchor="middle" class="cfs">Only neighbors within 12 Å cutoff computed directly · beyond = pppm</text>'); }
+    if (k === 3) o += '<text x="' + cx + '" y="' + (cy + Ls / 2 + 30) + __L('" text-anchor="middle" class="cfs">velocity 298 K → 원자 떨림 · fix npt → T · P 고정</text>','" text-anchor="middle" class="cfs">velocity 298 K → atoms jiggle · fix npt → T · P fixed</text>') + '<rect x="' + (bx + bw - 90) + '" y="' + (by + 30) + '" width="60" height="150" rx="10" fill="#F6F0E7"/><rect x="' + (bx + bw - 78) + '" y="' + (by + 70) + '" width="36" height="98" rx="6" fill="#D9534F"/>' + '<text x="' + (bx + bw - 60) + '" y="' + (by + 200) + '" text-anchor="middle" class="cfm" fill="#D9534F">298 K</text>';
+    if (k === 4) { var rho = (0.2 / Math.pow(shrink, 3)); o += '<text x="' + cx + '" y="' + (cy + L0 / 2 + 30) + __L('" text-anchor="middle" class="cfs">run → NPT 상자 압축 · ρ ','" text-anchor="middle" class="cfs">run → NPT box compresses · ρ ') + rho.toFixed(2) + ' g/cm³</text>'; if (!compact) { var rows = Math.min(5, Math.floor(u * 6)); for (var r = 0; r < rows; r++) o += mono(bx + bw - 206, by + 46 + r * 20, (r * 200).toString().padStart(4) + ' ' + (298 + Math.sin(r) * 6).toFixed(0) + ' ' + (0.2 + r * 0.03).toFixed(3), '#4A4540', 13); if (rows) o += mono(bx + bw - 206, by + 26, 'Step Temp Density', '#C8610C', 13); } }
+    o += '</svg>'; root.innerHTML = o; RAF(f);
+  }
+  RAF(f);
+}
+EMB["script5"] = function (root, RAF) { script5(root, RAF, false); };
+EMB["script5c"] = function (root, RAF) { script5(root, RAF, true); };
+
+/* ===== 13장 출력 4종 · 폴더에 파일 생성 ===== */
+EMB["outputs4"] = function (root, RAF) {
+  var W = 1588, H = 560, t0 = CLK();
+  var files = [['log.toluene', 'file-text', __L('Step Temp Press Density 시계열 · 경고 · 평형 판정 · 밀도 평균 (W05)','Step Temp Press Density time series · warnings · equilibrium test · density mean (W05)'), '13 KB'], ['prod.lammpstrj', 'file-spreadsheet', __L('id type x y z 궤적 · RDF · MSD · 점도의 원본 (W09) · 덤프 주기 = 표본 간격','id type x y z trajectory · source for RDF · MSD · viscosity (W09) · dump interval = sample interval'), '87 KB'], ['final.data', 'database', __L('상자 · 좌표 · 전하 · 결합 (텍스트) · 다른 온도 · 계면 계산의 입력 · 속도 없음','Box · coordinates · charges · bonds (text) · input for other temperatures · interface runs · no velocities'), '171 KB'], ['final.restart', 'save', __L('좌표 + 속도 + fix 상태 (이진) · 중단 복구 · 버전 바뀌면 못 읽을 수 있음 → 둘 다 보관','coordinates + velocities + fix state (binary) · crash recovery · may be unreadable if version changes → keep both'), '209 KB']];
+  function f(now) {
+    var st = stepOf(root), t = st ? (st - 1) * 3 + 2.9 : ((now - t0) / 1000) % 12, k = Math.floor(t / 3), u = (t % 3) / 3, o = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cfig">';
+    o += '<rect x="0" y="0" width="620" height="' + H + '" rx="18" fill="#231F20"/>' + mono(28, 44, '$ ls exp_20261108_toluene/', '#F4EEE6', 20);
+    var base = [['in.toluene', '#CFC5B8'], ['toluene_box.data', '#CFC5B8']];
+    base.forEach(function (b, i) { o += mono(56, 90 + i * 40, b[0], b[1], 19); });
+    for (var i = 0; i <= k; i++) { var on = i === k, app = on ? ez(u * 2) : 1; o += '<g opacity="' + app.toFixed(2) + '">' + mono(56, 170 + i * 40, files[i][0] + '   ' + files[i][3], on ? '#FBB44E' : '#F4EEE6', 19) + '</g>'; }
+    if (k === 0 && u < 0.5) o += mono(56, 170, '▌', '#FBB44E', 19);
+    o += mono(28, 400, 'run 20000 ... ' + (k < 3 ? __L('진행 중 ','running ') + Math.round((k + u) / 4 * 100) + ' %' : __L('완료 · write_data · write_restart','done · write_data · write_restart')), '#8FD3A8', 17);
+    o += __L('<text x="310" y="520" text-anchor="middle" class="cfmu" fill="#CFC5B8">실험 ID 폴더 하나 = in · data + 출력 4종 · W07 파싱 · W16 적재의 단위</text>','<text x="310" y="520" text-anchor="middle" class="cfmu" fill="#CFC5B8">one experiment-ID folder = in · data + 4 outputs · unit for W07 parsing · W16 loading</text>');
+    /* 오른쪽 카드 */
+    files.forEach(function (fl, i) { var y = 20 + i * 132, on = i === k, done = i < k; o += '<rect x="660" y="' + y + '" width="908" height="116" rx="16" fill="' + (on ? '#FFF1E0' : (done ? '#F6F0E7' : '#FFFFFF')) + '" stroke="' + (on ? '#F99D1C' : '#E2D8CA') + '" stroke-width="' + (on ? 3 : 2) + '"/>' + icoIn(fl[1], 684, y + 34, 44, on || done ? '#C8610C' : '#B9AE9E') + '<text x="748" y="' + (y + 44) + '" class="cfh" font-size="24"' + (on || done ? '' : ' fill="#9A9088"') + '>' + (i + 1) + ' ' + fl[0] + '</text><text x="748" y="' + (y + 82) + '" class="cfs"' + (on || done ? '' : ' fill="#B9AE9E"') + '>' + fl[2] + '</text>'; });
+    o += '</svg>'; root.innerHTML = o; RAF(f);
+  }
+  RAF(f);
+};
+
+/* ===== 15장 4단계 프로토콜 · 커서 · 온도 · 밀도 곡선 ===== */
+EMB["proto4"] = function (root, RAF) {
+  var W = 1588, H = 560, t0 = CLK();
+  var seg = [[__L('① 최소화','① Minimization'), 'minimize 1e-4 1e-6 5000 50000', __L('겹침 제거 · 최대 힘 유한 · 상자 그대로','remove overlap · finite max force · box unchanged'), 0.10], [__L('② 어닐링','② Annealing'), 'NPT 600 → 298 K · 1 ns', __L('초기 배치 의존 제거 · 분해 온도 아래 · 냉각률 ≤ 0.5 K/ps','remove dependence on initial placement · below decomposition temperature · cooling rate ≤ 0.5 K/ps'), 0.30], [__L('③ 평형화','③ Equilibration'), 'NPT 298 K · 2 ns', __L('밀도 · 부피 추세 소멸 · 밀도 변화 < 0.5 %/ns → 통과','density · volume trend vanishes · density change < 0.5 %/ns → pass'), 0.30], [__L('④ 생산','④ Production'), 'NPT · NVT 2 ~ 10 ns', __L('이 구간만 통계 · 밀도 · CED 2 ns · 점도 10 ns 이상 · 시드 3','statistics from this span only · density · CED 2 ns · viscosity 10 ns or more · 3 seeds'), 0.30]];
+  var X0 = 60, X1 = 1000, TY = 70;
+  function tempAt(p) { if (p < 0.10) return 298; if (p < 0.40) return 600 - (600 - 298) * ((p - 0.10) / 0.30); return 298; }
+  function rhoAt(p) { if (p < 0.10) return 0.20; var q = (p - 0.10) / 0.9; return 0.20 + 0.67 * (1 - Math.exp(-q * 6)) + (p > 0.4 ? 0.006 * Math.sin(p * 90) : 0); }
+  function f(now) {
+    var st = stepOf(root), p = st ? [0.05, 0.25, 0.55, 0.85][st - 1] : (((now - t0) / 1000) % 12) / 12, k = p < 0.10 ? 0 : (p < 0.40 ? 1 : (p < 0.70 ? 2 : 3)), o = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cfig">';
+    /* 타임라인 */
+    var acc = 0; seg.forEach(function (s, i) { var x = X0 + acc * (X1 - X0), w = s[3] * (X1 - X0), on = i === k; o += '<rect x="' + x.toFixed(1) + '" y="' + TY + '" width="' + (w - 6).toFixed(1) + '" height="46" rx="10" fill="' + (on ? '#F99D1C' : (i < k ? '#FDE3BF' : '#F6F0E7')) + '" stroke="' + (on ? '#E37F1A' : '#E2D8CA') + '" stroke-width="2"/><text x="' + (x + (w - 6) / 2).toFixed(1) + '" y="' + (TY + 30) + '" text-anchor="middle" class="cfh" font-size="20">' + s[0] + '</text>'; acc += s[3]; });
+    var cxp = X0 + p * (X1 - X0); o += '<line x1="' + cxp.toFixed(1) + '" y1="' + (TY - 14) + '" x2="' + cxp.toFixed(1) + '" y2="' + (H - 60) + '" stroke="#C8610C" stroke-width="3" stroke-dasharray="6 5"/><path d="M' + (cxp - 10).toFixed(1) + ' ' + (TY - 26) + ' L' + (cxp + 10).toFixed(1) + ' ' + (TY - 26) + ' L' + cxp.toFixed(1) + ' ' + (TY - 10) + ' Z" fill="#C8610C"/>';
+    /* 축 · 곡선 */
+    var GY0 = 160, GH = 150, GY1 = 350, GH2 = 150;
+    o += '<text x="' + X0 + '" y="' + (GY0 - 10) + __L('" class="cfs">온도 T (K)</text><line x1="','" class="cfs">temperature T (K)</text><line x1="') + X0 + '" y1="' + (GY0 + GH) + '" x2="' + X1 + '" y2="' + (GY0 + GH) + '" stroke="#6E655C" stroke-width="2"/>';
+    o += '<text x="' + X0 + '" y="' + (GY1 - 10) + __L('" class="cfs">밀도 ρ (g/cm³) · 개념 곡선</text><line x1="','" class="cfs">density ρ (g/cm³) · conceptual curve</text><line x1="') + X0 + '" y1="' + (GY1 + GH2) + '" x2="' + X1 + '" y2="' + (GY1 + GH2) + '" stroke="#6E655C" stroke-width="2"/>';
+    var dT = '', dR = ''; for (var i = 0; i <= 200; i++) { var q = i / 200; if (q > p) break; var x = X0 + q * (X1 - X0), yT = GY0 + GH - (tempAt(q) - 250) / 400 * GH, yR = GY1 + GH2 - (rhoAt(q) - 0.1) / 0.9 * GH2; dT += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + yT.toFixed(1); dR += (i ? 'L' : 'M') + x.toFixed(1) + ' ' + yR.toFixed(1); }
+    o += '<path d="' + dT + '" fill="none" stroke="#D9534F" stroke-width="3"/><path d="' + dR + '" fill="none" stroke="#4F7FB0" stroke-width="3"/>';
+    o += mono(X1 + 8, GY0 + GH - (600 - 250) / 400 * GH + 6, '600 K', '#D9534F', 16) + mono(X1 + 8, GY0 + GH - (298 - 250) / 400 * GH + 6, '298 K', '#D9534F', 16) + mono(X1 + 8, GY1 + GH2 - (0.2 - 0.1) / 0.9 * GH2 + 6, 'ρ0 0.2', '#4F7FB0', 16) + mono(X1 + 8, GY1 + GH2 - (0.87 - 0.1) / 0.9 * GH2 + 6, __L('목표 ≈ 0.87','target ≈ 0.87'), '#4F7FB0', 16);
+    if (k >= 2) o += '<rect x="' + (X0 + 0.40 * (X1 - X0)).toFixed(1) + '" y="' + GY1 + '" width="' + (0.30 * (X1 - X0)).toFixed(1) + '" height="' + GH2 + '" fill="#4F7FB0" fill-opacity=".06"/><text x="' + (X0 + 0.55 * (X1 - X0)).toFixed(1) + '" y="' + (GY1 + 24) + __L('" text-anchor="middle" class="cfmu">추세 소멸 → 통과</text>','" text-anchor="middle" class="cfmu">trend vanishes → pass</text>');
+    if (k === 3) o += '<rect x="' + (X0 + 0.70 * (X1 - X0)).toFixed(1) + '" y="' + GY1 + '" width="' + (0.30 * (X1 - X0)).toFixed(1) + '" height="' + GH2 + '" fill="#2E8B57" fill-opacity=".08"/><text x="' + (X0 + 0.85 * (X1 - X0)).toFixed(1) + '" y="' + (GY1 + 24) + __L('" text-anchor="middle" class="cfmu" fill="#2E8B57">이 구간만 평균</text>','" text-anchor="middle" class="cfmu" fill="#2E8B57">average this span only</text>');
+    o += '<text x="' + ((X0 + X1) / 2) + '" y="' + (H - 22) + __L('" text-anchor="middle" class="cfmu">시간 → (최소화는 시간 없음 · 어닐링 1 ns · 평형화 2 ns · 생산 2~10 ns)</text>','" text-anchor="middle" class="cfmu">time → (minimization has no time · annealing 1 ns · equilibration 2 ns · production 2~10 ns)</text>');
+    /* 오른쪽 카드 */
+    seg.forEach(function (s, i) { var y = 30 + i * 128, on = i === k; o += '<rect x="1100" y="' + y + '" width="468" height="112" rx="16" fill="' + (on ? '#FFF1E0' : '#F6F0E7') + '" stroke="' + (on ? '#F99D1C' : '#E2D8CA') + '" stroke-width="' + (on ? 3 : 2) + '"/><text x="1120" y="' + (y + 34) + '" class="cfh" font-size="22">' + s[0] + '</text>' + mono(1120, y + 62, s[1], '#C8610C', 16) + '<text x="1120" y="' + (y + 94) + '" class="cfs" font-size="17">' + s[2] + '</text>'; });
+    o += '</svg>'; root.innerHTML = o; RAF(f);
+  }
+  RAF(f);
+};
+
+/* ===== 16장 data 파일 · 섹션 펼침 · 개수 세어 올림 ===== */
+EMB["datafile"] = function (root, RAF) {
+  var W = 1588, H = 560, t0 = CLK();
+  var secs = [
+    { name: __L('헤더','Header'), lines: ['750 atoms        4 atom types', '750 bonds        4 bond types', '1200 angles      5 angle types', '1500 dihedrals   6 dihedral types', __L('0.0 33.6936 xlo xhi  (y · z 같음)','0.0 33.6936 xlo xhi  (y · z same)')], note: __L('개수 · 타입 수 · 상자 · 먼저 보는 4항목','counts · type count · box · 4 items to check first'), count: [750, 750, 1200, 1500] },
+    { name: 'Masses', lines: ['1 12.0110  # c3', '2 12.0110  # ca', '3 1.0080   # ha', '4 1.0080   # hc'], note: __L('타입 번호 → 질량 · 번호 = 임의 · 의미 = 붙는 값','type number → mass · number = arbitrary · meaning = attached value') },
+    { name: 'Atoms # full', lines: ['# id mol type   q        x       y       z', '1   1   2  -0.0773  12.431  5.902  27.118', '2   1   2  -0.1310  11.260  6.640  27.312', __L('…  750 줄 · 분자 50 × 원자 15','…  750 lines · 50 molecules × 15 atoms')], note: __L('id · 분자 · 타입 · 전하 · 좌표 · Σq −5e−5','id · molecule · type · charge · coordinates · Σq −5e−5') },
+    { name: 'Bonds', lines: ['# id type atom1 atom2', '1   1   1   2', '2   1   2   3', __L('…  750 줄 · 분자당 15','…  750 lines · 15 per molecule')], note: 'bond type ↔ Bond Coeffs · ca-ca · ca-c3 · ca-ha · c3-hc' },
+    { name: 'Angles', lines: ['# id type a1 a2 a3', '1   1   1   2   3', __L('…  1200 줄 · 분자당 24','…  1200 lines · 24 per molecule')], note: __L('결합 목록에서 자동 생성 · 수작업 금지','auto-generated from the bond list · no hand edits') },
+    { name: 'Dihedrals', lines: ['# id type a1 a2 a3 a4', '1   1   6   1   2   3', __L('…  1500 줄 · 분자당 30','…  1500 lines · 30 per molecule')], note: __L('fourier 계수 6종 · ↔ Dihedral Coeffs','6 fourier coefficients · ↔ Dihedral Coeffs') }];
+  function f(now) {
+    var st = stepOf(root), t = st ? (st - 1) * 2.3 + 2.25 : ((now - t0) / 1000) % 14, k = Math.min(5, Math.floor(t / 2.3)), u = (t % 2.3) / 2.3, o = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cfig">';
+    /* 왼쪽: 파일 섹션 탭 */
+    secs.forEach(function (s, i) { var y = 14 + i * 90, on = i === k, done = i < k; o += '<rect x="0" y="' + y + '" width="380" height="78" rx="14" fill="' + (on ? '#FFF1E0' : (done ? '#F6F0E7' : '#FFFFFF')) + '" stroke="' + (on ? '#F99D1C' : '#E2D8CA') + '" stroke-width="' + (on ? 3 : 2) + '"/>' + mono(24, y + 34, s.name, on || done ? '#231F20' : '#9A9088', 22) + '<text x="24" y="' + (y + 62) + '" class="cfmu" font-size="15">' + (done || on ? s.note.split(' · ')[0] : '') + '</text>'; });
+    /* 가운데: 내용 */
+    o += '<rect x="410" y="0" width="760" height="' + H + '" rx="18" fill="#231F20"/>' + mono(434, 40, 'toluene_box.data  ·  ' + secs[k].name, '#FBB44E', 20);
+    secs[k].lines.forEach(function (l, i) { var full = Math.min(1, (u * 1.6 - i * 0.18) / 0.4), n = Math.max(0, Math.floor(l.length * full)); o += mono(434, 86 + i * 34, esc(l.slice(0, n)), l[0] === '#' ? '#B8B0A6' : '#F4EEE6', 18); });
+    o += '<text x="790" y="' + (H - 24) + '" text-anchor="middle" class="cfmu" fill="#CFC5B8">' + secs[k].note + '</text>';
+    /* 오른쪽: 개수 카운터 */
+    var names = [__L('원자','Atoms'), __L('결합','Bonds'), __L('각','Angles'), __L('이면각','Dihedrals')], vals = [750, 750, 1200, 1500], ico = ['atom', 'link', 'spline', 'refresh-cw'];
+    names.forEach(function (nm, i) { var y = 20 + i * 130, show = k >= 2 + i || (k === 0), frac = k === 0 ? Math.min(1, u * 1.5) : (k === 2 + i ? Math.min(1, u * 1.5) : (k > 2 + i ? 1 : 0)), v = Math.round(vals[i] * frac); o += '<rect x="1200" y="' + y + '" width="368" height="114" rx="16" fill="' + (frac > 0 ? '#F6F0E7' : '#FFFFFF') + '" stroke="#E2D8CA" stroke-width="2"/>' + icoIn(ico[i], 1220, y + 34, 44, frac > 0 ? '#C8610C' : '#D3C6B5') + '<text x="1284" y="' + (y + 42) + '" class="cfs" font-size="20">' + nm + '</text>' + mono(1284, y + 92, frac > 0 ? String(v) : ' · ', frac >= 1 ? '#C8610C' : '#9A9088', 40); });
+    o += '</svg>'; root.innerHTML = o; RAF(f);
+  }
+  RAF(f);
+};
+
+/* ===== 18장 실행 확인 · 실제 로그 곡선 (mdai 실행) ===== */
+(function () {
+  var svg = document.getElementById('w06-runchart'); if (!svg) return;
+  var LOG = [[0, 298.0, 748.8, 0.2], [200, 169.2, -695.5, 0.1967], [400, 258.8, -212.9, 0.1907], [600, 312.4, 2018.1, 0.1893], [800, 301.0, -798.7, 0.1897], [1000, 296.9, -786.8, 0.1905], [1200, 296.1, 993.7, 0.1937], [1400, 312.6, -137.5, 0.1979], [1600, 279.1, -1155.2, 0.2016], [1800, 314.3, 90.8, 0.2054], [2000, 297.8, 428.6, 0.2103], [2200, 295.1, -1201.9, 0.2152], [2400, 305.6, 533.6, 0.2193], [2600, 292.2, 1334.9, 0.2208], [2800, 290.3, -691.6, 0.2239], [3000, 307.4, -790.5, 0.2289], [3200, 287.1, 1227.4, 0.2342], [3400, 294.8, 103.0, 0.2386], [3600, 303.0, -967.0, 0.2425], [3800, 309.9, 414.5, 0.2489], [4000, 296.3, 1222.4, 0.257], [4200, 285.1, -898.8, 0.2643], [4400, 313.6, -1161.3, 0.2694], [4600, 297.5, 688.7, 0.2713], [4800, 301.5, 571.5, 0.2746], [5000, 312.6, -868.0, 0.2785], [5200, 292.7, -387.0, 0.2803], [5400, 299.8, -662.3, 0.2834], [5600, 307.9, 996.2, 0.2905], [5800, 300.1, -25.7, 0.3006], [6000, 296.2, 260.4, 0.3085], [6200, 316.4, 101.8, 0.3085], [6400, 304.0, -276.0, 0.3085], [6600, 291.9, -827.6, 0.3085], [6800, 309.5, -333.4, 0.3085], [7000, 290.9, 858.4, 0.3085], [7200, 287.3, 276.7, 0.3085], [7400, 302.9, -951.6, 0.3085], [7600, 297.3, -130.0, 0.3085], [7800, 289.1, 492.1, 0.3085], [8000, 306.9, -536.6, 0.3085], [8200, 284.2, -547.4, 0.3085], [8400, 305.9, 871.6, 0.3085], [8600, 298.4, -616.9, 0.3085], [8800, 301.8, -160.2, 0.3085], [9000, 311.3, 923.6, 0.3085]];   /* [step, temp, press, density] · expected_output/run_toluene/log.toluene */
+  var W = 980, H = 480, X0 = 90, X1 = 940, o = '';
+  var steps = LOG.map(function (r) { return r[0]; }), smax = Math.max.apply(null, steps);
+  function X(s) { return X0 + s / smax * (X1 - X0); }
+  /* 위: 온도 · 아래: 밀도 */
+  var TY0 = 40, TH = 170, RY0 = 260, RH = 170;
+  var tmin = 150, tmax = 450, rmin = 0.18, rmax = Math.max.apply(null, LOG.map(function (r) { return r[3]; })) * 1.08;
+  o += '<text x="' + X0 + '" y="' + (TY0 - 12) + __L('" class="cfs">온도 T (K) · 설정 298 K</text><line x1="','" class="cfs">temperature T (K) · set 298 K</text><line x1="') + X0 + '" y1="' + (TY0 + TH) + '" x2="' + X1 + '" y2="' + (TY0 + TH) + '" stroke="#6E655C" stroke-width="2"/>';
+  var y298 = TY0 + TH - (298 - tmin) / (tmax - tmin) * TH; o += '<line x1="' + X0 + '" y1="' + y298.toFixed(1) + '" x2="' + X1 + '" y2="' + y298.toFixed(1) + '" stroke="#D9534F" stroke-width="2" stroke-dasharray="8 6"/>' + '<text x="' + (X1 + 6) + '" y="' + (y298 + 6).toFixed(1) + '" class="cfm" fill="#D9534F" font-size="15">298</text>';
+  var d = ''; LOG.forEach(function (r, i) { d += (i ? 'L' : 'M') + X(r[0]).toFixed(1) + ' ' + (TY0 + TH - (Math.min(tmax, Math.max(tmin, r[1])) - tmin) / (tmax - tmin) * TH).toFixed(1); }); o += '<path d="' + d + '" fill="none" stroke="#D9534F" stroke-width="2.5"/>';
+  o += '<text x="' + X0 + '" y="' + (RY0 - 12) + __L('" class="cfs">밀도 ρ (g/cm³) · 시작 0.200</text><line x1="','" class="cfs">density ρ (g/cm³) · start 0.200</text><line x1="') + X0 + '" y1="' + (RY0 + RH) + '" x2="' + X1 + '" y2="' + (RY0 + RH) + '" stroke="#6E655C" stroke-width="2"/>';
+  d = ''; LOG.forEach(function (r, i) { d += (i ? 'L' : 'M') + X(r[0]).toFixed(1) + ' ' + (RY0 + RH - (r[3] - rmin) / (rmax - rmin) * RH).toFixed(1); }); o += '<path d="' + d + '" fill="none" stroke="#4F7FB0" stroke-width="3"/>';
+  var last = LOG[LOG.length - 1]; o += '<circle class="pulse" cx="' + X(last[0]).toFixed(1) + '" cy="' + (RY0 + RH - (last[3] - rmin) / (rmax - rmin) * RH).toFixed(1) + '" r="8" fill="#4F7FB0"/>' + '<text x="' + (X(last[0]) - 12).toFixed(1) + '" y="' + (RY0 + RH - (last[3] - rmin) / (rmax - rmin) * RH - 14).toFixed(1) + '" text-anchor="end" class="cfm" fill="#4F7FB0">ρ ' + last[3].toFixed(3) + __L(' · 아직 상승 중</text>',' · still rising</text>');
+  var npt = 6000; o += '<line x1="' + X(npt).toFixed(1) + '" y1="' + TY0 + '" x2="' + X(npt).toFixed(1) + '" y2="' + (RY0 + RH) + '" stroke="#6E655C" stroke-width="1.5" stroke-dasharray="4 4"/><text x="' + (X(npt) / 2 + X0 / 2).toFixed(1) + '" y="' + (TY0 + 18) + '" text-anchor="middle" class="cfmu">NPT ' + (npt / 1000) + ' ps</text><text x="' + ((X(npt) + X1) / 2).toFixed(1) + '" y="' + (TY0 + 18) + '" text-anchor="middle" class="cfmu">NVT ' + ((smax - npt) / 1000) + ' ps</text>';
+  o += '<text x="' + ((X0 + X1) / 2) + '" y="' + (H - 8) + __L('" text-anchor="middle" class="cfmu">스텝 (1 fs) · 톨루엔 50분자 · mdai 실행 · 최소화 후 reset_timestep 0</text>','" text-anchor="middle" class="cfmu">step (1 fs) · 50 toluene molecules · mdai run · reset_timestep 0 after minimization</text>');
+  svg.innerHTML = o;
+})();
+
+/* ===== 12장 조작형: 완전한 예시 스크립트 (원본 04주차 #20 · 텍스트 · 수치 그대로) ===== */
+(function () {
+  var root = document.getElementById('sim-script'); if (!root) return;
+  var B = [
+    { code: '① units        real\n   atom_style   full\n   boundary     p p p', title: __L('① 초기화','① Initialize'), L: 62,
+      why: __L('real 단위계: 거리 Å · 에너지 kcal/mol · 시간 fs · 밀도 g/cm³. full: 원자별 분자 ID · 전하 · 결합. p p p: 세 방향 주기 경계(벌크).','real unit system: distance Å · energy kcal/mol · time fs · density g/cm³. full: per-atom molecule ID · charge · bonds. p p p: periodic boundary in all three directions (bulk).'),
+      risk: __L('이 세 줄은 이후 변경 불가 · data 파일의 열 구성과 힘장 계수 해석이 모두 이 설정에 의존','These three lines cannot change later · data-file column layout and force-field coefficient interpretation both depend on them'), out: __L('없음 · 이후 모든 명령의 해석 기준','none · basis for reading every later command'),
+      args: [['units real', 'Å · kcal/mol · fs · g/cm³'], ['atom_style full', __L('분자 ID · 전하 · 결합 보유','holds molecule ID · charge · bonds')], ['boundary p p p', __L('세 방향 주기 경계 · 벌크','periodic boundary in all three directions · bulk')]] },
+    { code: '② read_data    mix2.data', title: __L('② 원자 정의','② Define atoms'), L: 62,
+      why: __L('상자 크기 · 원자 좌표 · 전하 · 결합 · 각 · 이면각 목록 일괄 읽기. 이 예제 = squalane 100 + DOCHN 100.','Reads box size · atom coordinates · charges · bond · angle · dihedral lists in one go. This example = squalane 100 + DOCHN 100.'),
+      risk: __L('타입 수와 Masses 행 수 불일치 시 이 단계에서 읽기 실패','Type count and Masses row count mismatch → read fails at this step'), out: __L('메모리 상의 계 · 200 분자 · 약 1만 7천 원자','system in memory · 200 molecules · about 17,000 atoms'),
+      args: [['read_data', __L('상자 · 좌표 · 전하 · 결합 읽기','reads box · coordinates · charges · bonds')], ['mix2.data', 'squalane 100 + DOCHN 100']] },
+    { code: '③ pair_style    lj/cut/coul/long 12.0\n   pair_modify   mix arithmetic tail yes\n   kspace_style  pppm 1.0e-4\n   special_bonds amber\n   include       ff_gaff2.inc', title: __L('③ 힘장 설정','③ Force-field settings'), L: 62,
+      why: __L('LJ 와 실공간 쿨롱을 12 Å 까지 직접 계산 · pppm 이 나머지 장거리 쿨롱을 역공간에서 상대오차 10⁻⁴ 로. mix arithmetic = 이종쌍 σ 산술평균 · tail yes = 컷오프 밖 꼬리 보정 · special_bonds amber = 1-2 · 1-3 제외, 1-4 쿨롱 0.8333 · LJ 0.5.','LJ and real-space Coulomb computed directly up to 12 Å · pppm handles the remaining long-range Coulomb in reciprocal space at relative error 10⁻⁴. mix arithmetic = arithmetic mean σ for unlike pairs · tail yes = tail correction beyond cutoff · special_bonds amber = exclude 1-2 · 1-3, 1-4 Coulomb 0.8333 · LJ 0.5.'),
+      risk: __L('tail 해제 시 밀도 1~2 % 과소 · special_bonds 변경 시 결합 원자 이중 계산으로 밀도 과대','tail off → density underestimated by 1~2 % · changing special_bonds double-counts bonded atoms → density overestimated'), out: __L('pair · bond · angle 계수가 적용된 계','system with pair · bond · angle coefficients applied'),
+      args: [['lj/cut/coul/long 12.0', __L('LJ 12-6 + 실공간 쿨롱 · 컷오프 12 Å','LJ 12-6 + real-space Coulomb · cutoff 12 Å')], ['mix arithmetic', __L('이종쌍 σ 산술평균','unlike-pair σ arithmetic mean')], ['tail yes', __L('꼬리 에너지 보정 · 밀도 1~2 %','tail energy correction · density 1~2 %')], ['pppm 1.0e-4', __L('역공간 쿨롱 · 오차 10⁻⁴','reciprocal-space Coulomb · error 10⁻⁴')], ['special_bonds amber', __L('1-2 · 1-3 제외 · 1-4 쿨롱 0.8333 · LJ 0.5','exclude 1-2 · 1-3 · 1-4 Coulomb 0.8333 · LJ 0.5')], ['include', __L('힘장 계수 파일 삽입','insert force-field coefficient file')]] },
+    { code: '④ minimize     1.0e-4 1.0e-6 5000 50000', title: __L('④ 에너지 최소화','④ Energy minimization'), L: 62,
+      why: __L('네 인수 = 에너지 허용오차 · 힘 허용오차 · 최대 반복 횟수 · 최대 힘 평가 횟수. 배치 단계의 잔여 겹침 해소 → 에너지 감소.','Four arguments = energy tolerance · force tolerance · max iterations · max force evaluations. Resolves residual overlap from placement → energy drops.'),
+      risk: __L('이 줄이 없으면 첫 스텝에서 힘 급증 → 계산 중단','Without this line the force spikes at the first step → run aborts'), out: __L('국소 최소로 내린 구조 · 상자 크기는 그대로','structure relaxed to a local minimum · box size unchanged'),
+      args: [['minimize', __L('구조 완화 · 겹침 해소','structure relaxation · overlap removal')], ['1.0e-4', __L('에너지 허용오차','energy tolerance')], ['1.0e-6', __L('힘 허용오차','force tolerance')], ['5000', __L('최대 반복 횟수','max iterations')], ['50000', __L('최대 힘 평가 횟수','max force evaluations')]] },
+    { code: '⑤ velocity  all create 298.0 4928459\n   timestep  1.0\n   fix eq    all npt temp 298.0 298.0 100.0 &\n             iso 1.0 1.0 1000.0\n   thermo_style custom step temp press density\n   thermo    1000\n   run       500000', title: __L('⑤ 평형화 · NPT 500 ps','⑤ Equilibration · NPT 500 ps'), L: 55,
+      why: __L('velocity 는 298 K 맥스웰 분포로 초기 속도 · 뒷자리 정수는 난수 시드. timestep 1.0 = 1 fs. fix npt 의 100 · 1000 = 온도 · 압력 완화시간(fs) · iso = 세 축 같은 비율. run 500000 = 500 ps.','velocity sets initial velocities from a 298 K Maxwell distribution · trailing integer is the random seed. timestep 1.0 = 1 fs. 100 · 1000 in fix npt = temperature · pressure relaxation times (fs) · iso = same ratio on all three axes. run 500000 = 500 ps.'),
+      risk: __L('이 구간 값은 평균에서 제외 · 시드 미기록 시 재현 불가','Values in this span are excluded from averages · unrecorded seed = not reproducible'), out: __L('log 의 T · P · 밀도 시계열 · 수렴 판정용','T · P · density time series in log · for convergence test'),
+      args: [['velocity create 298.0', __L('298 K 맥스웰 초기 속도','298 K Maxwell initial velocities')], ['4928459', __L('난수 시드 · 기록 필수','random seed · must be recorded')], ['timestep 1.0', __L('적분 간격 1 fs','integration step 1 fs')], ['temp 298 298 100', __L('목표 온도 · 완화 100 fs','target temperature · relaxation 100 fs')], ['iso 1.0 1.0 1000.0', __L('1 atm · 완화 1000 fs · 등방','1 atm · relaxation 1000 fs · isotropic')], ['thermo 1000 / run 500000', __L('1 ps 마다 로그 · 500 ps','log every 1 ps · 500 ps')]] },
+    { code: '⑥ variable dens equal density\n   fix  avg  all ave/time 100 50 5000 &\n             v_dens file density.txt\n   dump d1   all custom 5000 &\n             prod.lammpstrj id type x y z\n   run       1000000', title: __L('⑥ 생산 구간','⑥ Production span'), L: 54,
+      why: __L('variable dens = 호출 시점의 밀도. ave/time 100 50 5000 = 100 스텝마다 표본 · 50개 평균 · 5000 스텝마다 한 줄 기록. run 1000000 = 1 ns → density.txt 200개 값.','variable dens = density at call time. ave/time 100 50 5000 = sample every 100 steps · average 50 · write one line every 5000 steps. run 1000000 = 1 ns → 200 values in density.txt.'),
+      risk: __L('dump 주기가 성기면 이후 RDF · MSD 재계산 불가','If dump interval is sparse, RDF · MSD cannot be recomputed later'), out: __L('density.txt 200 줄 · prod.lammpstrj 궤적','density.txt 200 lines · prod.lammpstrj trajectory'),
+      args: [['variable dens', __L('현재 밀도를 값으로','current density as a value')], ['ave/time 100 50 5000', __L('100스텝 표본 · 50개 평균','100-step samples · average of 50')], ['file density.txt', __L('평균값 누적 · 200줄','accumulated averages · 200 lines')], ['dump custom 5000', __L('5000스텝마다 좌표','coordinates every 5000 steps')], ['run 1000000', __L('1 ns 생산 구간','1 ns production span')]] },
+    { code: '⑦ write_data    final.data\n   write_restart final.restart', title: __L('⑦ 마무리','⑦ Wrap-up'), L: 54,
+      why: __L('write_data = 상자 · 좌표 · 전하 · 결합을 텍스트로 → read_data 로 다시 읽기(속도 · 시간 없음). write_restart = 속도 · fix 상태 · 스텝 수까지 이진으로 → read_restart 로 계속 실행.','write_data = box · coordinates · charges · bonds as text → reread with read_data (no velocities · time). write_restart = binary incl. velocities · fix state · step count → continue with read_restart.'),
+      risk: __L('restart 는 사람이 판독 불가 · 버전 변경 시 열리지 않을 수 있음 → 두 파일 모두 보관','restart is not human-readable · may not open after a version change → keep both files'), out: __L('final.data = 새 시작점 / final.restart = 계속 실행','final.data = new starting point / final.restart = continue run'),
+      args: [['write_data final.data', __L('텍스트 구조 · 속도 없음','text structure · no velocities')], ['write_restart final.restart', __L('이진 상태 · 속도 · fix 포함','binary state · includes velocities · fix')], ['read_data ↔ read_restart', __L('조건 변경 vs 계속 실행','change conditions vs continue run')]] }
+  ];
+  var M = 82950, st = { i: 0, fail: false }, chips = root.querySelector('.chips[data-g=blk]');
+  B.forEach(function (b, k) { var btn = document.createElement('button'); btn.type = 'button'; btn.textContent = String.fromCharCode(0x2460 + k) + ' ' + b.title.slice(2); btn.onclick = function () { st.i = k; st.fail = false; draw(); }; chips.appendChild(btn); });
+  function draw() {
+    var b = B[st.i];
+    chips.querySelectorAll('button').forEach(function (x, k) { x.className = k === st.i ? '' : 'alt'; });
+    root.querySelector('[data-o=code]').innerHTML = esc(b.code);
+    root.querySelector('[data-o=args]').innerHTML = __L('<thead><tr><th>인수</th><th>뜻</th></tr></thead><tbody>','<thead><tr><th>argument</th><th>meaning</th></tr></thead><tbody>') + b.args.map(function (r) { return '<tr><td class="mono">' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</tbody>';
+    root.querySelector('[data-o=why]').textContent = b.why;
+    root.querySelector('[data-o=title]').textContent = b.title; root.querySelector('[data-o=out]').textContent = b.out;
+    root.querySelector('[data-o=dens]').textContent = (M / (0.60221 * Math.pow(b.L, 3))).toFixed(2) + ' (L ' + b.L + ' Å)';
+    var rk = root.querySelector('[data-o=risk-k]'), r = root.querySelector('[data-o=risk]'), box = root.querySelector('.w06-risk');
+    if (st.fail) { rk.textContent = __L('실패 상태','Failure state'); r.textContent = __L('④ minimize 누락 → 첫 스텝에서 힘 급증 → Lost atoms · 계산 중단 (W05 실패 유형 ①) · 겹친 원자를 풀지 않고 적분을 시작한 결과','④ minimize omitted → force spikes at first step → Lost atoms · run aborts (W05 failure type ①) · result of starting integration without resolving overlapping atoms'); box.classList.add('fail'); }
+    else { rk.textContent = __L('주의','Caution'); r.textContent = b.risk; box.classList.remove('fail'); }
+  }
+  root.querySelector('[data-act=next]').onclick = function () { st.i = (st.i + 1) % B.length; st.fail = false; draw(); };
+  root.querySelector('[data-act=fail]').onclick = function () { st.i = 3; st.fail = true; draw(); };
+  root.querySelector('[data-act=reset]').onclick = function () { st.i = 0; st.fail = false; draw(); };
+  draw();
+})();
+
+/* ===== 22장 조작형: 개수 역산 계산기 ===== */
+(function () {
+  var root = document.getElementById('sim-count'); if (!root) return;
+  var MOLS = [[__L('톨루엔','Toluene'), 92.141, 15], ['squalane', 422.8, 92], ['DOCHN', 406.7, 78], [__L('바인더 평균','Binder average'), 480, 80]], NA = 6.02214076e23;
+  var st = { m: 0, n: 50, rho: 0.2 }, chips = root.querySelector('#cnt_mol'), svg = root.querySelector('#cnt_svg');
+  MOLS.forEach(function (m, i) { var b = document.createElement('button'); b.type = 'button'; b.textContent = m[0] + ' ' + m[1]; b.onclick = function () { st.m = i; draw(); }; chips.appendChild(b); });
+  function draw() {
+    var m = MOLS[st.m], L = Math.cbrt(st.n * m[1] / (st.rho * NA) * 1e24), atoms = st.n * m[2], half = L / 2, ok = half > 12;
+    chips.querySelectorAll('button').forEach(function (b, i) { b.className = i === st.m ? '' : 'alt'; });
+    root.querySelector('[data-o=n]').textContent = st.n; root.querySelector('[data-o=rho]').textContent = st.rho.toFixed(2);
+    root.querySelector('#cnt_cb').innerHTML = '<span class="fc">N <em>' + st.n + '</em></span><span class="x">×</span><span class="fc">M <em>' + m[1] + '</em> g/mol</span><span class="x">÷</span><span class="fc">ρ <em>' + st.rho.toFixed(2) + '</em> · N_A</span><span class="x">→</span><span class="tot nosum">L = ' + L.toFixed(2) + ' Å</span>';
+    var S = Math.min(1, L / 140) * 200, cx = 300, cy = 150, o = '';
+    o += '<rect x="' + (cx - S / 2) + '" y="' + (cy - S / 2) + '" width="' + S + '" height="' + S + '" fill="#FFF8EE" stroke="#F99D1C" stroke-width="3" stroke-dasharray="10 8"/>';
+    var nshow = Math.min(st.n, 120); for (var i = 0; i < nshow; i++) { var mm = MOLS_POS[i]; o += '<circle cx="' + (cx - S / 2 + 8 + mm[0] * (S - 16)).toFixed(1) + '" cy="' + (cy - S / 2 + 8 + mm[1] * (S - 16)).toFixed(1) + '" r="' + Math.max(2, Math.min(6, S / 40)).toFixed(1) + '" fill="#4F7FB0"/>'; }
+    o += '<text x="' + cx + '" y="' + (cy + S / 2 + 30) + '" text-anchor="middle" class="cfm" fill="#C8610C">L ' + L.toFixed(1) + __L(' Å (상자 크기 비례 · 최대 140 Å)</text>',' Å (box size proportional · max 140 Å)</text>');
+    var rc = Math.min(S / 2, 12 / L * S); o += '<circle cx="' + cx + '" cy="' + cy + '" r="' + rc.toFixed(1) + '" fill="none" stroke="' + (ok ? '#2E8B57' : '#D9534F') + '" stroke-width="3"/><text x="' + (cx + rc + 8).toFixed(1) + '" y="' + (cy + 6) + '" class="cfs" fill="' + (ok ? '#2E8B57' : '#D9534F') + '">r_c 12 Å</text>';
+    o += __L('<text x="640" y="60" class="cfh">L = (N M / ρ N_A)^⅓ · 1 cm³ = 10²⁴ Å³</text><text x="640" y="110" class="cfs">ρ0 0.2 로 크게 만들고 NPT 로 목표 밀도까지 줄인다</text><text x="640" y="150" class="cfs">원본 예: 80 Å · ρ 1.0 · M̄ 480 → 640 분자 · ρ0 0.2 → 137 Å</text><text x="640" y="190" class="cfs">이번 주: 톨루엔 50 · ρ0 0.2 → L 33.69 Å · 원자 750</text>','<text x="640" y="60" class="cfh">L = (N M / ρ N_A)^⅓ · 1 cm³ = 10²⁴ Å³</text><text x="640" y="110" class="cfs">make it large at ρ0 0.2 and shrink to target density with NPT</text><text x="640" y="150" class="cfs">original example: 80 Å · ρ 1.0 · M̄ 480 → 640 molecules · ρ0 0.2 → 137 Å</text><text x="640" y="190" class="cfs">this week: toluene 50 · ρ0 0.2 → L 33.69 Å · 750 atoms</text>');
+    o += '<text x="640" y="250" class="cfh" fill="' + (ok ? '#2E8B57' : '#D9534F') + '" font-size="22">' + (ok ? 'L/2 = ' + half.toFixed(1) + __L(' Å > 12 Å · 컷오프 12 Å 사용 가능',' Å > 12 Å · cutoff 12 Å usable') : 'L/2 = ' + half.toFixed(1) + __L(' Å ≤ 12 Å · 상자 과소 → N 증가 또는 r_c 축소 (W04 규칙 ③)',' Å ≤ 12 Å · box too small → raise N or reduce r_c (W04 rule ③)')) + '</text>';
+    svg.innerHTML = o;
+    root.querySelector('[data-o=L]').textContent = L.toFixed(2) + ' Å'; root.querySelector('[data-o=atoms]').textContent = atoms.toLocaleString('ko-KR'); root.querySelector('[data-o=rc]').textContent = ok ? __L('통과','pass') : __L('위반','violation');
+  }
+  var MOLS_POS = []; for (var i = 0; i < 120; i++) MOLS_POS.push([RND(), RND()]);
+  root.querySelectorAll('input[type=range]').forEach(function (inp) { inp.addEventListener('input', function () { st[inp.dataset.k] = +inp.value; draw(); }); });
+  function set(o) { for (var k in o) { st[k] = o[k]; var el = root.querySelector('input[data-k=' + k + ']'); if (el) el.value = o[k]; } draw(); }
+  root.querySelector('[data-act=tol]').onclick = function () { set({ m: 0, n: 50, rho: 0.2 }); };
+  root.querySelector('[data-act=orig]').onclick = function () { set({ m: 3, n: 640, rho: 1.0 }); };
+  draw();
+})();
+
+/* ===== 23장 조작형: 허용 거리 · 고리 관통 ===== */
+(function () {
+  var root = document.getElementById('sim-tol'); if (!root) return;
+  var st = { tol: 3.0, rho: 0.2 }, svg = root.querySelector('#tol_svg');
+  var RATE = { '0.5|2.0': '25 %', '0.2|2.0': '58 %', '0.2|3.0': __L('92 % · 3회 99.9 %','92 % · 3 retries 99.9 %') };
+  function draw() {
+    root.querySelector('[data-o=tol]').textContent = st.tol.toFixed(1);
+    root.querySelectorAll('button[data-rho]').forEach(function (b) { b.className = +b.dataset.rho === st.rho ? '' : 'alt'; });
+    var scale = 60, cx1 = 330, cy = 165, r = 1.4 * scale * 0.6, gap = st.tol * scale * 0.6, thread = st.tol < 2.4, tight = st.tol > 3.6, o = '';
+    o += '<rect x="40" y="20" width="620" height="290" rx="16" fill="#FFFFFF" stroke="#E2D8CA" stroke-width="2"/>';
+    o += molSVG(cx1, cy, r, 0.3, '#4F7FB0');
+    var cx2 = cx1 + r * 2 + gap, ang2 = Math.PI + 0.2; o += molSVG(cx2, cy, r, ang2, thread ? '#D9534F' : '#2E8B57');
+    o += '<line x1="' + (cx1 + r).toFixed(1) + '" y1="' + (cy + 34) + '" x2="' + (cx2 - r).toFixed(1) + '" y2="' + (cy + 34) + '" stroke="#6E655C" stroke-width="2"/><text x="' + ((cx1 + cx2) / 2).toFixed(1) + '" y="' + (cy + 58) + '" text-anchor="middle" class="cfm">tol ' + st.tol.toFixed(1) + ' Å</text>';
+    if (thread) o += '<text x="' + ((cx1 + cx2) / 2).toFixed(1) + '" y="' + (cy - 60) + __L('" text-anchor="middle" class="cfx" fill="#D9534F">×</text><text x="350" y="290" text-anchor="middle" class="cfh" fill="#D9534F" font-size="20">결합의 이웃 고리 관통 · 압축 때 C–C 2.67 Å · CED 음수</text>','" text-anchor="middle" class="cfx" fill="#D9534F">×</text><text x="350" y="290" text-anchor="middle" class="cfh" fill="#D9534F" font-size="20">bond threads neighbor ring · C–C 2.67 Å on compression · negative CED</text>');
+    else if (tight) o += __L('<text x="350" y="290" text-anchor="middle" class="cfh" fill="#C8610C" font-size="20">분자 간격 과대 → 상자 미충전 · exit 173 (미수렴)</text>','<text x="350" y="290" text-anchor="middle" class="cfh" fill="#C8610C" font-size="20">molecule spacing too large → box not filled · exit 173 (not converged)</text>');
+    else o += '<text x="' + ((cx1 + cx2) / 2).toFixed(1) + '" y="' + (cy - 60) + __L('" text-anchor="middle" class="cfx" fill="#2E8B57" font-size="26">✓</text><text x="350" y="290" text-anchor="middle" class="cfh" fill="#2E8B57" font-size="20">겹침 없음 · 톨루엔 셀 실제 최소 거리 3.283 Å</text>','" text-anchor="middle" class="cfx" fill="#2E8B57" font-size="26">✓</text><text x="350" y="290" text-anchor="middle" class="cfh" fill="#2E8B57" font-size="20">no overlap · actual min distance in toluene cell 3.283 Å</text>');
+    o += __L('<text x="700" y="60" class="cfh">첫 시도 청정률 (원본 스윕 · 측정 3점)</text>','<text x="700" y="60" class="cfh">First-try clean rate (original sweep · 3 measured points)</text>');
+    var rows = [['0.5', '2.0', 25, '#D9534F'], ['0.2', '2.0', 58, '#E37F1A'], ['0.2', '3.0', 92, '#2E8B57']];
+    rows.forEach(function (rw, i) { var y = 90 + i * 60, on = (+rw[0] === st.rho) && (Math.abs(+rw[1] - st.tol) < 0.05); o += '<text x="700" y="' + (y + 22) + '" class="cfs"' + (on ? ' font-weight="700"' : '') + '>ρ0 ' + rw[0] + ' · ' + rw[1] + ' Å</text><rect x="860" y="' + y + '" width="240" height="30" rx="8" fill="#F6F0E7"/><rect x="860" y="' + y + '" width="' + (240 * rw[2] / 100) + '" height="30" rx="8" fill="' + rw[3] + '"' + (on ? ' stroke="#231F20" stroke-width="3"' : '') + '/>' + mono(1112, y + 22, rw[2] + ' %', rw[3], 18); });
+    o += __L('<text x="700" y="296" class="cfmu">그 밖의 조합은 측정 없음 · 「목표의 절반」(0.5)이 최악 · 권장 0.2 · 3.0</text>','<text x="700" y="296" class="cfmu">Other combinations unmeasured · "half the target" (0.5) is worst · recommended 0.2 · 3.0</text>');
+    svg.innerHTML = o;
+    var key = st.rho.toFixed(1) + '|' + st.tol.toFixed(1);
+    root.querySelector('[data-o=verdict]').textContent = thread ? __L('관통 ×','threading ×') : (tight ? __L('패킹 실패 위험','packing failure risk') : __L('통과 ✓','pass ✓'));
+    root.querySelector('[data-o=rate]').textContent = RATE[key] || __L('측정 없음','unmeasured');
+    root.querySelector('[data-o=gate]').textContent = (0.9 * st.tol).toFixed(2) + ' Å';
+  }
+  root.querySelector('input[data-k=tol]').addEventListener('input', function (e) { st.tol = +e.target.value; draw(); });
+  root.querySelectorAll('button[data-rho]').forEach(function (b) { b.onclick = function () { st.rho = +b.dataset.rho; draw(); }; });
+  root.querySelector('[data-act=fail]').onclick = function () { st.rho = 0.5; st.tol = 2.0; root.querySelector('input[data-k=tol]').value = 2.0; draw(); };
+  root.querySelector('[data-act=reset]').onclick = function () { st.rho = 0.2; st.tol = 3.0; root.querySelector('input[data-k=tol]').value = 3.0; draw(); };
+  draw();
+})();
+</script>
+</body>
+</html>

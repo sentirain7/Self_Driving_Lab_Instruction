@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="ko" data-v="3">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>W09 물성 산출 · 밀도 · Tg · CED · 용해도 · 점도 · 후처리 자동화</title>
+<link rel="stylesheet" href="../../common/deck.css">
+</head>
+<body>
+
+<!-- 1 표지 -->
+<section class="slide v3 cover">
+<div class="stop">
+<div class="ribbon"></div>
+<div class="cover-txt">
+<p class="eb a" style="--d:0"><span class="ko" data-i>건설소재 역설계 도구 개발을 위한 AI와 분자동역학 활용 · WEEK 09 · 모듈 M3 물성 · 소재 · 차시 9-1 ~ 9-4 · 50분</span><span class="en" data-i>AI and Molecular Dynamics for Inverse Design of Construction Materials · WEEK 09 · Module M3 Properties · Materials · sessions 9-1 ~ 9-4 · 50 min</span></p>
+<h1 class="cover-h a" style="--d:1"><span class="ko" data-i>물성 산출: 밀도 · T<sub>g</sub> · CED · 용해도 · 점도 · 후처리 자동화</span><span class="en" data-i>Property calculation: density · T<sub>g</sub> · CED · solubility · viscosity · post-processing automation</span></h1>
+<p class="cover-sub a" style="--d:2"><span class="ko" data-i>궤적 하나 → 숫자 한 벌 · 평균 ± 오차 · 같은 스크립트를 모든 조성에</span><span class="en" data-i>One trajectory → one set of numbers · mean ± error · same script for every composition</span></p>
+<p class="who a" style="--d:3"><span class="ko" data-i><b>윤태영</b> 연구위원 · 한국건설기술연구원 도로교통연구본부 · 과학기술연합대학원대학교(UST) 교수</span><span class="en" data-i><b>Taeyoung Yun</b> Senior Research Fellow · Department of Highway & Transportation Research, Korea Institute of Civil Engineering and Building Technology (KICT) · Professor, University of Science and Technology (UST)</span></p>
+<div class="rel a" style="--d:4;justify-content:flex-start"><span><span class="ko" data-i>준비물 · 터미널 + Claude Code</span><span class="en" data-i>Prerequisites · terminal + Claude Code</span></span><span><span class="ko" data-i>W06 톨루엔 상자 · final.data</span><span class="en" data-i>W06 toluene box · final.data</span></span><span>conda mdai (LAMMPS)</span></div>
+</div>
+<div class="cover-fig"><div class="emb" data-emb="meterc" data-dur="12"></div></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 2 오늘 만들 것 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>오늘 만들 것 · 4차시 · 50분</span><span class="en" data-i>What we build today · 4 sessions · 50 min</span></p>
+<div class="hrow"><span class="hico" data-ico="package-check"></span><h2 class="h"><span class="ko" data-i>오늘의 완성물 2개: 물성표 한 줄 results.csv · 체인 5 의 JSON</span><span class="en" data-i>2 deliverables today: one property-table row results.csv · chain-5 JSON</span></h2></div>
+<p class="sub"><span class="ko" data-i>재료 = W06 톨루엔 50분자 <b>final.data</b> · 체인 실행 1번(5분) · Claude Code 지시 3 · 슬라이더 1 · 값은 「수렴 전」 표시</span><span class="en" data-i>Input = W06 toluene 50 molecules <b>final.data</b> · 1 chain run (5 min) · 3 Claude Code prompts · 1 slider · values marked "pre-convergence"</span></p>
+<div class="bd today">
+<div class="goal">
+<div class="it white a" style="--d:1">
+<div class="ih"><span class="icb" data-ico="table"></span><div><p class="k"><span class="ko" data-i>완성물 ①</span><span class="en" data-i>Deliverable ①</span></p><h4><span class="ko" data-i>results.csv · 조성 1 = 표 1행 · 열 = W16 스키마</span><span class="en" data-i>results.csv · 1 composition = 1 table row · columns = W16 schema</span></h4></div></div>
+<table class="t"><thead><tr><th>rho_gcc ± se</th><th>ced_A / ced_B</th><th>delta</th><th>eta_gk</th><th>Tg_K</th><th>flags</th></tr></thead>
+<tbody><tr><td class="mono" data-w="rho"> · </td><td class="mono" data-w="ced"> · </td><td class="mono" data-w="delta"> · </td><td class="mono" data-w="eta"> · </td><td class="mono" data-w="tg"> · </td><td class="mono">short-run</td></tr></tbody></table>
+<p><span class="ko" data-i>오차 없는 값 = 학습 데이터 제외 · flags 열에 「수렴 전」 기록</span><span class="en" data-i>Values without error = excluded from training data · "pre-convergence" recorded in flags column</span></p>
+</div>
+<div class="it dark a" style="--d:2">
+<div class="ih"><span class="icb" data-ico="workflow"></span><div><p class="k"><span class="ko" data-i>완성물 ②</span><span class="en" data-i>Deliverable ②</span></p><h4><span class="ko" data-i>체인 5: run_md → density → ced_method_ab → viscosity_gk → tg_fit</span><span class="en" data-i>Chain 5: run_md → density → ced_method_ab → viscosity_gk → tg_fit</span></h4></div></div>
+<p class="mono-line">out/density.json · ced.json · viscosity_gk.json · tg.json → results.csv · summary.json</p>
+<p><span class="ko" data-i>폴더 하나 → 표 한 줄 · 구간은 인수 · 스크립트 버전도 열에</span><span class="en" data-i>One folder → one table row · window is an argument · script version also in a column</span></p>
+</div>
+</div>
+<div class="plan">
+<div class="lines">
+<div class="ln a" style="--d:1"><span class="nn">9-1</span><div><h4><span class="ko" data-i>후처리 개관 · 밀도 · T<sub>g</sub></span><span class="en" data-i>Post-processing overview · density · T<sub>g</sub></span></h4><p><span class="ko" data-i>물성 5 갈래 · 계량기 · V–T 꺾임 · P9-1</span><span class="en" data-i>5 property branches · meter · V–T kink · P9-1</span></p></div><span class="min"><span class="ko" data-i>13분</span><span class="en" data-i>13 min</span></span></div>
+<div class="ln a" style="--d:2"><span class="nn">9-2</span><div><h4><span class="ko" data-i>CED · 용해도 파라미터</span><span class="en" data-i>CED · solubility parameter</span></h4><p><span class="ko" data-i>정의식 · Method A / B · δ · 상용성 · P9-2</span><span class="en" data-i>Definition · Method A / B · δ · compatibility · P9-2</span></p></div><span class="min"><span class="ko" data-i>12.5분</span><span class="en" data-i>12.5 min</span></span></div>
+<div class="ln a" style="--d:3"><span class="nn">9-3</span><div><h4><span class="ko" data-i>점도 · 확산</span><span class="en" data-i>Viscosity · diffusion</span></h4><p><span class="ko" data-i>응력 기억 적분 · MSD · 적분 상한 슬라이더 · 바꿔 보기</span><span class="en" data-i>Stress memory integral · MSD · integration-limit slider · try changing it</span></p></div><span class="min"><span class="ko" data-i>12.5분</span><span class="en" data-i>12.5 min</span></span></div>
+<div class="ln a" style="--d:4"><span class="nn">9-4</span><div><h4><span class="ko" data-i>후처리 자동화 · 오차</span><span class="en" data-i>Post-processing automation · error</span></h4><p><span class="ko" data-i>체인 표시등 · 오차 2종 · 예산 · P9-3</span><span class="en" data-i>Chain indicators · 2 error types · budget · P9-3</span></p></div><span class="min"><span class="ko" data-i>13.5분</span><span class="en" data-i>13.5 min</span></span></div>
+</div>
+<div class="foot a" style="--d:4"><span class="ko" data-i>준비물: <b>터미널 + Claude Code</b> · conda mdai(LAMMPS) · W06 final.data</span><span class="en" data-i>Prerequisites: <b>terminal + Claude Code</b> · conda mdai (LAMMPS) · W06 final.data</span></div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>계획서 50분 · 원본 06주차 6-1 ~ 6-5 · 수치 = week09/expected_output/*.json (이 저장소에서 실제 실행 · 2026-11-08 · LAMMPS 22 Jul 2025)</span><span class="en" data-i>Plan 50 min · original week-06 sessions 6-1 ~ 6-5 · values = week09/expected_output/*.json (actually run in this repository · 2026-11-08 · LAMMPS 22 Jul 2025)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 3 차시 9-1 -->
+<section class="slide v3 dark">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>차시 9-1 · 13분 · 영상 1편</span><span class="en" data-i>Session 9-1 · 13 min · 1 video</span></p>
+<div class="bd hub">
+<div class="hubc a" style="--d:0"><span class="hubic" data-ico="gauge"></span><p class="hubk"><span class="ko" data-i>차시</span><span class="en" data-i>Session</span></p><p class="hubn">1</p><p class="hubt"><span class="ko" data-i>후처리 개관 · 밀도 · T<sub>g</sub></span><span class="en" data-i>Post-processing overview · density · T<sub>g</sub></span></p><p class="hubs"><span class="ko" data-i>궤적 → 물성 5 갈래 · 부피 통계가 첫 번째</span><span class="en" data-i>Trajectory → 5 property branches · volume statistics come first</span></p></div>
+<div class="hubr">
+<div class="it dark a" style="--d:1"><div class="ih"><span class="icb" data-ico="package-check"></span><div><p class="k"><span class="ko" data-i>이 차시에서 만들 것</span><span class="en" data-i>What we build in this session</span></p><h4><span class="ko" data-i>density.json · 평균 ± 블록 SE · 수렴 판정</span><span class="en" data-i>density.json · mean ± block SE · convergence check</span></h4></div></div><p><span class="ko" data-i>W06 로그에서 밀도 시계열을 읽어 폐기 구간 · 전반 · 후반 차 · 블록 SE 산출</span><span class="en" data-i>Read density time series from W06 log; compute discard window · first/second-half difference · block SE</span></p></div>
+<div class="it dark a" style="--d:2"><div class="ih"><span class="icb" data-ico="map"></span><div><p class="k"><span class="ko" data-i>강좌 안의 위치</span><span class="en" data-i>Where this fits</span></p><h4><span class="ko" data-i>후처리 = 궤적을 데이터로 바꾸는 단계</span><span class="en" data-i>Post-processing = step that turns a trajectory into data</span></h4></div></div><p><span class="ko" data-i>여기서 나온 수치가 W13~W15 학습 데이터의 첫 라벨 · W16 데이터베이스의 열</span><span class="en" data-i>These values become the first labels of W13~W15 training data · columns of the W16 database</span></p></div>
+</div>
+</div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 4 FIG 궤적 하나 → 물성 5 -->
+<section class="slide v3" data-src="06주차#6">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>9-1 · 무엇</span><span class="en" data-i>9-1 · What</span></p>
+<div class="hrow"><span class="hico" data-ico="route"></span><h2 class="h"><span class="ko" data-i>궤적 하나 → 물성 5 갈래 · 갈래마다 현장 의미</span><span class="en" data-i>One trajectory → 5 property branches · field meaning of each</span></h2></div>
+<p class="sub"><span class="ko" data-i>같은 궤적(final.data + prod.lammpstrj + log) · 갈래마다 다른 통계량 · 필요한 궤적 길이도 갈래마다 다름</span><span class="en" data-i>Same trajectory (final.data + prod.lammpstrj + log) · different statistic per branch · required trajectory length also differs per branch</span></p>
+<div class="bd">
+<div class="grid c5">
+<div class="it a" style="--d:1"><span class="icb" data-ico="box"></span><p class="k"><span class="ko" data-i>부피 통계 · NPT</span><span class="en" data-i>Volume statistics · NPT</span></p><h4><span class="ko" data-i>밀도 · 열팽창 · T<sub>g</sub></span><span class="en" data-i>Density · thermal expansion · T<sub>g</sub></span></h4><p><span class="ko" data-i>현장 = 포장 무게 · 겨울철 균열</span><span class="en" data-i>Field = pavement weight · winter cracking</span></p><div class="rel" style="justify-content:flex-start"><span><span class="ko" data-i>이번 차시</span><span class="en" data-i>This session</span></span></div></div>
+<div class="it a" style="--d:2"><span class="icb" data-ico="magnet"></span><p class="k"><span class="ko" data-i>에너지 차</span><span class="en" data-i>Energy difference</span></p><h4><span class="ko" data-i>CED · 용해도 파라미터</span><span class="en" data-i>CED · solubility parameter</span></h4><p><span class="ko" data-i>현장 = 첨가제 섞임</span><span class="en" data-i>Field = additive mixing</span></p><div class="rel" style="justify-content:flex-start"><span>9-2</span></div></div>
+<div class="it a" style="--d:3"><span class="icb" data-ico="activity"></span><p class="k"><span class="ko" data-i>자기상관 · 변위</span><span class="en" data-i>Autocorrelation · displacement</span></p><h4><span class="ko" data-i>점도 · 확산</span><span class="en" data-i>Viscosity · diffusion</span></h4><p><span class="ko" data-i>현장 = 시공 온도(펌핑 · 다짐)</span><span class="en" data-i>Field = construction temperature (pumping · compaction)</span></p><div class="rel" style="justify-content:flex-start"><span>9-3</span></div></div>
+<div class="it a" style="--d:4"><span class="icb" data-ico="unlink"></span><p class="k"><span class="ko" data-i>계면 · 다층 셀</span><span class="en" data-i>Interface · multilayer cell</span></p><h4><span class="ko" data-i>분리일 · 인장</span><span class="en" data-i>Work of separation · tension</span></h4><p><span class="ko" data-i>현장 = 수분 박리</span><span class="en" data-i>Field = moisture stripping</span></p><div class="rel" style="justify-content:flex-start"><span>W10</span></div></div>
+<div class="it hot a" style="--d:4"><span class="icb" data-ico="shield-check"></span><p class="k"><span class="ko" data-i>공통 규칙 3</span><span class="en" data-i>3 common rules</span></p><h4><span class="ko" data-i>평형 구간만 · 평균 ± 오차 · 같은 스크립트</span><span class="en" data-i>Equilibrated window only · mean ± error · same script</span></h4><p><span class="ko" data-i>조성이 늘어도 같은 기준</span><span class="en" data-i>Same criteria as compositions grow</span></p><div class="rel" style="justify-content:flex-start"><span>9-4</span></div></div>
+</div>
+<div class="bars">
+<div class="bar"><div class="l"><span class="ko" data-i>밀도 · 에너지<small>권장 궤적</small></span><span class="en" data-i>Density · energy<small>recommended trajectory</small></span></div><div class="b gr" style="width:90px"></div><div class="v nosum"><span class="ko" data-i>2 ns<small>오차 &lt; 0.5 %</small></span><span class="en" data-i>2 ns<small>error &lt; 0.5 %</small></span></div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>T<sub>g</sub><small>온도 8점</small></span><span class="en" data-i>T<sub>g</sub><small>8 temperature points</small></span></div><div class="b bl" style="width:220px"></div><div class="v nosum">8 × 1 ns<small>± 10 K</small></div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>확산 D<small>MSD 확산 구간</small></span><span class="en" data-i>Diffusion D<small>MSD diffusive regime</small></span></div><div class="b" style="width:420px"></div><div class="v nosum">20 ~ 50 ns<small>10 ~ 30 %</small></div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>점도 η<small>누적 적분 평탄</small></span><span class="en" data-i>Viscosity η<small>cumulative integral plateau</small></span></div><div class="b mt" style="width:600px"></div><div class="v nosum">10 ~ 100 ns<small>20 ~ 50 %</small></div></div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 06주차 덱 #6 · #28 · 막대 = 권장 궤적 길이(로그 눈금 아님 · 상대 길이)</span><span class="en" data-i>Original week-06 deck #6 · #28 · bars = recommended trajectory length (not log scale · relative length)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 5 ANIM 계량기 -->
+<section class="slide v3" data-src="06주차#7,06주차#8">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>9-1 · 어떻게 · 동적</span><span class="en" data-i>9-1 · How · dynamic</span></p>
+<div class="hrow"><span class="hico" data-ico="gauge"></span><h2 class="h"><span class="ko" data-i>밀도 계량기: 프레임 유입 → 순간값 → 누적 평균 수렴 → 폐기 + 블록 SE</span><span class="en" data-i>Density meter: frames in → instantaneous value → running mean converges → discard + block SE</span></h2></div>
+<p class="sub"><span class="ko" data-i>질량 고정 · 흔들리는 것은 부피뿐 · 보고값 = 평형 구간 평균 ± 블록 SE · 전반 · 후반 차 &lt; 0.5 % 면 수렴</span><span class="en" data-i>Mass fixed · only volume fluctuates · reported value = equilibrated-window mean ± block SE · first/second-half difference &lt; 0.5 % = converged</span></p>
+<div class="bd"><div class="emb" data-emb="meter" data-dur="14" data-steps="4" data-labels="① 프레임 유입|② 순간값|③ 누적 평균|④ 폐기 + 블록 SE" data-labels-en="① Frames in|② Instantaneous|③ Running mean|④ Discard + block SE"></div></div>
+<div class="stepslot"></div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 06주차 덱 #7 · #8 · 데이터 = week09/expected_output/density_series.csv (톨루엔 50분자 · NPT 298 K · 30 ps · 이 저장소 실행)</span><span class="en" data-i>Original week-06 deck #7 · #8 · data = week09/expected_output/density_series.csv (toluene 50 molecules · NPT 298 K · 30 ps · run in this repository)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 6 FIG 수렴의 이유 -->
+<section class="slide v3" data-src="06주차#8,06주차#9">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>9-1 · 왜</span><span class="en" data-i>9-1 · Why</span></p>
+<div class="hrow"><span class="hico" data-ico="lightbulb"></span><h2 class="h"><span class="ko" data-i>밀도 수렴: 흔들리며 자리 잡는 중 · 오래 기다릴수록 정확</span><span class="en" data-i>Density convergence: settling while fluctuating · the longer you wait, the more accurate</span></h2></div>
+<p class="sub"><span class="ko" data-i>MD = 부피 분포에서 표본 뽑기 · 평균 = 봉우리 · 수렴 뒤에도 작은 흔들림은 남음</span><span class="en" data-i>MD = sampling from the volume distribution · mean = peak · small fluctuations remain after convergence</span></p>
+<div class="bd">
+<div class="grid c3">
+<div class="it a" style="--d:1"><div class="ih"><span class="icb" data-ico="activity"></span><div><p class="k"><span class="ko" data-i>① 분포</span><span class="en" data-i>① Distribution</span></p><h4><span class="ko" data-i>부피는 한 봉우리 주변에서 흔들림</span><span class="en" data-i>Volume fluctuates around one peak</span></h4></div></div>
+<div class="figw white"><svg viewBox="0 0 420 180" class="cfig"><path d="M30 160 C 120 160, 150 30, 210 30 S 300 160, 390 160" fill="#FDE3BF" stroke="#E37F1A" stroke-width="3"/><line class="tl" x1="210" y1="30" x2="210" y2="160" stroke-width="3" stroke-dasharray="6 5"/><text x="210" y="24" text-anchor="middle" class="cfm"><tspan class="ko" data-i>평균 부피 = 봉우리</tspan><tspan class="en" data-i>Mean volume = peak</tspan></text><text x="40" y="150" class="cfmu"><tspan class="ko" data-i>배치 수 ↑</tspan><tspan class="en" data-i>Batches ↑</tspan></text><text x="290" y="150" class="cfmu"><tspan class="ko" data-i>압력 벌점 ↑</tspan><tspan class="en" data-i>Pressure penalty ↑</tspan></text></svg></div>
+<p><span class="ko" data-i>온도 ↑ 폭 ↑ · 압력 ↑ 봉우리 왼쪽 · 분자 수 ↑ 폭 ↓</span><span class="en" data-i>T ↑ width ↑ · P ↑ peak shifts left · N ↑ width ↓</span></p></div>
+<div class="it a" style="--d:2"><div class="ih"><span class="icb" data-ico="refresh-cw"></span><div><p class="k"><span class="ko" data-i>② 되먹임</span><span class="en" data-i>② Feedback</span></p><h4><span class="ko" data-i>압력 차만큼 상자가 늘고 줄음</span><span class="en" data-i>Box grows and shrinks by the pressure difference</span></h4></div></div>
+<div class="figw white"><svg viewBox="0 0 420 180" class="cfig"><path d="M30 40 C 90 40, 120 130, 200 140 S 330 150, 390 150" fill="none" stroke="#4F7FB0" stroke-width="4"/><line x1="30" y1="150" x2="390" y2="150" stroke="#6E655C" stroke-width="2" stroke-dasharray="6 5"/><text x="250" y="132" class="cfmu"><tspan class="ko" data-i>점점 한 값으로</tspan><tspan class="en" data-i>Gradually toward one value</tspan></text><circle class="pulse" cx="200" cy="140" r="7" fill="#E37F1A"/><text x="40" y="34" class="cfs">V(t)</text></svg></div>
+<p><span class="ko" data-i>내부 압력 높으면 팽창 · 낮으면 축소 · 맞춤 속도 = 압력 조절 간격(W05)</span><span class="en" data-i>High internal pressure → expand · low → shrink · fitting speed = pressure-coupling interval (W05)</span></p></div>
+<div class="it hot a" style="--d:3"><div class="ih"><span class="icb" data-ico="hourglass"></span><div><p class="k"><span class="ko" data-i>③ 시간</span><span class="en" data-i>③ Time</span></p><h4><span class="ko" data-i>느린 쪽이 전체 시간 결정</span><span class="en" data-i>Slowest part sets total time</span></h4></div></div>
+<div class="figw white"><svg viewBox="0 0 420 180" class="cfig"><rect x="40" y="60" width="130" height="36" rx="8" fill="#4F7FB0"/><text x="105" y="84" class="cfw" font-size="16" text-anchor="middle"><tspan class="ko" data-i>압력 맞춤</tspan><tspan class="en" data-i>Pressure fitting</tspan></text><rect x="40" y="110" width="350" height="36" rx="8" fill="#E37F1A"/><text x="215" y="134" class="cfw" font-size="16" text-anchor="middle"><tspan class="ko" data-i>구조 재배열 · 자유부피 · 길다</tspan><tspan class="en" data-i>Structural rearrangement · free volume · long</tspan></text><text x="390" y="48" class="cfmu" text-anchor="end"><tspan class="ko" data-i>바인더: 구조 완화가 훨씬 김</tspan><tspan class="en" data-i>Binder: structural relaxation is much longer</tspan></text></svg></div>
+<p><span class="ko" data-i>수렴 안 되면 어닐링 연장 · 온도 상승으로 재배열 촉진 · 이번 주 30 ps 는 <b>수렴 전</b></span><span class="en" data-i>If not converged, extend annealing · raise temperature to promote rearrangement · this week's 30 ps is <b>pre-convergence</b></span></p></div>
+</div>
+<div class="foot a" style="--d:4"><span class="ko" data-i>과소 밀도의 원인 3: <b>평형 부족 · 전하 누락 · 컷오프 꼬리 보정 미적용</b> · 아스팔트 바인더 298 K 실험값 약 1.00 ~ 1.04 g/cm³</span><span class="en" data-i>3 causes of low density: <b>insufficient equilibration · missing charges · no cutoff tail correction</b> · asphalt binder 298 K experimental value approx. 1.00 ~ 1.04 g/cm³</span></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 06주차 덱 #7 · #8 · #9</span><span class="en" data-i>Original week-06 deck #7 · #8 · #9</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 7 ANIM Tg -->
+<section class="slide v3" data-src="06주차#10,06주차#11">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>9-1 · 어떻게 · 동적</span><span class="en" data-i>9-1 · How · dynamic</span></p>
+<div class="hrow"><span class="hico" data-ico="thermometer"></span><h2 class="h"><span class="ko" data-i>유리전이온도: 온도별 부피의 꺾임점 · 기울기 = 열팽창계수</span><span class="en" data-i>Glass transition temperature: kink in volume vs. temperature · slope = thermal expansion coefficient</span></h2></div>
+<p class="sub"><span class="ko" data-i>비유 = 엿이 굳는 온도 · 그 아래에선 깨짐(겨울철 균열) · MD 냉각률 = 실험의 10¹⁰ 배 → T<sub>g</sub> 수십 K 높게 · <b>조성 간 상대 비교</b></span><span class="en" data-i>Analogy = temperature at which taffy hardens · below it, brittle (winter cracking) · MD cooling rate = 10¹⁰ × experiment → T<sub>g</sub> higher by tens of K · <b>relative comparison between compositions</b></span></p>
+<div class="bd"><div class="emb" data-emb="tgfit" data-dur="10" data-steps="3" data-labels="① 온도점|② 두 직선 적합|③ 교점 T_g" data-labels-en="① Temperature points|② Two-line fit|③ Intersection T_g"></div></div>
+<div class="stepslot"></div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 06주차 덱 #10 · #11 · 데이터 = week09/expected_output/tg.json (톨루엔 50분자 · 온도 4점 × 8 ps · 수렴 전 「형태만」) · 방법 = 꺾임 후보 격자 탐색(참고 사례(연구 플랫폼)와 같은 절차)</span><span class="en" data-i>Original week-06 deck #10 · #11 · data = week09/expected_output/tg.json (toluene 50 molecules · 4 temperature points × 8 ps · pre-convergence "shape only") · method = kink-candidate grid search (same procedure as the reference case (research platform))</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 8 MAKE P9-1 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>9-1 · 만들어 보기</span><span class="en" data-i>9-1 · Try it</span></p>
+<div class="hrow"><span class="hico" data-ico="pencil-ruler"></span><h2 class="h"><span class="ko" data-i>만들어 보기 P9-1: 로그 → density.json → 평균 ± SE · 수렴 여부 한 문장</span><span class="en" data-i>Try it P9-1: log → density.json → mean ± SE · convergence in one sentence</span></h2></div>
+<div class="bd">
+<div class="make">
+<div class="left a" style="--d:1">
+<pre class="code"><span class="c"><span class="ko" data-i># 환경: mdai · week09 폴더에서 claude · 명령 = 승인 후 실행</span><span class="en" data-i># Env: mdai · run claude in the week09 folder · commands run after approval</span></span>
+python3 scripts/density_from_log.py out/prod/log.prod
+<span class="c">#   --col Density --discard 0.3 --block 10</span>
+<span class="c"># → out/density.json · density_series.csv</span></pre>
+<div class="prompt" data-id="P9-1"><span class="ko" data-i>python3 scripts/density_from_log.py out/prod/log.prod 를 실행하고(로그가 없으면 expected_output/prod/log.prod 를 out/prod/ 로 복사) @out/density.json 과 로그의 thermo 머리줄(Step 줄)을 읽어라. ① 내 로그의 밀도 열 이름이 [Density] 와 다르면 --col 인수를 무엇으로 줘야 하는지 ② 전반 · 후반 차(half_diff_pct)와 블록 SE 로 수렴 여부를 판정한 근거 ③ 보고 문장 1개(「ρ = 평균 ± SE g/cm³ · n 스텝 중 뒤 70 % · 수렴 여부」) ④ 수렴 전이면 다음 실행 길이 제안(2 ns 기준)을 표로 써라. JSON 에 없는 값은 지어내지 마라.
+
+mean · block_se 를 expected_output/density.json 과 비교하고 out/P9-1_result.md 로 저장해라.</span><span class="en" data-i>Run python3 scripts/density_from_log.py out/prod/log.prod (if the log is missing, copy expected_output/prod/log.prod to out/prod/) and read @out/density.json and the thermo header line (Step line) of the log. ① If my log's density column name differs from [Density], what --col argument to pass ② Basis for the convergence verdict from the first/second-half difference (half_diff_pct) and block SE ③ 1 report sentence ("ρ = mean ± SE g/cm³ · last 70 % of n steps · converged or not") ④ If pre-convergence, a table of the proposed next run length (2 ns basis). Do not invent values that are not in the JSON.
+
+Compare mean · block_se with expected_output/density.json and save to out/P9-1_result.md.</span></div>
+</div>
+<div class="expect a" style="--d:2">
+<h4><span class="tic" data-ico="file-json"></span><span class="ko" data-i>기대 결과 · density.json (이번 주 실행값)</span><span class="en" data-i>Expected output · density.json (this week's run values)</span></h4>
+<pre class="code" id="w09-density-json">{ "mean": …, "block_se": …, "n_block": 10,
+  "first_half": …, "second_half": …, "half_diff_pct": …,
+  "converged_0p5pct": false, "t_total_ps": 30.0 }</pre>
+<table class="t"><thead><tr><th><span class="ko" data-i>항목</span><span class="en" data-i>Item</span></th><th><span class="ko" data-i>값</span><span class="en" data-i>Value</span></th><th><span class="ko" data-i>뜻</span><span class="en" data-i>Meaning</span></th></tr></thead><tbody>
+<tr><td>mean ± block_se</td><td class="mono" data-w="rho2"> · </td><td><span class="ko" data-i>뒤 70 % 평균 · 블록 10 의 표준오차</span><span class="en" data-i>Mean of last 70 % · standard error of 10 blocks</span></td></tr>
+<tr><td>half_diff_pct</td><td class="mono" data-w="half"> · </td><td><span class="ko" data-i>전반 · 후반 차 · 0.5 % 넘으면 수렴 전</span><span class="en" data-i>First/second-half difference · above 0.5 % = pre-convergence</span></td></tr>
+<tr><td>naive_se</td><td class="mono" data-w="naive"> · </td><td><span class="ko" data-i>σ/√n · 상관 무시 · 과소(W05)</span><span class="en" data-i>σ/√n · ignores correlation · underestimate (W05)</span></td></tr></tbody></table>
+<p class="cap"><span class="ko" data-i>30 ps 실행은 「수렴 전」 이 정상 · 실제 보고는 2 ns 이상 · 전반 · 후반 차 &lt; 0.5 % 뒤에</span><span class="en" data-i>A 30 ps run being "pre-convergence" is normal · a real report needs 2 ns or more · after first/second-half difference &lt; 0.5 %</span></p>
+</div>
+</div>
+<div class="check a" style="--d:3"><p><span class="ko" data-i>JSON 에 mean · block_se · half_diff_pct · converged 네 값이 있는가</span><span class="en" data-i>Does the JSON have all four values: mean · block_se · half_diff_pct · converged?</span></p><p><span class="ko" data-i>Claude Code 보고 문장의 숫자가 JSON 과 글자까지 같은가 · 다르면 문장 폐기</span><span class="en" data-i>Do the numbers in Claude Code's report sentence match the JSON character for character? If not, discard the sentence</span></p></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>week09/scripts/density_from_log.py · notebooks/01_postprocess.ipynb · 지시문 원문 week09/prompts.md · P9-1</span><span class="en" data-i>week09/scripts/density_from_log.py · notebooks/01_postprocess.ipynb · prompt source week09/prompts.md · P9-1</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 9 차시 9-2 -->
+<section class="slide v3 dark">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>차시 9-2 · 12.5분 · 영상 1편</span><span class="en" data-i>Session 9-2 · 12.5 min · 1 video</span></p>
+<div class="bd hub">
+<div class="hubc a" style="--d:0"><span class="hubic" data-ico="magnet"></span><p class="hubk"><span class="ko" data-i>차시</span><span class="en" data-i>Session</span></p><p class="hubn">2</p><p class="hubt"><span class="ko" data-i>CED · 용해도 파라미터</span><span class="en" data-i>CED · solubility parameter</span></p><p class="hubs"><span class="ko" data-i>응집 − 기상 에너지 차 · 두 경로 · 제곱근 = 용해도 파라미터</span><span class="en" data-i>Cohesive − gas-phase energy difference · two routes · square root = solubility parameter</span></p></div>
+<div class="hubr">
+<div class="it dark a" style="--d:1"><div class="ih"><span class="icb" data-ico="package-check"></span><div><p class="k"><span class="ko" data-i>이 차시에서 만들 것</span><span class="en" data-i>What we build in this session</span></p><h4><span class="ko" data-i>ced.json · Method A · B · δ · 차이 %</span><span class="en" data-i>ced.json · Method A · B · δ · difference %</span></h4></div></div><p><span class="ko" data-i>같은 상자에서 두 경로로 CED 를 구해 비교 · 데이터셋 전체에서 한 방식을 고정</span><span class="en" data-i>Get CED by two routes from the same box and compare · fix one method across the whole dataset</span></p></div>
+<div class="it dark a" style="--d:2"><div class="ih"><span class="icb" data-ico="map"></span><div><p class="k"><span class="ko" data-i>강좌 안의 위치</span><span class="en" data-i>Where this fits</span></p><h4><span class="ko" data-i>W01 표적 ② CED · 용해도로 첨가제 상용성</span><span class="en" data-i>W01 target ② CED · additive compatibility via solubility</span></h4></div></div><p><span class="ko" data-i>δ 차이 → 혼합 · 부분 상용 · 상 분리 예측 → W11 첨가제 · W16 표적</span><span class="en" data-i>δ difference → predict mixing · partial compatibility · phase separation → W11 additives · W16 targets</span></p></div>
+</div>
+</div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 10 EQ CED 정의 -->
+<section class="slide v3" data-src="06주차#14,06주차#15">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>9-2 · 무엇 · 핵심 식</span><span class="en" data-i>9-2 · What · key equation</span></p>
+<div class="hrow"><span class="hico" data-ico="magnet"></span><h2 class="h"><span class="ko" data-i>CED: 분자끼리 잡은 손을 모두 놓게 하는 에너지 ÷ 부피</span><span class="en" data-i>CED: energy to let go of all intermolecular hands ÷ volume</span></h2></div>
+<p class="sub"><span class="ko" data-i>응집 상태와 기상 상태의 에너지 차 · 기상 쪽은 분자를 하나씩 떼어 <b>같은 힘장 · 같은 온도</b>로 · 현장 = 첨가제가 바인더에 섞이는 정도</span><span class="en" data-i>Energy difference between cohesive and gas states · gas side: pull molecules apart one by one with the <b>same force field · same temperature</b> · field = how well an additive mixes into the binder</span></p>
+<div class="bd">
+<div class="eqfig w09-eq3">
+<div class="eqbox"><p class="eq"><span class="ko" data-i>CED = 떼어 놓는 에너지 ÷ 부피 [MJ/m³]</span><span class="en" data-i>CED = separation energy ÷ volume [MJ/m³]</span></p></div>
+<table class="t eqt"><tbody><tr><td><span class="ko" data-i>말로 읽기</span><span class="en" data-i>In words</span></td><td><span class="ko" data-i>붙어 있는 분자를 모두 멀리 떼어 놓는 데 드는 에너지를 부피로 나눈 값 · 클수록 단단히 뭉침 · 용해도 파라미터(δ) = 이 값의 제곱근 · MPa<sup>0.5</sup></span><span class="en" data-i>Energy needed to pull all attached molecules far apart, divided by volume · larger = tighter cohesion · solubility parameter (δ) = square root of this value · MPa<sup>0.5</sup></span></td></tr></tbody></table>
+<div class="fig"><svg viewBox="0 0 1588 330" class="cfig">
+<rect x="40" y="30" width="460" height="270" rx="16" fill="#F6F0E7"/><text x="270" y="64" text-anchor="middle" class="cfh"><tspan class="ko" data-i>응집 상태 · 손을 잡은 분자</tspan><tspan class="en" data-i>Cohesive state · molecules holding hands</tspan></text>
+<g fill="#4F7FB0"><circle cx="150" cy="140" r="16"/><circle cx="200" cy="120" r="16"/><circle cx="175" cy="180" r="16"/></g><g fill="#E37F1A"><circle cx="330" cy="150" r="16"/><circle cx="380" cy="130" r="16"/><circle cx="355" cy="190" r="16"/></g>
+<g stroke="#D3C6B5" stroke-width="2" stroke-dasharray="4 5"><line class="tl" x1="200" y1="120" x2="330" y2="150"/><line class="tl" x1="175" y1="180" x2="355" y2="190"/><line class="tl" x1="150" y1="140" x2="330" y2="150"/></g>
+<text x="270" y="240" text-anchor="middle" class="cfs"><tspan class="ko" data-i>A–B 원자쌍 3 × 3 = 9쌍 · 반데르발스 + 정전기 끌림의 합</tspan><tspan class="en" data-i>A–B atom pairs 3 × 3 = 9 pairs · sum of van der Waals + electrostatic attraction</tspan></text><text x="270" y="272" text-anchor="middle" class="cfm" fill="#C8610C"><tspan class="ko" data-i>합이 음수 = 끌림 · 예 −12.4 kcal/mol</tspan><tspan class="en" data-i>Negative sum = attraction · e.g. −12.4 kcal/mol</tspan></text>
+<text x="600" y="170" text-anchor="middle" class="cfx">−</text>
+<rect x="700" y="30" width="460" height="270" rx="16" fill="#F6F0E7"/><text x="930" y="64" text-anchor="middle" class="cfh"><tspan class="ko" data-i>기상 상태 · 손을 놓고 멀리 떨어진 분자</tspan><tspan class="en" data-i>Gas state · molecules let go and far apart</tspan></text>
+<g fill="#4F7FB0"><circle cx="790" cy="150" r="16"/><circle cx="840" cy="130" r="16"/><circle cx="815" cy="190" r="16"/></g><g fill="#E37F1A"><circle cx="1040" cy="150" r="16"/><circle cx="1090" cy="130" r="16"/><circle cx="1065" cy="190" r="16"/></g>
+<text x="930" y="240" text-anchor="middle" class="cfs"><tspan class="ko" data-i>사이 항 없음 · 분자 안 결합 항만 · 기상에서 소폭 이완</tspan><tspan class="en" data-i>No intermolecular terms · intramolecular bond terms only · slight relaxation in gas phase</tspan></text><text x="930" y="272" text-anchor="middle" class="cfmu"><tspan class="ko" data-i>같은 힘장 · 같은 온도 · 같은 계산 길이로 정합</tspan><tspan class="en" data-i>Same force field · same temperature · same run length for consistency</tspan></text>
+<text x="1240" y="170" text-anchor="middle" class="cfx"><tspan class="ko" data-i>÷ 부피</tspan><tspan class="en" data-i>÷ volume</tspan></text>
+<rect x="1320" y="60" width="228" height="210" rx="16" fill="#FFF1E0" stroke="#F99D1C" stroke-width="3"/><text x="1434" y="110" text-anchor="middle" class="cfh"><tspan class="ko" data-i>예시 숫자</tspan><tspan class="en" data-i>Example numbers</tspan></text><text x="1434" y="150" text-anchor="middle" class="cfm"><tspan class="ko" data-i>에너지 차 12.4 kcal/mol</tspan><tspan class="en" data-i>Energy difference 12.4 kcal/mol</tspan></text><text x="1434" y="182" text-anchor="middle" class="cfm">V 1.2 nm³</text><text x="1434" y="222" text-anchor="middle" class="cfh" fill="#C8610C">CED 71.8 MJ/m³</text><text x="1434" y="254" text-anchor="middle" class="cfh" fill="#C8610C">δ 8.5 MPa⁰·⁵</text>
+</svg></div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 06주차 덱 #14 · #15 (두 분자 예시 수치) · 실제 바인더는 분자 수백 개 · 사이 항은 N² 로 증가 · 식 구조는 동일</span><span class="en" data-i>Original week-06 deck #14 · #15 (two-molecule example values) · real binder has hundreds of molecules · intermolecular terms grow as N² · same equation structure</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 11 ANIM Method A / B -->
+<section class="slide v3" data-src="06주차#16">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>9-2 · 어떻게 · 동적</span><span class="en" data-i>9-2 · How · dynamic</span></p>
+<div class="hrow"><span class="hico" data-ico="git-compare"></span><h2 class="h"><span class="ko" data-i>CED 두 경로 나란히: 직접 계산 · 차감 계산 → 비교</span><span class="en" data-i>Two CED routes side by side: direct · subtraction → compare</span></h2></div>
+<p class="sub"><span class="ko" data-i>원칙상 같은 값 · 차이 10 % 초과면 분자 안/사이 분리 설정 · 기상 표본부터 점검 · 데이터셋 전체에서 <b>한 방식 고정</b>(참고 사례(연구 플랫폼 결과) = B · MD 워크플로우 = A)</span><span class="en" data-i>In principle equal · if difference exceeds 10 %, check intra/inter separation setup · gas sampling · <b>fix one method</b> across the dataset (reference case (research platform result) = B · MD workflow = A)</span></p>
+<div class="bd"><div class="emb" data-emb="cedab" data-dur="12" data-steps="3" data-labels="① Method A 직접|② Method B 차감|③ 비교 · 고정" data-labels-en="① Method A direct|② Method B subtraction|③ Compare · fix"></div><p class="note"><span class="ko" data-i>MD 워크플로우 ⑤ analyze(M-5) = Method A · 생산 프레임마다 분자를 120 Å 격자로 떼어 rerun 1회 · 힘장 검증표 = week09/docs/mdworkflow_link.md</span><span class="en" data-i>MD workflow ⑤ analyze (M-5) = Method A · molecules spread on a 120 Å grid each production frame, 1 rerun · FF validation table = week09/docs/mdworkflow_link.md</span></p></div>
+<div class="stepslot"></div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 06주차 덱 #16 · 데이터 = week09/expected_output/ced.json · ced_trace.csv (이 저장소 실행 · E_intra 차감 = B 방식)</span><span class="en" data-i>Original week-06 deck #16 · data = week09/expected_output/ced.json · ced_trace.csv (run in this repository · E_intra subtraction = Method B)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 12 FIG 숫자로 따라가는 CED -->
+<section class="slide v3" data-src="06주차#18">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>9-2 · 확인</span><span class="en" data-i>9-2 · Check</span></p>
+<div class="hrow"><span class="hico" data-ico="calculator"></span><h2 class="h"><span class="ko" data-i>숫자로 한 번: 바인더 셀 CED 약 370 MJ/m³</span><span class="en" data-i>Once with numbers: binder-cell CED approx. 370 MJ/m³</span></h2></div>
+<p class="sub"><span class="ko" data-i>에너지 차 ÷ 부피 → 단위 환산(스크립트) → CED · 용해도 파라미터 = 그 제곱근 · 에너지는 전위에너지(pe)만 · 기상은 큰 상자(이 저장소 100 Å)</span><span class="en" data-i>Energy difference ÷ volume → unit conversion (script) → CED · solubility parameter = its square root · energy = potential energy (pe) only · gas phase in a large box (100 Å in this repository)</span></p>
+<div class="bd">
+<div class="grid c2">
+<div class="it a" style="--d:1"><p class="k"><span class="ko" data-i>원본 예시 · 바인더 셀</span><span class="en" data-i>Original example · binder cell</span></p>
+<div class="cb wrap"><span class="fc"><span class="ko" data-i>기상 <em>−17,820</em></span><span class="en" data-i>Gas <em>−17,820</em></span></span><span class="x">−</span><span class="fc"><span class="ko" data-i>벌크 <em>−43,490</em></span><span class="en" data-i>Bulk <em>−43,490</em></span></span><span class="x">=</span><span class="fc or"><span class="ko" data-i>에너지 차 <em>25,670</em> kcal/mol</span><span class="en" data-i>Energy difference <em>25,670</em> kcal/mol</span></span></div>
+<div class="cb wrap"><span class="fc"><span class="ko" data-i>÷ 부피 <em>482,000</em> Å³</span><span class="en" data-i>÷ volume <em>482,000</em> Å³</span></span><span class="x"><span class="ko" data-i>× 단위 환산 →</span><span class="en" data-i>× unit conversion →</span></span><span class="tot nosum">370 MJ/m³<small>δ 19.2 MPa⁰·⁵</small></span></div>
+<p><span class="ko" data-i>kcal/mol · Å³ → MJ/m³ 환산 = 스크립트 몫 · 결과 = 바인더 문헌값과 같은 자릿수</span><span class="en" data-i>kcal/mol · Å³ → MJ/m³ conversion = script's job · result = same order of magnitude as literature binder values</span></p></div>
+<div class="it warm a" style="--d:2"><p class="k"><span class="ko" data-i>이번 주 실행 · 톨루엔 50분자 (수렴 전)</span><span class="en" data-i>This week's run · toluene 50 molecules (pre-convergence)</span></p>
+<div class="cb wrap"><span class="fc"><span class="ko" data-i>기상 50분자 <em data-w="egas50"> · </em></span><span class="en" data-i>Gas 50 molecules <em data-w="egas50"> · </em></span></span><span class="x">−</span><span class="fc"><span class="ko" data-i>벌크 <em data-w="ebulk"> · </em></span><span class="en" data-i>Bulk <em data-w="ebulk"> · </em></span></span><span class="x">=</span><span class="fc or"><span class="ko" data-i>에너지 차 <em data-w="dE"> · </em></span><span class="en" data-i>Energy difference <em data-w="dE"> · </em></span></span></div>
+<div class="cb wrap"><span class="fc"><span class="ko" data-i>÷ 부피 <em data-w="vb"> · </em> Å³</span><span class="en" data-i>÷ volume <em data-w="vb"> · </em> Å³</span></span><span class="x"><span class="ko" data-i>× 단위 환산 →</span><span class="en" data-i>× unit conversion →</span></span><span class="tot nosum" data-w="cedB"> · </span></div>
+<p><span class="ko" data-i>톨루엔 실험 δ ≈ 18.2 MPa⁰·⁵(참고) · 밀도 수렴 전 상자라 값은 형태만 · 방향(ρ ↑ → CED ↑) 확인용</span><span class="en" data-i>Toluene experimental δ ≈ 18.2 MPa⁰·⁵ (reference) · box not density-converged, so values show shape only · for checking direction (ρ ↑ → CED ↑)</span></p></div>
+</div>
+<div class="foot a" style="--d:3"><span class="ko" data-i>주의 3: <b>pe 만</b>(ke 제외) · 기상은 <b>큰 상자</b>(컷오프 밖 상호작용 0) · 벌크는 <b>꼬리 보정 · PPPM 포함</b> · 두 계산의 힘장 · 온도 · 길이 일치</span><span class="en" data-i>3 cautions: <b>pe only</b> (exclude ke) · gas in a <b>large box</b> (0 interaction beyond cutoff) · bulk <b>with tail correction · PPPM</b> · match force field · temperature · length in both runs</span></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 06주차 덱 #18 · 환산 상수 = repo docs/postprocess_notes.md 「덱에서 옮긴 식」 · scripts/ced_method_ab.py · 톨루엔 δ 참고값 = 원본 06주차 #19 표 계열 · 미검증</span><span class="en" data-i>Original week-06 deck #18 · conversion constants = repo docs/postprocess_notes.md "equations moved from the deck" · scripts/ced_method_ab.py · toluene δ reference = original week-06 #19 table series · unverified</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 13 FIG δ 상용성 -->
+<section class="slide v3" data-src="06주차#19">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>9-2 · 어떻게</span><span class="en" data-i>9-2 · How</span></p>
+<div class="hrow"><span class="hico" data-ico="scale"></span><h2 class="h"><span class="ko" data-i>용해도 차 판정 3단계: 혼합 · 부분 상용 · 상 분리</span><span class="en" data-i>Solubility-difference verdict in 3 steps: mixing · partial compatibility · phase separation</span></h2></div>
+<p class="sub"><span class="ko" data-i>두 물질의 용해도 파라미터 차가 작을수록 잘 섞임 · 판정 뒤에는 MD 로 확인 · 현장 = 첨가제가 바인더에 섞이는지</span><span class="en" data-i>The smaller the difference in solubility parameters, the better the mixing · confirm with MD after the verdict · field = whether the additive mixes into the binder</span></p>
+<div class="bd">
+<div class="row">
+<div class="figw white" style="width:620px;flex:none"><svg viewBox="0 0 600 360" class="cfig">
+<line x1="60" y1="300" x2="560" y2="300" stroke="#6E655C" stroke-width="3"/><text x="310" y="345" text-anchor="middle" class="cfs">|δ₁ − δ₂| (MPa⁰·⁵)</text>
+<g class="cfm" text-anchor="middle" fill="#4A4540"><text x="60" y="330">0</text><text x="180" y="330">2</text><text x="360" y="330">5</text><text x="560" y="330">8+</text></g>
+<rect x="60" y="80" width="120" height="200" fill="#2E8B57" opacity=".25"/><rect x="180" y="80" width="180" height="200" fill="#F99D1C" opacity=".3"/><rect x="360" y="80" width="200" height="200" fill="#D9534F" opacity=".25"/>
+<text x="120" y="120" text-anchor="middle" class="cfh" fill="#2E8B57" font-size="22"><tspan class="ko" data-i>잘 혼합</tspan><tspan class="en" data-i>Well mixed</tspan></text><text x="270" y="120" text-anchor="middle" class="cfh" fill="#C8610C" font-size="22"><tspan class="ko" data-i>부분 상용</tspan><tspan class="en" data-i>Partially compatible</tspan></text><text x="460" y="120" text-anchor="middle" class="cfh" fill="#D9534F" font-size="22"><tspan class="ko" data-i>상 분리</tspan><tspan class="en" data-i>Phase separated</tspan></text>
+<g transform="translate(90,170)"><circle cx="0" cy="0" r="8" fill="#4F7FB0"/><circle cx="22" cy="10" r="8" fill="#E37F1A"/><circle cx="8" cy="26" r="8" fill="#4F7FB0"/><circle cx="30" cy="34" r="8" fill="#E37F1A"/><circle cx="40" cy="8" r="8" fill="#4F7FB0"/></g>
+<g transform="translate(230,170)"><circle cx="0" cy="0" r="8" fill="#4F7FB0"/><circle cx="14" cy="12" r="8" fill="#4F7FB0"/><circle cx="50" cy="20" r="8" fill="#E37F1A"/><circle cx="62" cy="34" r="8" fill="#E37F1A"/><circle cx="20" cy="36" r="8" fill="#4F7FB0"/></g>
+<g transform="translate(400,170)"><circle cx="0" cy="0" r="8" fill="#4F7FB0"/><circle cx="14" cy="12" r="8" fill="#4F7FB0"/><circle cx="6" cy="30" r="8" fill="#4F7FB0"/><line x1="55" y1="-10" x2="55" y2="50" stroke="#D9534F" stroke-width="3" stroke-dasharray="6 5"/><circle cx="90" cy="4" r="8" fill="#E37F1A"/><circle cx="104" cy="22" r="8" fill="#E37F1A"/><circle cx="92" cy="40" r="8" fill="#E37F1A"/></g>
+<text x="310" y="60" text-anchor="middle" class="cfmu"><tspan class="ko" data-i>차이가 작을수록 잘 섞임</tspan><tspan class="en" data-i>Smaller difference = better mixing</tspan></text>
+</svg></div>
+<table class="t" style="flex:1"><thead><tr><th>|Δδ|</th><th><span class="ko" data-i>판정</span><span class="en" data-i>Verdict</span></th><th><span class="ko" data-i>MD 로 확인할 것</span><span class="en" data-i>What to check with MD</span></th></tr></thead><tbody>
+<tr><td>&lt; 2</td><td><span class="ko" data-i>잘 혼합</span><span class="en" data-i>Well mixed</span></td><td><span class="ko" data-i>혼합 후 밀도가 단순 가중 평균에 가까운지</span><span class="en" data-i>Whether mixed density is close to the simple weighted average</span></td></tr>
+<tr><td>2 ~ 5</td><td><span class="ko" data-i>부분 상용</span><span class="en" data-i>Partially compatible</span></td><td><span class="ko" data-i>장시간 계산에서 국소 뭉침 · 동경분포함수 RDF 로</span><span class="en" data-i>Local clustering in long runs · via radial distribution function RDF</span></td></tr>
+<tr><td>&gt; 5</td><td><span class="ko" data-i>상 분리</span><span class="en" data-i>Phase separated</span></td><td><span class="ko" data-i>계면이 형성되는지 · 첨가제가 한쪽으로 모이는지</span><span class="en" data-i>Whether an interface forms · whether the additive gathers on one side</span></td></tr>
+<tr><td colspan="3"><span class="ko" data-i>한계: δ 하나 = 분산 + 극성 + 수소결합의 합 → 극성 첨가제는 <b>Hansen 3성분</b> 또는 혼합 엔탈피 직접 계산</span><span class="en" data-i>Limit: one δ = sum of dispersion + polar + hydrogen bonding → for polar additives use <b>Hansen 3 components</b> or compute the mixing enthalpy directly</span></td></tr></tbody></table>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 06주차 덱 #19 · 첨가제 21종 라이브러리의 δ 는 W11</span><span class="en" data-i>Original week-06 deck #19 · δ of the 21-additive library is in W11</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 14 MAKE P9-2 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>9-2 · 만들어 보기</span><span class="en" data-i>9-2 · Try it</span></p>
+<div class="hrow"><span class="hico" data-ico="pencil-ruler"></span><h2 class="h"><span class="ko" data-i>만들어 보기 P9-2: ced_method_ab ▶ → ced.json → 차이 10 % 점검 표</span><span class="en" data-i>Try it P9-2: ced_method_ab ▶ → ced.json → 10 % difference check table</span></h2></div>
+<div class="bd">
+<div class="make">
+<div class="left a" style="--d:1">
+<pre class="code"><span class="c"><span class="ko" data-i># 환경: mdai · week09 폴더에서 claude · LAMMPS 필요</span><span class="en" data-i># Env: mdai · run claude in the week09 folder · LAMMPS required</span></span>
+python3 scripts/ced_method_ab.py out/prod/nvt_final.data \
+        out/prod/log.prod --lmp lmp --gas-steps 20000
+<span class="c"><span class="ko" data-i># → ced.json · ced_trace.csv (분자 50 run 0 + 기상 NVT)</span><span class="en" data-i># → ced.json · ced_trace.csv (50 molecules run 0 + gas NVT)</span></span></pre>
+<div class="prompt" data-id="P9-2"><span class="ko" data-i>python3 scripts/ced_method_ab.py out/prod/nvt_final.data out/prod/log.prod --lmp lmp --gas-steps 20000 을 실행하고 @out/ced.json 을 읽어라(Method A 직접 · Method B 간접 차감 · δ · 차이 %). lmp 가 없으면 실행하지 말고 expected_output/ced.json 을 읽어라. ① 두 값의 차이가 10 % 를 넘는지 ② 넘는다면 원인 후보를 점검 순서대로(분자 안/사이 분리 설정 · 기상 표본 수 · 기상 상자 크기 대 컷오프 · 꼬리 보정 · PPPM 유무 · 밀도 수렴 여부) 표로 ③ 데이터셋 전체에서 어느 방식을 고정할지와 그 이유 1줄 ④ 보고 문장(「CED_B = … MJ/m³ · δ = … · 수렴 여부」)을 써라. JSON 에 없는 값은 지어내지 마라.
+
+diff_pct 를 expected_output/ced.json 과 비교하고 out/P9-2_result.md 로 저장해라.</span><span class="en" data-i>Run python3 scripts/ced_method_ab.py out/prod/nvt_final.data out/prod/log.prod --lmp lmp --gas-steps 20000 and read @out/ced.json (Method A direct · Method B indirect subtraction · δ · difference %). If lmp is missing, do not run; read expected_output/ced.json. ① Whether the difference between the two values exceeds 10 % ② If so, a table of candidate causes in check order (intra/inter separation setup · number of gas samples · gas box size vs. cutoff · tail correction · PPPM on/off · density convergence) ③ 1 line on which method to fix across the dataset and why ④ Write a report sentence ("CED_B = … MJ/m³ · δ = … · converged or not"). Do not invent values that are not in the JSON.
+
+Compare diff_pct with expected_output/ced.json and save to out/P9-2_result.md.</span></div>
+</div>
+<div class="expect a" style="--d:2">
+<h4><span class="tic" data-ico="file-json"></span><span class="ko" data-i>기대 결과 · ced.json (이번 주 실행값)</span><span class="en" data-i>Expected output · ced.json (this week's run values)</span></h4>
+<pre class="code" id="w09-ced-json">{ "CED_A_MJm3": …, "delta_A_MPa05": …,
+  "CED_B_MJm3": …, "delta_B_MPa05": …, "diff_pct": …,
+  "E_gas_relaxed_mean": …, "E_bulk_prod_mean": …, "V_prod_mean_A3": … }</pre>
+<div class="cb wrap"><span class="fc bl">Method A <em data-w="cedA"> · </em></span><span class="x">vs</span><span class="fc or">Method B <em data-w="cedB2"> · </em></span><span class="x">→</span><span class="fc" data-w="diffchip"><span class="ko" data-i>차이 · %</span><span class="en" data-i>Difference · %</span></span></div>
+<p class="cap"><span class="ko" data-i>A 는 고정 좌표(이완 없음) · B 는 기상 이완 포함 → 차이의 뜻 = 분자 내부 이완 에너지 + 기상 표본 오차 · 데이터셋에서는 B 고정</span><span class="en" data-i>A uses fixed coordinates (no relaxation) · B includes gas relaxation → difference means intramolecular relaxation energy + gas sampling error · fix B for the dataset</span></p>
+</div>
+</div>
+<div class="check a" style="--d:3"><p><span class="ko" data-i>diff_pct 와 고정 방식(B)이 JSON · 보고 문장에 함께 있는가</span><span class="en" data-i>Are diff_pct and the fixed method (B) both in the JSON and the report sentence?</span></p><p><span class="ko" data-i>기상 상자(100 Å)가 컷오프 12 Å 의 2배 이상인가 · 작으면 기상 값에 사이 항 혼입</span><span class="en" data-i>Is the gas box (100 Å) at least 2× the 12 Å cutoff? If smaller, intermolecular terms leak into the gas value</span></p></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>week09/scripts/ced_method_ab.py · 지시문 원문 week09/prompts.md · P9-2 · 원본 06주차 #16 「차이 10 % 초과 시 exclude 설정 · 기상 표본 점검」</span><span class="en" data-i>week09/scripts/ced_method_ab.py · prompt source week09/prompts.md · P9-2 · original week-06 #16 "if difference exceeds 10 %, exclude setting · check gas sampling"</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 15 차시 9-3 -->
+<section class="slide v3 dark">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>차시 9-3 · 12.5분 · 영상 1편</span><span class="en" data-i>Session 9-3 · 12.5 min · 1 video</span></p>
+<div class="bd hub">
+<div class="hubc a" style="--d:0"><span class="hubic" data-ico="activity"></span><p class="hubk"><span class="ko" data-i>차시</span><span class="en" data-i>Session</span></p><p class="hubn">3</p><p class="hubt"><span class="ko" data-i>점도 · 확산</span><span class="en" data-i>Viscosity · diffusion</span></p><p class="hubs"><span class="ko" data-i>요동의 시간 상관 적분 · 변위의 기울기</span><span class="en" data-i>Time-correlation integral of fluctuations · slope of displacement</span></p></div>
+<div class="hubr">
+<div class="it dark a" style="--d:1"><div class="ih"><span class="icb" data-ico="package-check"></span><div><p class="k"><span class="ko" data-i>이 차시에서 만들 것</span><span class="en" data-i>What we build in this session</span></p><h4><span class="ko" data-i>viscosity_gk.json · 러닝 적분 곡선 · 평탄 도달 여부</span><span class="en" data-i>viscosity_gk.json · running-integral curve · whether plateau is reached</span></h4></div></div><p><span class="ko" data-i>20 ps 응력 기록 → 자기상관 → 적분 · 평탄 구간 = 10~100 ns 궤적에서 · 이번 주는 곡선 형태만</span><span class="en" data-i>20 ps stress record → autocorrelation → integral · plateau region = from a 10~100 ns trajectory · this week shows curve shape only</span></p></div>
+<div class="it dark a" style="--d:2"><div class="ih"><span class="icb" data-ico="map"></span><div><p class="k"><span class="ko" data-i>강좌 안의 위치</span><span class="en" data-i>Where this fits</span></p><h4><span class="ko" data-i>W01 표적 ③ 점도 · 가장 비싼 물성</span><span class="en" data-i>W01 target ③ viscosity · most expensive property</span></h4></div></div><p><span class="ko" data-i>수십 ns · 다중 시드 · 고온 외삽 · 이 비용이 W13 이후 대리모델의 근거</span><span class="en" data-i>Tens of ns · multiple seeds · high-temperature extrapolation · this cost is the rationale for surrogate models from W13</span></p></div>
+</div>
+</div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 16 EQ Green–Kubo + 설정 -->
+<section class="slide v3" data-src="06주차#21,06주차#22">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>9-3 · 무엇 · 비유</span><span class="en" data-i>9-3 · What · analogy</span></p>
+<div class="hrow"><span class="hico" data-ico="activity"></span><h2 class="h"><span class="ko" data-i>점도 = 흔들림의 기억 시간: 꿀은 길고 물은 짧음</span><span class="en" data-i>Viscosity = memory time of fluctuations: long for honey, short for water</span></h2></div>
+<p class="sub"><span class="ko" data-i>응력 흔들림이 오래 이어질수록 끈적 · 기억 곡선 아래 면적이 클수록 점도 큼 · 계산법 = 응력 기억 적분(Green–Kubo) · <b>평평해진 구간</b>의 값만 보고</span><span class="en" data-i>The longer stress fluctuations persist, the stickier · larger area under memory curve = higher viscosity · method = stress memory integral (Green–Kubo) · read only the <b>flat region</b> value</span></p>
+<div class="bd">
+<div class="row">
+<div class="figw white fill"><svg viewBox="0 0 900 440" class="cfig">
+<line x1="90" y1="370" x2="860" y2="370" stroke="#6E655C" stroke-width="3"/><line x1="90" y1="370" x2="90" y2="50" stroke="#6E655C" stroke-width="3"/>
+<text x="475" y="415" text-anchor="middle" class="cfs"><tspan class="ko" data-i>시간 →</tspan><tspan class="en" data-i>Time →</tspan></text><text x="44" y="210" text-anchor="middle" class="cfs" transform="rotate(-90 44 210)"><tspan class="ko" data-i>흔들림 기억</tspan><tspan class="en" data-i>Fluctuation memory</tspan></text>
+<path d="M90 70 C 280 110, 460 300, 860 360 L 860 370 L 90 370 Z" fill="#FDE3BF" opacity=".85"/>
+<path class="tl" d="M90 70 C 280 110, 460 300, 860 360" fill="none" stroke-width="5"/>
+<path d="M90 70 C 120 300, 160 362, 280 368 L 280 370 L 90 370 Z" fill="#DCE8F2"/>
+<path d="M90 70 C 120 300, 160 362, 280 368 L 860 369" fill="none" stroke="#4F7FB0" stroke-width="5"/>
+<text x="560" y="190" class="cfh" fill="#C8610C" font-size="24"><tspan class="ko" data-i>꿀 · 상온 바인더</tspan><tspan class="en" data-i>Honey · room-temp binder</tspan></text><text x="560" y="222" class="cfs"><tspan class="ko" data-i>오래 기억 → 면적 큼 → 끈적</tspan><tspan class="en" data-i>Long memory → large area → sticky</tspan></text>
+<text x="300" y="320" class="cfh" fill="#4F7FB0" font-size="24"><tspan class="ko" data-i>물</tspan><tspan class="en" data-i>Water</tspan></text><text x="340" y="320" class="cfs"><tspan class="ko" data-i>금방 잊음 → 면적 작음 → 묽음</tspan><tspan class="en" data-i>Forgets quickly → small area → thin</tspan></text>
+<text x="475" y="40" text-anchor="middle" class="cfm"><tspan class="ko" data-i>곡선 아래 면적 = 점도</tspan><tspan class="en" data-i>Area under curve = viscosity</tspan></text>
+</svg></div>
+<div class="col" style="width:560px;flex:none">
+<div class="it hot a" style="--d:1"><div class="ih"><span class="icb" data-ico="thermometer"></span><div><p class="k"><span class="ko" data-i>현장 의미</span><span class="en" data-i>Field meaning</span></p><h4><span class="ko" data-i>점도 → 혼합 · 펌핑 · 다짐 온도</span><span class="en" data-i>Viscosity → mixing · pumping · compaction temperature</span></h4></div></div><p><span class="ko" data-i>점도가 높을수록 더 높은 온도에서 시공 · 바인더 등급 판단의 기준 물성</span><span class="en" data-i>Higher viscosity → construct at higher temperature · benchmark property for judging binder grade</span></p></div>
+<div class="it a" style="--d:2"><div class="ih"><span class="icb" data-ico="shuffle"></span><div><p class="k"><span class="ko" data-i>다른 경로</span><span class="en" data-i>Other route</span></p><h4><span class="ko" data-i>전단을 직접 걸어 측정</span><span class="en" data-i>Apply shear directly and measure</span></h4></div></div><p><span class="ko" data-i>비평형 MD · 수렴 빠름 · 높은 전단 → 낮은 전단으로 외삽 필수</span><span class="en" data-i>Non-equilibrium MD · fast convergence · must extrapolate from high shear to low shear</span></p></div>
+<div class="it dark a" style="--d:3"><div class="ih"><span class="icb" data-ico="hourglass"></span><div><p class="k"><span class="ko" data-i>현실적 비용</span><span class="en" data-i>Realistic cost</span></p><h4><span class="ko" data-i>고온에서 계산 → 상온으로 외삽</span><span class="en" data-i>Compute at high T → extrapolate to room temperature</span></h4></div></div><p><span class="ko" data-i>상온 바인더 = 높은 점도 · 느린 수렴 · 이번 주 20 ps 는 형태만</span><span class="en" data-i>Room-temp binder = high viscosity · slow convergence · this week's 20 ps shows shape only</span></p></div>
+</div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 06주차 덱 #21 · #22 · 개념 곡선(수치 아님) · 식 · LAMMPS 명령 · 단위 환산 = repo/week09/docs/postprocess_notes.md · scripts/viscosity_gk.py</span><span class="en" data-i>Original week-06 deck #21 · #22 · conceptual curve (not numbers) · equations · LAMMPS commands · unit conversion = repo/week09/docs/postprocess_notes.md · scripts/viscosity_gk.py</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 17 ANIM GK 적분 -->
+<section class="slide v3" data-src="06주차#21">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>9-3 · 어떻게 · 동적</span><span class="en" data-i>9-3 · How · dynamic</span></p>
+<div class="hrow"><span class="hico" data-ico="line-chart"></span><h2 class="h"><span class="ko" data-i>점도 누적 그래프: 응력 흔들림 → 기억 곡선 → 누적 → 평탄 구간</span><span class="en" data-i>Viscosity running-integral graph: stress fluctuation → memory curve → cumulative → plateau</span></h2></div>
+<p class="sub"><span class="ko" data-i>이번 주 20 ps 실행 · 상승 뒤 흔들리는 「형태」까지 · 평탄 구간(10~100 ns · 다중 시드)에 닿은 값만 점도로 보고</span><span class="en" data-i>This week's 20 ps run · only the "shape" of rise then wobble · report as viscosity only values that reach the plateau (10~100 ns · multiple seeds)</span></p>
+<div class="bd"><div class="emb" data-emb="gkint" data-dur="12" data-steps="3" data-labels="① 응력 흔들림|② 기억 곡선(자기상관)|③ 누적 적분 = 점도" data-labels-en="① Stress fluctuation|② Memory curve (autocorrelation)|③ Cumulative integral = viscosity"></div></div>
+<div class="stepslot"></div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 06주차 덱 #21 · 데이터 = week09/expected_output/gk_curve.csv · viscosity_gk.json (이 저장소 실행 · 수렴 전)</span><span class="en" data-i>Original week-06 deck #21 · data = week09/expected_output/gk_curve.csv · viscosity_gk.json (run in this repository · pre-convergence)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 18 SIM GK 적분 상한 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>9-3 · 확인 · 조작형</span><span class="en" data-i>9-3 · Check · interactive</span></p>
+<div class="hrow"><span class="hico" data-ico="sliders-horizontal"></span><h2 class="h"><span class="ko" data-i>적분 길이 · 성분 수 조절: 점도 값의 흔들림 = 궤적 길이 문제</span><span class="en" data-i>Adjust integration length · number of components: wobble of the viscosity value = trajectory-length problem</span></h2></div>
+<p class="sub"><span class="ko" data-i>성분 1개 = 흔들림 큼 · 3개 평균 = 매끈 · 상한을 늘려도 평탄 없음 → 궤적 부족 · 실패 상태 = 성분 1 · 짧은 상한의 우연한 값</span><span class="en" data-i>1 component = large wobble · 3-average = smooth · extending the limit gives no plateau → trajectory too short · failure state = 1 component · chance value at short limit</span></p>
+<div class="bd">
+<div class="sim" id="sim-gk">
+<div class="ctl">
+<label><span class="ko" data-i><b>적분 상한 t<sub>max</sub> (fs) <output data-o="tmax">2000</output></b></span><span class="en" data-i><b>Integration limit t<sub>max</sub> (fs) <output data-o="tmax">2000</output></b></span><input type="range" min="100" max="2000" value="2000" step="50" data-k="tmax"></label>
+<label><span class="ko" data-i><b>평균할 성분 수 <output data-o="nc">3</output></b></span><span class="en" data-i><b>Components to average <output data-o="nc">3</output></b></span><input type="range" min="1" max="3" value="3" step="1" data-k="nc"></label>
+<button type="button" data-act="fail"><span class="ko" data-i>실패 상태 (성분 1 · 300 fs)</span><span class="en" data-i>Failure state (1 component · 300 fs)</span></button>
+<button type="button" class="alt" data-act="reset"><span class="ko" data-i>초기값 (3성분 · 2000 fs)</span><span class="en" data-i>Initial (3 components · 2000 fs)</span></button>
+</div>
+<div class="view"><svg viewBox="0 0 1160 380" aria-label="러닝 적분 곡선"></svg>
+<div class="kpi"><div>η(t<sub>max</sub>) <b data-o="eta"> · </b></div><div><span class="ko" data-i>마지막 20 % 기울기 <b data-o="slope"> · </b></span><span class="en" data-i>Last 20 % slope <b data-o="slope"> · </b></span></div><div><span class="ko" data-i>판정 <b data-o="verdict"> · </b></span><span class="en" data-i>Verdict <b data-o="verdict"> · </b></span></div></div></div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>데이터 = week09/expected_output/gk_curve.csv (성분별 러닝 적분 · 20 ps) · 같은 계산: scripts/viscosity_gk.py --tmax</span><span class="en" data-i>Data = week09/expected_output/gk_curve.csv (running integral per component · 20 ps) · same calculation: scripts/viscosity_gk.py --tmax</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 19 FIG MSD -->
+<section class="slide v3" data-src="06주차#23">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>9-3 · 어떻게</span><span class="en" data-i>9-3 · How</span></p>
+<div class="hrow"><span class="hico" data-ico="trending-up"></span><h2 class="h"><span class="ko" data-i>확산 그래프 세 구간: 튕김 → 갇힘 → 확산 · 계수는 마지막 구간만</span><span class="en" data-i>Diffusion graph, three regimes: ballistic → caged → diffusive · coefficient from last regime only</span></h2></div>
+<p class="sub"><span class="ko" data-i>log–log 기울기가 1 에 가까운 구간에서만 직선 적합 · 바인더는 상온에서 케이지 구간이 길어 확산 영역까지 수십 ns</span><span class="en" data-i>Linear fit only where log–log slope is near 1 · binder at room temperature has a long cage regime, tens of ns to reach diffusion</span></p>
+<div class="bd">
+<div class="row">
+<div class="figw white fill"><svg viewBox="0 0 900 460" class="cfig">
+<line x1="90" y1="400" x2="860" y2="400" stroke="#6E655C" stroke-width="3"/><line x1="90" y1="400" x2="90" y2="40" stroke="#6E655C" stroke-width="3"/>
+<text x="475" y="445" text-anchor="middle" class="cfs">log t</text><text x="40" y="220" text-anchor="middle" class="cfs" transform="rotate(-90 40 220)">log MSD</text>
+<rect x="90" y="40" width="200" height="360" fill="#DCE8F2" opacity=".5"/><rect x="290" y="40" width="260" height="360" fill="#FDE3BF" opacity=".5"/><rect x="550" y="40" width="310" height="360" fill="#E8F3EC" opacity=".6"/>
+<path d="M100 390 L290 230 C 350 190, 480 185, 550 180 L 850 60" fill="none" stroke="#4F7FB0" stroke-width="5"/>
+<line class="tl" x1="550" y1="180" x2="850" y2="60" stroke-width="4" stroke-dasharray="10 8"/>
+<text x="190" y="80" text-anchor="middle" class="cfh" fill="#4F7FB0" font-size="22"><tspan class="ko" data-i>① 튕김(탄도)</tspan><tspan class="en" data-i>① Ballistic</tspan></text><text x="420" y="80" text-anchor="middle" class="cfh" fill="#C8610C" font-size="22"><tspan class="ko" data-i>② 갇힘(케이지)</tspan><tspan class="en" data-i>② Caged</tspan></text><text x="705" y="80" text-anchor="middle" class="cfh" fill="#2E8B57" font-size="22"><tspan class="ko" data-i>③ 확산 · 기울기 1</tspan><tspan class="en" data-i>③ Diffusive · slope 1</tspan></text>
+<text x="190" y="110" text-anchor="middle" class="cfmu"><tspan class="ko" data-i>수백 fs</tspan><tspan class="en" data-i>Hundreds of fs</tspan></text><text x="420" y="110" text-anchor="middle" class="cfmu"><tspan class="ko" data-i>바인더 상온 · 수십 ns</tspan><tspan class="en" data-i>Binder at room temp · tens of ns</tspan></text><text x="705" y="110" text-anchor="middle" class="cfmu"><tspan class="ko" data-i>여기서만 확산 계수 산출</tspan><tspan class="en" data-i>Diffusion coefficient computed only here</tspan></text>
+</svg></div>
+<div class="col" style="width:560px;flex:none">
+<div class="it dark a" style="--d:0"><p class="k"><span class="ko" data-i>말로 읽기</span><span class="en" data-i>In words</span></p><h4><span class="ko" data-i>이동 거리 제곱 평균(MSD)의 증가 속도 = 확산 계수</span><span class="en" data-i>Growth rate of mean squared displacement (MSD) = diffusion coefficient</span></h4></div>
+<div class="it a" style="--d:1"><div class="ih"><span class="icb" data-ico="badge-check"></span><div><h4><span class="ko" data-i>적합 조건</span><span class="en" data-i>Fit condition</span></h4></div></div><p><span class="ko" data-i>log–log 기울기 ≈ 1 인 구간만 직선 적합 · 구간은 인수로(코드에 고정 금지)</span><span class="en" data-i>Linear fit only where log–log slope ≈ 1 · window is an argument (never hard-code)</span></p></div>
+<div class="it a" style="--d:2"><div class="ih"><span class="icb" data-ico="layers"></span><div><h4><span class="ko" data-i>분자별 분해</span><span class="en" data-i>Per-molecule decomposition</span></h4></div></div><p><span class="ko" data-i>SARA 분류별 MSD → 아스팔텐의 이동 정체 확인 (W11)</span><span class="en" data-i>MSD per SARA class → check asphaltene mobility stall (W11)</span></p></div>
+</div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 06주차 덱 #23 · 개념 곡선(수치 아님) · MDAnalysis einstein_msd → scripts (W09 체인에는 미포함 · docs/postprocess_notes.md)</span><span class="en" data-i>Original week-06 deck #23 · conceptual curve (not numbers) · MDAnalysis einstein_msd → scripts (not in W09 chain · docs/postprocess_notes.md)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 20 TWEAK 수렴 전 ↔ 요구 길이 -->
+<section class="slide v3" data-src="06주차#28">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>9-3 · 바꿔 보기</span><span class="en" data-i>9-3 · Try changing</span></p>
+<div class="hrow"><span class="hico" data-ico="git-compare"></span><h2 class="h"><span class="ko" data-i>교육용 짧은 실행 ↔ 보고용 긴 실행: 다른 것은 run 스텝 수뿐</span><span class="en" data-i>Short teaching run ↔ long reporting run: only the run step count differs</span></h2></div>
+<p class="sub"><span class="ko" data-i>이번 주 실행은 교육용 「형태」 · 실제 보고는 원본 예산대로 · 같은 총 시간 · 짧게 여러 번(독립 시드) 오차 &lt; 길게 한 번 오차</span><span class="en" data-i>This week's run is a teaching "shape" · real reports follow the original budget · same total time · error of several short runs (independent seeds) &lt; error of one long run</span></p>
+<div class="bd">
+<div class="tweak">
+<div class="pane before a" style="--d:1"><h3><span class="tic" data-ico="minus"></span><span class="ko" data-i>전 · 이번 주 실행 (교육용)</span><span class="en" data-i>Before · this week's run (teaching)</span></h3>
+<pre class="code">run 30000      <span class="c"># NPT 30 ps</span>
+run 20000      <span class="c"><span class="ko" data-i># NVT 20 ps · 응력 기록</span><span class="en" data-i># NVT 20 ps · stress recorded</span></span>
+<span class="c"><span class="ko" data-i># 벽시계 ≈ 4 분 · 1 코어 · 750 원자</span><span class="en" data-i># wall clock ≈ 4 min · 1 core · 750 atoms</span></span></pre>
+<div class="bars">
+<div class="bar"><div class="l"><span class="ko" data-i>밀도</span><span class="en" data-i>Density</span></div><div class="b" style="width:60px"></div><div class="v nosum" data-w="rho3"> · </div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>η 러닝</span><span class="en" data-i>η running</span></div><div class="b mt" style="width:40px"></div><div class="v nosum" data-w="eta3"> · </div></div>
+<div class="bar"><div class="l">T<sub>g</sub></div><div class="b mt" style="width:40px"></div><div class="v nosum" data-w="tg3"> · </div></div>
+</div>
+<p class="cap"><span class="ko" data-i>flags = short-run · rho-not-converged · eta_plateau false · 학습 데이터 제외</span><span class="en" data-i>flags = short-run · rho-not-converged · eta_plateau false · excluded from training data</span></p></div>
+<div class="pane after a" style="--d:2"><h3><span class="tic" data-ico="plus"></span><span class="ko" data-i>후 · 원본 예산 (보고용)</span><span class="en" data-i>After · original budget (reporting)</span></h3>
+<pre class="code">run 2000000    <span class="c"><span class="ko" data-i># NPT 2 ns · 밀도 &lt; 0.5 %</span><span class="en" data-i># NPT 2 ns · density &lt; 0.5 %</span></span>
+run 10000000   <span class="c"><span class="ko" data-i># NVT 10~100 ns · η 평탄 · 시드 3</span><span class="en" data-i># NVT 10~100 ns · η plateau · 3 seeds</span></span>
+<span class="c"><span class="ko" data-i># Tg: 온도 8점 × 1 ns · D: 20~50 ns</span><span class="en" data-i># Tg: 8 temperature points × 1 ns · D: 20~50 ns</span></span></pre>
+<div class="bars">
+<div class="bar"><div class="l"><span class="ko" data-i>밀도</span><span class="en" data-i>Density</span></div><div class="b gr" style="width:300px"></div><div class="v nosum"><span class="ko" data-i>± 0.001<small>블록 겹침</small></span><span class="en" data-i>± 0.001<small>blocks overlap</small></span></div></div>
+<div class="bar"><div class="l">η</div><div class="b gr" style="width:420px"></div><div class="v nosum"><span class="ko" data-i>20 ~ 50 %<small>시드 간 일치</small></span><span class="en" data-i>20 ~ 50 %<small>seed agreement</small></span></div></div>
+<div class="bar"><div class="l">T<sub>g</sub></div><div class="b gr" style="width:240px"></div><div class="v nosum"><span class="ko" data-i>± 10 K<small>적합 구간 안정</small></span><span class="en" data-i>± 10 K<small>fit window stable</small></span></div></div>
+</div>
+<p class="cap"><span class="ko" data-i>단계별 전략: 선별 = 짧은 계산 다수 · 검증 = 긴 계산 소수 · 고온 계산 후 Arrhenius 외삽</span><span class="en" data-i>Staged strategy: screening = many short runs · validation = few long runs · compute at high T then Arrhenius extrapolation</span></p></div>
+</div>
+<div class="check a" style="--d:3"><p><span class="ko" data-i>in.prod 의 run 두 줄만 변경 → 체인 재실행 · 열 이름 · 스크립트는 그대로</span><span class="en" data-i>Change only the two run lines in in.prod → rerun chain · column names · scripts unchanged</span></p><p><span class="ko" data-i>flags 열이 비어야 W13 학습 데이터 후보</span><span class="en" data-i>Only rows with empty flags are W13 training-data candidates</span></p></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 06주차 덱 #28 (물성별 권장 궤적 · 전형적 오차 · 수렴 진단)</span><span class="en" data-i>Original week-06 deck #28 (recommended trajectory per property · typical error · convergence diagnostics)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 21 차시 9-4 -->
+<section class="slide v3 dark">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>차시 9-4 · 13.5분 · 영상 1편</span><span class="en" data-i>Session 9-4 · 13.5 min · 1 video</span></p>
+<div class="bd hub">
+<div class="hubc a" style="--d:0"><span class="hubic" data-ico="workflow"></span><p class="hubk"><span class="ko" data-i>차시</span><span class="en" data-i>Session</span></p><p class="hubn">4</p><p class="hubt"><span class="ko" data-i>후처리 자동화 · 오차</span><span class="en" data-i>Post-processing automation · error</span></p><p class="hubs"><span class="ko" data-i>폴더 하나 → 표 한 줄 · 오차 2종 · 예산</span><span class="en" data-i>One folder → one table row · 2 error types · budget</span></p></div>
+<div class="hubr">
+<div class="it dark a" style="--d:1"><div class="ih"><span class="icb" data-ico="package-check"></span><div><p class="k"><span class="ko" data-i>이 차시에서 만들 것</span><span class="en" data-i>What we build in this session</span></p><h4><span class="ko" data-i>results.csv 한 줄 + summary.json</span><span class="en" data-i>One results.csv row + summary.json</span></h4></div></div><p><span class="ko" data-i>체인 5 스크립트 순차 실행 · 산출 파일 생성 · 열 이름 = W16 데이터베이스 스키마</span><span class="en" data-i>Chain 5 scripts run in sequence · output files generated · column names = W16 database schema</span></p></div>
+<div class="it dark a" style="--d:2"><div class="ih"><span class="icb" data-ico="map"></span><div><p class="k"><span class="ko" data-i>강좌 안의 위치</span><span class="en" data-i>Where this fits</span></p><h4><span class="ko" data-i>조성 수 증가 → 수작업 후처리 한계</span><span class="en" data-i>More compositions → manual post-processing hits its limit</span></h4></div></div><p><span class="ko" data-i>모든 실험 ID 폴더를 같은 스크립트 · 같은 방식으로 → 결과 비교 가능 · 스크립트 버전도 해시에</span><span class="en" data-i>Same script · same method for every experiment-ID folder → comparable results · script version also in the hash</span></p></div>
+</div>
+</div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 22 ANIM 체인 표시등 -->
+<section class="slide v3" data-src="06주차#26">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>9-4 · 어떻게 · 동적</span><span class="en" data-i>9-4 · How · dynamic</span></p>
+<div class="hrow"><span class="hico" data-ico="workflow"></span><h2 class="h"><span class="ko" data-i>후처리 체인 표시등: 폴더 하나 → 스크립트 → JSON → 표 한 줄</span><span class="en" data-i>Post-processing chain indicators: one folder → script → JSON → one table row</span></h2></div>
+<p class="sub"><span class="ko" data-i>규칙 5: 입력 = 실험 ID 폴더 · 구간은 인수 · 값은 평균 + 오차 함께 · 출력은 CSV 한 줄 · <b>열 이름 = 데이터베이스 스키마</b>(W16)</span><span class="en" data-i>5 rules: input = experiment-ID folder · window is an argument · values with mean + error together · output is one CSV row · <b>column names = database schema</b> (W16)</span></p>
+<div class="bd"><div class="emb" data-emb="chain5" data-dur="12" data-steps="5" data-labels="① run_md|② density|③ ced_method_ab|④ viscosity_gk|⑤ tg_fit → CSV"></div><p class="note"><span class="ko" data-i>MD 워크플로우 ⑥ store(M-6) = 같은 규칙 · 계산 1건 = results.csv 한 줄 · 같은 id 거부 · 실패도 ok=False 로 기록</span><span class="en" data-i>MD workflow ⑥ store (M-6) = same rules · 1 run = one results.csv row · duplicate id rejected · failures kept as ok=False</span></p></div>
+<div class="stepslot"></div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 06주차 덱 #26 · scripts/postprocess_all.py (이 저장소 실제 실행 · summary.json 의 벽시계) · OVITO · MDAnalysis 는 docs/postprocess_notes.md</span><span class="en" data-i>Original week-06 deck #26 · scripts/postprocess_all.py (actually run in this repository · wall clock from summary.json) · OVITO · MDAnalysis in docs/postprocess_notes.md</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 23 FIG 오차 2종 -->
+<section class="slide v3" data-src="06주차#27">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>9-4 · 무엇</span><span class="en" data-i>9-4 · What</span></p>
+<div class="hrow"><span class="hico" data-ico="dices"></span><h2 class="h"><span class="ko" data-i>오차 2종: 블록 오차 · 시드 간 오차 · 오차 없는 값 = 데이터 제외</span><span class="en" data-i>2 error types: block error · seed-to-seed error · value without error = excluded from data</span></h2></div>
+<p class="sub"><span class="ko" data-i>블록 평균 = 샘플링이 충분한가(W05) · 시드 반복 3회 = 구조가 한 국소 상태에 머무르지 않는가 · 둘 다 적어야 보고값</span><span class="en" data-i>Block average = is sampling sufficient (W05) · 3 seed repeats = does the structure stay in one local state · report a value only with both</span></p>
+<div class="bd">
+<div class="row">
+<div class="grid c2" style="flex:1">
+<div class="it a" style="--d:1"><div class="ih"><span class="icb" data-ico="grid-2x2"></span><div><p class="k"><span class="ko" data-i>궤적 안</span><span class="en" data-i>Within trajectory</span></p><h4><span class="ko" data-i>블록 평균들의 흩어짐</span><span class="en" data-i>Scatter of block averages</span></h4></div></div><p><span class="ko" data-i>생산 구간을 5~10 블록 · 블록 평균의 흩어짐 → 샘플링 충분성 · 이번 주 density.json 의 block_se</span><span class="en" data-i>Production window split into 5~10 blocks · scatter of block means → sampling sufficiency · block_se in this week's density.json</span></p></div>
+<div class="it a" style="--d:2"><div class="ih"><span class="icb" data-ico="shuffle"></span><div><p class="k"><span class="ko" data-i>궤적 사이</span><span class="en" data-i>Between trajectories</span></p><h4><span class="ko" data-i>시드별 결과의 흩어짐</span><span class="en" data-i>Scatter of per-seed results</span></h4></div></div><p><span class="ko" data-i>초기 배치 · 속도 시드를 바꿔 3회 이상 · 구조가 국소 상태에 갇혔는지 판단</span><span class="en" data-i>Change initial configuration · velocity seed, 3 or more runs · judge whether the structure is trapped in a local state</span></p></div>
+</div>
+<table class="t" style="width:640px;flex:none"><thead><tr><th>seed</th><th>ρ (g/cm³)</th><th>CED (MJ/m³)</th><th><span class="ko" data-i>비고</span><span class="en" data-i>Note</span></th></tr></thead><tbody>
+<tr><td>01</td><td>1.019</td><td>368</td><td><span class="ko" data-i>기준 실행</span><span class="en" data-i>Baseline run</span></td></tr>
+<tr><td>02</td><td>1.022</td><td>373</td><td><span class="ko" data-i>초기 배치만 변경</span><span class="en" data-i>Change initial configuration only</span></td></tr>
+<tr><td>03</td><td>1.018</td><td>366</td><td><span class="ko" data-i>속도 시드만 변경</span><span class="en" data-i>Change velocity seed only</span></td></tr>
+<tr class="hl"><td><span class="ko" data-i>평균 ± SE</span><span class="en" data-i>Mean ± SE</span></td><td>1.020 ± 0.001</td><td>369 ± 2</td><td><span class="ko" data-i>보고 형식</span><span class="en" data-i>Report format</span></td></tr></tbody></table>
+</div>
+<div class="foot a" style="--d:3"><span class="ko" data-i><b>오차 없는 물성 = 학습 데이터 제외</b> · W15 불확실성 모델이 이 값을 기준으로 설정</span><span class="en" data-i><b>Property without error = excluded from training data</b> · W15 uncertainty model is set from this value</span></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 06주차 덱 #27 (시드 3개 표 · 바인더 셀) · 블록 평균의 정의 = W05 · 같은 seed 반복 흔들림(MD 워크플로우 톨루엔 100) = week09/docs/mdworkflow_link.md</span><span class="en" data-i>Original week-06 deck #27 (3-seed table · binder cell) · definition of block average = W05 · same-seed run-to-run scatter (MD workflow toluene 100) = week09/docs/mdworkflow_link.md</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 24 DEF 5 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>용어 정의</span><span class="en" data-i>Key terms</span></p>
+<div class="hrow"><span class="hico" data-ico="book-marked"></span><h2 class="h"><span class="ko" data-i>새 용어 5: 후처리 · CED · 용해도 파라미터 · 응력 기억 적분 · 유리전이</span><span class="en" data-i>5 new terms: post-processing · CED · solubility parameter · Green–Kubo integral · glass transition</span></h2></div>
+<p class="sub"><span class="ko" data-i>영어 병기 · 한 줄 정의 · 다시 나오는 곳: W10 · W11 · W13 · W16</span><span class="en" data-i>English given · one-line definition · reappears in: W10 · W11 · W13 · W16</span></p>
+<div class="bd">
+<div class="defs icon">
+<div class="defcard icon a" style="--d:1"><span class="lic" data-ico="workflow"></span><p class="term"><span class="ko" data-i>후처리<em>post-processing</em></span><span class="en" data-i>Post-processing<em>post-processing</em></span></p><p class="def"><span class="ko" data-i>궤적 · 로그를 물성 수치(평균 ± 오차)로 바꾸는 단계 · 같은 스크립트를 모든 조성에</span><span class="en" data-i>Step that turns trajectory · logs into property values (mean ± error) · same script for every composition</span></p><p class="again">W16</p></div>
+<div class="defcard icon a" style="--d:2"><span class="lic" data-ico="magnet"></span><p class="term"><span class="ko" data-i>응집에너지밀도<em>cohesive energy density · CED</em></span><span class="en" data-i>Cohesive energy density<em>cohesive energy density · CED</em></span></p><p class="def"><span class="ko" data-i>분자를 모두 떼어 놓는 데 드는 에너지 ÷ 부피 · MJ/m³ · 직접(A) · 차감(B) 두 경로</span><span class="en" data-i>Energy to separate all molecules ÷ volume · MJ/m³ · two routes: direct (A) · subtraction (B)</span></p><p class="again">W11 · W16</p></div>
+<div class="defcard icon a" style="--d:3"><span class="lic" data-ico="scale"></span><p class="term"><span class="ko" data-i>용해도 파라미터<em>solubility parameter · δ</em></span><span class="en" data-i>Solubility parameter<em>solubility parameter · δ</em></span></p><p class="def"><span class="ko" data-i>CED 의 제곱근 · MPa<sup>0.5</sup> · 두 물질의 차로 혼화성 예측 · 극성은 Hansen 3성분</span><span class="en" data-i>Square root of CED · MPa<sup>0.5</sup> · predicts miscibility from the difference between two materials · for polar, Hansen 3 components</span></p><p class="again">W11</p></div>
+<div class="defcard icon a" style="--d:4"><span class="lic" data-ico="activity"></span><p class="term"><span class="ko" data-i>응력 기억 적분<em>Green–Kubo integral</em></span><span class="en" data-i>Green–Kubo integral<em>Green–Kubo integral</em></span></p><p class="def"><span class="ko" data-i>평형 요동의 시간 상관을 적분해 수송 계수를 얻는 식 · 점도는 응력 상관</span><span class="en" data-i>Equation integrating the time correlation of equilibrium fluctuations to get a transport coefficient · viscosity uses the stress correlation</span></p><p class="again"><span class="ko" data-i>W13 라벨</span><span class="en" data-i>W13 label</span></p></div>
+<div class="defcard icon a" style="--d:4"><span class="lic" data-ico="thermometer"></span><p class="term"><span class="ko" data-i>유리전이 꺾임<em>glass transition · T<sub>g</sub></em></span><span class="en" data-i>Glass transition kink<em>glass transition · T<sub>g</sub></em></span></p><p class="def"><span class="ko" data-i>V–T 곡선의 두 직선 교점 · 냉각률에 의존 · 조성 간 상대 비교용</span><span class="en" data-i>Intersection of two lines on the V–T curve · depends on cooling rate · for relative comparison between compositions</span></p><p class="again">W11</p></div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>정의 문구 = GLOSSARY.md</span><span class="en" data-i>Definition wording = GLOSSARY.md</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 25 FIG 예산 -->
+<section class="slide v3" data-src="06주차#28">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>9-4 · 확인</span><span class="en" data-i>9-4 · Check</span></p>
+<div class="hrow"><span class="hico" data-ico="hourglass"></span><h2 class="h"><span class="ko" data-i>예산 표 4: 권장 궤적 · 전형적 오차 · 수렴 진단 · 선별 다수 · 검증 소수</span><span class="en" data-i>Budget table 4: recommended trajectory · typical error · convergence diagnostic · many screens, few validations</span></h2></div>
+<p class="sub"><span class="ko" data-i>같은 총 시간 · 독립 시드로 나눈 계산의 오차가 더 작음 · 고온에서 계산해 Arrhenius 로 상온 외삽</span><span class="en" data-i>Same total time · splitting into independent seeds gives smaller error · compute at high T and extrapolate to room temperature by Arrhenius</span></p>
+<div class="bd">
+<div class="grid c4">
+<div class="it a" style="--d:1"><div class="ih"><span class="icb" data-ico="box"></span><div><p class="k"><span class="ko" data-i>밀도 ρ</span><span class="en" data-i>Density ρ</span></p><h4>2 ns</h4></div></div><p><span class="ko" data-i>오차 &lt; 0.5 % · 진단 = 블록 평균이 겹치는지</span><span class="en" data-i>Error &lt; 0.5 % · diagnostic = do block averages overlap</span></p></div>
+<div class="it a" style="--d:2"><div class="ih"><span class="icb" data-ico="trending-up"></span><div><p class="k"><span class="ko" data-i>확산 D</span><span class="en" data-i>Diffusion D</span></p><h4>20 ~ 50 ns</h4></div></div><p><span class="ko" data-i>오차 10 ~ 30 % · 진단 = log–log 기울기 ≈ 1 구간 존재</span><span class="en" data-i>Error 10 ~ 30 % · diagnostic = a log–log slope ≈ 1 regime exists</span></p></div>
+<div class="it hot a" style="--d:3"><div class="ih"><span class="icb" data-ico="activity"></span><div><p class="k"><span class="ko" data-i>점도 η</span><span class="en" data-i>Viscosity η</span></p><h4>10 ~ 100 ns</h4></div></div><p><span class="ko" data-i>오차 20 ~ 50 % · 진단 = 누적 적분 평탄 · 시드 간 일치</span><span class="en" data-i>Error 20 ~ 50 % · diagnostic = cumulative integral plateau · seed agreement</span></p></div>
+<div class="it a" style="--d:4"><div class="ih"><span class="icb" data-ico="thermometer"></span><div><p class="k">T<sub>g</sub></p><h4><span class="ko" data-i>온도 8점 × 1 ns</span><span class="en" data-i>8 temperature points × 1 ns</span></h4></div></div><p><span class="ko" data-i>± 10 K · 진단 = 적합 구간을 바꿔도 교점이 안정</span><span class="en" data-i>± 10 K · diagnostic = intersection stable when fit window changes</span></p></div>
+</div>
+<div class="exf a" style="--d:4">
+<div class="exs"><span class="exi" data-ico="shuffle"></span><div><h4><span class="ko" data-i>짧게 여러 번 &gt; 길게 한 번</span><span class="en" data-i>Several short runs &gt; one long run</span></h4><p><span class="ko" data-i>독립 시드 분할 · 오차 ↓</span><span class="en" data-i>Split into independent seeds · error ↓</span></p></div></div><span class="exa"></span>
+<div class="exs"><span class="exi" data-ico="thermometer"></span><div><h4><span class="ko" data-i>고온 계산 → 외삽</span><span class="en" data-i>High-T run → extrapolate</span></h4><p><span class="ko" data-i>Arrhenius · 상온 점도</span><span class="en" data-i>Arrhenius · room-temperature viscosity</span></p></div></div><span class="exa"></span>
+<div class="exs hot"><span class="exi" data-ico="layers"></span><div><h4><span class="ko" data-i>선별 다수 · 검증 소수</span><span class="en" data-i>Many screens, few validations</span></h4><p><span class="ko" data-i>tier 전략 → W16 큐</span><span class="en" data-i>Tier strategy → W16 queue</span></p></div></div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 06주차 덱 #28</span><span class="en" data-i>Original week-06 deck #28</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 26 MAKE P9-3 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>9-4 · 만들어 보기</span><span class="en" data-i>9-4 · Try it</span></p>
+<div class="hrow"><span class="hico" data-ico="play"></span><h2 class="h"><span class="ko" data-i>만들어 보기 P9-3: postprocess_all ▶ → results.csv 한 줄 · 파일 대응표</span><span class="en" data-i>Try it P9-3: postprocess_all ▶ → one results.csv row · file mapping table</span></h2></div>
+<div class="bd">
+<div class="make">
+<div class="left a" style="--d:1">
+<pre class="code"><span class="c"><span class="ko" data-i># 환경: mdai · week09 폴더에서 claude · LAMMPS 필요</span><span class="en" data-i># Env: mdai · run claude in the week09 folder · LAMMPS required</span></span>
+python3 scripts/postprocess_all.py --exp-id toluene50_w09 --lmp lmp
+<span class="c"><span class="ko" data-i>#   --skip-md : 이미 돌린 out/prod · out/tg 로 후처리만</span><span class="en" data-i>#   --skip-md : post-process only with the existing out/prod · out/tg</span></span>
+<span class="c"><span class="ko" data-i># → out/results.csv (1행) · summary.json · 벽시계 ≈ 5 분</span><span class="en" data-i># → out/results.csv (1 row) · summary.json · wall clock ≈ 5 min</span></span></pre>
+<div class="prompt" data-id="P9-3"><span class="ko" data-i>python3 scripts/postprocess_all.py --exp-id toluene50_w09 --lmp lmp 를 실행하고(lmp 가 없으면 expected_output/prod 를 out/prod 로 복사한 뒤 --skip-md) @out/results.csv 머리줄(열 이름)과 내 실험 폴더 [out/prod] 의 파일 목록을 읽어라. ① 내 파일(로그 · 응력 · data) 이 체인의 어느 입력에 대응하는지 표(체인 입력 이름 → 내 파일 이름 → 바꿔야 할 인수) ② 열마다 값의 출처 스크립트와 단위 ③ flags 열이 비려면 무엇이 충족되어야 하는지(밀도 전반 · 후반 차 · η 평탄 · Tg 온도점 수) ④ 열 이름을 바꾸면 안 되는 이유 1줄을 써라. 목록에 없는 파일은 지어내지 마라.
+
+results.csv 를 expected_output/results.csv 와 비교하고 out/P9-3_result.md 로 저장해라.</span><span class="en" data-i>Run python3 scripts/postprocess_all.py --exp-id toluene50_w09 --lmp lmp (if lmp is missing, copy expected_output/prod to out/prod, then use --skip-md) and read the header line (column names) of @out/results.csv and the file list of my experiment folder [out/prod]. ① A table of which chain input each of my files (log · stress · data) corresponds to (chain input name → my file name → argument to change) ② Source script and unit of each column's value ③ What must be satisfied for the flags column to be empty (density first/second-half difference · η plateau · number of Tg temperature points) ④ 1 line on why column names must not be changed. Do not invent files that are not in the list.
+
+Compare results.csv with expected_output/results.csv and save to out/P9-3_result.md.</span></div>
+</div>
+<div class="expect a" style="--d:2">
+<h4><span class="tic" data-ico="table"></span><span class="ko" data-i>기대 결과 · results.csv 한 줄 (이번 주 실행값)</span><span class="en" data-i>Expected output · one results.csv row (this week's run values)</span></h4>
+<pre class="code" id="w09-results-csv">exp_id,n_atoms,n_mol,T_K,rho_gcc,rho_se,rho_converged,ced_A_MJm3,ced_B_MJm3,…
+toluene50_w09,750,50,298,…</pre>
+<table class="t"><thead><tr><th><span class="ko" data-i>열</span><span class="en" data-i>Column</span></th><th><span class="ko" data-i>출처</span><span class="en" data-i>Source</span></th><th><span class="ko" data-i>단위 · 조건</span><span class="en" data-i>Unit · condition</span></th></tr></thead><tbody>
+<tr><td>rho_gcc · rho_se</td><td>density_from_log</td><td><span class="ko" data-i>g/cm³ · 뒤 70 % · 블록 10</span><span class="en" data-i>g/cm³ · last 70 % · 10 blocks</span></td></tr>
+<tr><td>ced_A · ced_B · delta</td><td>ced_method_ab</td><td><span class="ko" data-i>MJ/m³ · MPa⁰·⁵ · 고정 = B</span><span class="en" data-i>MJ/m³ · MPa⁰·⁵ · fixed = B</span></td></tr>
+<tr><td>eta_gk_running · eta_plateau</td><td>viscosity_gk</td><td><span class="ko" data-i>mPa·s · t<sub>max</sub> 2 ps · 평탄 여부</span><span class="en" data-i>mPa·s · t<sub>max</sub> 2 ps · plateau or not</span></td></tr>
+<tr><td>Tg_K · Tg_n_T</td><td>tg_fit</td><td><span class="ko" data-i>K · 온도점 수</span><span class="en" data-i>K · number of temperature points</span></td></tr>
+<tr><td>flags · scripts_version</td><td>postprocess_all</td><td>short-run · rho-not-converged · week09-v3</td></tr></tbody></table>
+<p class="cap"><span class="ko" data-i>열 이름 = W16 데이터베이스 스키마 · 바꾸면 조성 간 비교 · 학습 데이터 결합 붕괴</span><span class="en" data-i>Column names = W16 database schema · renaming breaks comparison across compositions · joining with training data</span></p>
+</div>
+</div>
+<div class="check a" style="--d:3"><p><span class="ko" data-i>results.csv 의 열 이름이 위 표와 글자까지 같은가 · flags 가 채워졌는가</span><span class="en" data-i>Do the column names in results.csv match the table above character for character? Is flags filled in?</span></p><p><span class="ko" data-i>summary.json 의 벽시계 · 입력 파일 목록이 적혔는가 · 스크립트도 입력 해시에 포함</span><span class="en" data-i>Are the wall clock and input file list written in summary.json? The script is also included in the input hash</span></p></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>week09/scripts/postprocess_all.py · notebooks/01_postprocess.ipynb · 지시문 원문 week09/prompts.md · P9-3</span><span class="en" data-i>week09/scripts/postprocess_all.py · notebooks/01_postprocess.ipynb · prompt source week09/prompts.md · P9-3</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 27 다음 주차로 -->
+<section class="slide v3 accent">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>다음 주차로 · W10 계면과 부착</span><span class="en" data-i>Next week · W10 Interface and adhesion</span></p>
+<div class="hrow"><span class="hico" data-ico="arrow-right"></span><h2 class="h"><span class="ko" data-i>오늘의 산출물 3: results.csv · JSON 5 · 지시문 결과 → W10 계면 열</span><span class="en" data-i>Today's 3 deliverables: results.csv · 5 JSON · prompt results → W10 interface columns</span></h2></div>
+<p class="sub"><span class="ko" data-i>후처리 = 궤적을 데이터로 · CED 는 한 방식 고정 · δ 로 혼화성 · 점도는 평탄 구간 · 오차 없는 값 = 데이터 제외</span><span class="en" data-i>Post-processing = trajectory into data · fix one CED method · δ for miscibility · viscosity from the plateau · value without error = excluded from data</span></p>
+<div class="bd">
+<div class="lines">
+<div class="ln a" style="--d:1"><span class="nn">01</span><div><h4><span class="ko" data-i>산출물</span><span class="en" data-i>Deliverables</span></h4><p><span class="file">out/results.csv</span> · <span class="file">density.json</span> · <span class="file">ced.json</span> · <span class="file">viscosity_gk.json</span> · <span class="file">tg.json</span> <span class="ko" data-i>· P9-1 ~ P9-3 결과</span><span class="en" data-i>· P9-1 ~ P9-3 results</span></p></div></div>
+<div class="ln a" style="--d:2"><span class="nn">02</span><div><h4><span class="ko" data-i>다음 주 W10</span><span class="en" data-i>Next week W10</span></h4><p><span class="ko" data-i>W08 3층 셀 인장 → 분리일 W<sub>sep</sub> · 인장강도 · 수분 손상 · 파괴 모드 · 준비물 =</span><span class="en" data-i>W08 3-layer cell tension → work of separation W<sub>sep</sub> · tensile strength · moisture damage · failure mode · prerequisite =</span> <span class="file">week08/out/stack.data</span></p></div></div>
+<div class="ln a" style="--d:3"><span class="nn">03</span><div><h4><span class="ko" data-i>못 끝냈다면</span><span class="en" data-i>If not finished</span></h4><p><span class="file">week09/expected_output/</span> <span class="ko" data-i>의 JSON · CSV 로 W10 진행 가능 · W10 = 이번 주 체인에 열 추가</span><span class="en" data-i>JSON · CSV let you proceed with W10 · W10 = add columns to this week's chain</span></p></div></div>
+<div class="ln a" style="--d:4"><span class="nn">04</span><div><h4><span class="ko" data-i>퀴즈 · 용어 · 보충</span><span class="en" data-i>Quiz · terms · supplement</span></h4><p><span class="file">week09/quiz.md</span> <span class="ko" data-i>5문항 ·</span><span class="en" data-i>5 questions ·</span> <span class="file">GLOSSARY.md</span> <span class="ko" data-i>용어 5 ·</span><span class="en" data-i>5 terms ·</span> <span class="file">docs/postprocess_notes.md</span><span class="ko" data-i>(OVITO · MDAnalysis · 식)</span><span class="en" data-i>(OVITO · MDAnalysis · equations)</span></p></div></div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>M3 첫 주 끝 · 다음 주 = 계면과 부착 · 그 다음 = 아스팔트 · 시멘트</span><span class="en" data-i>End of M3 first week · next week = interface and adhesion · then = asphalt · cement</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<script src="../../common/icons.js"></script>
+<script src="../../common/deck.js"></script>
+<script>var W09 = /*__DATA__*/{"density":{"column":"Density","n_samples":301,"n_used":211,"discard_fraction":0.3,"t_total_ps":30.0,"mean":0.834,"block_se":0.00621,"n_block":10,"first_half":0.82064,"second_half":0.84724,"half_diff_pct":3.189,"converged_0p5pct":false,"naive_se":0.00154,"unit":"g/cm3"},"series":{"step":[0,100,200,300,400,500,600,700,800,900,1000,1100,1200,1300,1400,1500,1600,1700,1800,1900,2000,2100,2200,2300,2400,2500,2600,2700,2800,2900,3000,3100,3200,3300,3400,3500,3600,3700,3800,3900,4000,4100,4200,4300,4400,4500,4600,4700,4800,4900,5000,5100,5200,5300,5400,5500,5600,5700,5800,5900,6000,6100,6200,6300,6400,6500,6600,6700,6800,6900,7000,7100,7200,7300,7400,7500,7600,7700,7800,7900,8000,8100,8200,8300,8400,8500,8600,8700,8800,8900,9000,9100,9200,9300,9400,9500,9600,9700,9800,9900,10000,10100,10200,10300,10400,10500,10600,10700,10800,10900,11000,11100,11200,11300,11400,11500,11600,11700,11800,11900,12000,12100,12200,12300,12400,12500,12600,12700,12800,12900,13000,13100,13200,13300,13400,13500,13600,13700,13800,13900,14000,14100,14200,14300,14400,14500,14600,14700,14800,14900,15000,15100,15200,15300,15400,15500,15600,15700,15800,15900,16000,16100,16200,16300,16400,16500,16600,16700,16800,16900,17000,17100,17200,17300,17400,17500,17600,17700,17800,17900,18000,18100,18200,18300,18400,18500,18600,18700,18800,18900,19000,19100,19200,19300,19400,19500,19600,19700,19800,19900,20000,20100,20200,20300,20400,20500,20600,20700,20800,20900,21000,21100,21200,21300,21400,21500,21600,21700,21800,21900,22000,22100,22200,22300,22400,22500,22600,22700,22800,22900,23000,23100,23200,23300,23400,23500,23600,23700,23800,23900,24000,24100,24200,24300,24400,24500,24600,24700,24800,24900,25000,25100,25200,25300,25400,25500,25600,25700,25800,25900,26000,26100,26200,26300,26400,26500,26600,26700,26800,26900,27000,27100,27200,27300,27400,27500,27600,27700,27800,27900,28000,28100,28200,28300,28400,28500,28600,28700,28800,28900,29000,29100,29200,29300,29400,29500,29600,29700,29800,29900,30000],"v":[0.30849,0.30987,0.31304,0.31692,0.32066,0.32341,0.32649,0.33022,0.33472,0.3394,0.34388,0.34864,0.35405,0.35958,0.36502,0.37064,0.37703,0.38382,0.39075,0.3978,0.40581,0.41397,0.42147,0.42936,0.43643,0.44315,0.4492,0.45452,0.45944,0.46463,0.46937,0.47303,0.47643,0.47964,0.48128,0.48178,0.48262,0.48373,0.48582,0.49028,0.49723,0.50509,0.51337,0.52116,0.52894,0.53714,0.54356,0.54847,0.55197,0.55553,0.56162,0.56862,0.57593,0.58221,0.58829,0.59468,0.59958,0.60472,0.61216,0.62306,0.635,0.64556,0.6553,0.66629,0.67849,0.68783,0.69363,0.69836,0.70325,0.70829,0.71335,0.72002,0.72579,0.72889,0.72938,0.72961,0.72862,0.72859,0.73056,0.73621,0.74378,0.75004,0.75642,0.76273,0.76619,0.7671,0.76763,0.77,0.77222,0.77772,0.78486,0.78951,0.7918,0.79191,0.78961,0.78562,0.77911,0.77445,0.77205,0.77274,0.77593,0.78056,0.78523,0.79048,0.79763,0.80316,0.8088,0.81139,0.81189,0.81108,0.80959,0.80629,0.80228,0.79741,0.79322,0.79111,0.792,0.79692,0.8042,0.81221,0.81887,0.82238,0.8248,0.82846,0.83255,0.83589,0.83712,0.8355,0.83204,0.82898,0.83077,0.83198,0.83547,0.83961,0.84293,0.84628,0.85071,0.8549,0.8568,0.85394,0.8472,0.83774,0.83084,0.8244,0.81939,0.81815,0.81972,0.82417,0.82992,0.83452,0.83884,0.83912,0.83898,0.83726,0.8361,0.83449,0.83241,0.82915,0.82678,0.82615,0.8255,0.82542,0.82979,0.83649,0.84163,0.84271,0.84197,0.83788,0.83375,0.82939,0.8263,0.82368,0.82065,0.81707,0.81614,0.81574,0.81512,0.81511,0.81576,0.8194,0.82592,0.83472,0.84096,0.84335,0.84161,0.83672,0.83137,0.82593,0.82275,0.82257,0.82442,0.82521,0.82501,0.82803,0.83038,0.83469,0.84007,0.84256,0.8426,0.83958,0.83426,0.83035,0.82642,0.82295,0.81843,0.81756,0.82004,0.82372,0.82817,0.83444,0.83726,0.83649,0.83532,0.83566,0.83837,0.84697,0.8584,0.86604,0.866,0.85903,0.84859,0.84009,0.83296,0.82754,0.82512,0.82869,0.83684,0.8464,0.85514,0.86312,0.86628,0.8654,0.86136,0.85508,0.84927,0.8437,0.84076,0.8373,0.83648,0.83943,0.84271,0.84603,0.84627,0.8437,0.8422,0.84202,0.83819,0.8336,0.83071,0.83198,0.83774,0.84781,0.85878,0.86479,0.86688,0.86663,0.86498,0.86309,0.86115,0.85888,0.85662,0.85187,0.84743,0.84459,0.84351,0.84167,0.83971,0.83918,0.842,0.84657,0.8528,0.86254,0.87453,0.88679,0.89523,0.89833,0.89235,0.87927,0.8649,0.85397,0.84647,0.83879,0.83421,0.8332,0.83782,0.8453,0.85365,0.85694,0.85664,0.85581,0.8537,0.85128,0.84926,0.84863,0.84481,0.84294,0.84355,0.84464,0.84469,0.8439,0.84381],"run":[0.30849,0.30918,0.31046,0.31208,0.31379,0.3154,0.31698,0.31864,0.32042,0.32232,0.32428,0.32631,0.32844,0.33067,0.33296,0.33531,0.33777,0.34033,0.34298,0.34572,0.34858,0.35156,0.35459,0.35771,0.36086,0.36402,0.36718,0.3703,0.37337,0.37641,0.37941,0.38234,0.38519,0.38797,0.39063,0.39316,0.39558,0.3979,0.40016,0.40241,0.40472,0.40711,0.40958,0.41212,0.41472,0.41738,0.42006,0.42274,0.42537,0.42798,0.4306,0.43325,0.43594,0.43865,0.44137,0.44411,0.44684,0.44956,0.45232,0.45516,0.45811,0.46113,0.46422,0.46737,0.47062,0.47391,0.47719,0.48044,0.48367,0.48688,0.49007,0.49327,0.49645,0.49959,0.50266,0.50564,0.50854,0.51136,0.51413,0.51691,0.51971,0.52252,0.52534,0.52816,0.53096,0.53371,0.5364,0.53905,0.54167,0.54429,0.54694,0.54958,0.55218,0.55473,0.5572,0.55958,0.56185,0.56402,0.56612,0.56818,0.57024,0.5723,0.57437,0.57645,0.57855,0.58067,0.5828,0.58492,0.587,0.58904,0.59103,0.59295,0.5948,0.59658,0.59829,0.59995,0.60159,0.60325,0.60494,0.60666,0.60842,0.61017,0.61192,0.61366,0.61541,0.61716,0.61889,0.62059,0.62223,0.62382,0.6254,0.62696,0.62853,0.63011,0.63168,0.63326,0.63485,0.63644,0.63803,0.63957,0.64104,0.64243,0.64374,0.645,0.6462,0.64738,0.64855,0.64974,0.65095,0.65217,0.65341,0.65463,0.65583,0.65701,0.65817,0.6593,0.6604,0.66147,0.66251,0.66353,0.66454,0.66553,0.66654,0.66757,0.66863,0.66968,0.67071,0.6717,0.67266,0.67358,0.67448,0.67534,0.67619,0.677,0.67779,0.67857,0.67934,0.68011,0.68087,0.68164,0.68243,0.68327,0.68413,0.685,0.68584,0.68665,0.68743,0.68817,0.68888,0.68958,0.69029,0.69099,0.69168,0.69239,0.69309,0.69382,0.69456,0.69531,0.69605,0.69676,0.69745,0.69811,0.69874,0.69935,0.69993,0.7005,0.70108,0.70167,0.70227,0.7029,0.70354,0.70417,0.70478,0.70539,0.70601,0.70666,0.70736,0.70809,0.70881,0.70949,0.71012,0.71071,0.71126,0.71178,0.71228,0.71279,0.71334,0.71393,0.71454,0.71519,0.71584,0.71649,0.71711,0.7177,0.71826,0.71879,0.7193,0.7198,0.72029,0.72079,0.72129,0.72181,0.72232,0.72282,0.7233,0.72379,0.72425,0.72469,0.72511,0.72554,0.72599,0.72647,0.727,0.72754,0.72808,0.72863,0.72916,0.72968,0.73018,0.73068,0.73116,0.73162,0.73206,0.73249,0.73291,0.73332,0.73372,0.73411,0.73451,0.73492,0.73536,0.73583,0.73633,0.73688,0.73746,0.73804,0.7386,0.73911,0.73956,0.73996,0.74034,0.74069,0.74102,0.74135,0.74169,0.74205,0.74244,0.74284,0.74323,0.74362,0.744,0.74436,0.74472,0.74508,0.74541,0.74574,0.74607,0.7464,0.74673,0.74706,0.74738]},"ced":{"n_mol":50,"E_bulk_run0_kcalmol":196.09,"V_run0_A3":9066.3,"sum_E_single_fixed":629.74,"E_inter_kcalmol":-433.65,"CED_A_MJm3":332.3,"delta_A_MPa05":18.23,"E_gas_relaxed_mean":14.126,"E_bulk_prod_mean":217.07,"V_prod_mean_A3":9066.3,"CED_B_MJm3":374.9,"delta_B_MPa05":19.36,"diff_pct":12.8,"gas_steps":20000,"note":__L("짧은 실행(수십 ps · ρ 수렴 전) · 두 경로의 「구조」와 차이를 보는 값 · 데이터셋 전체에서 한 방식 고정(원본 06주차 #16)","Short run (tens of ps · ρ before convergence) · values for viewing the \"structure\" and difference of the two routes · fix one method across the dataset (original week-06 #16)")},"cedtrace":{"cumA":[13.59,27.88,37.59,50.09,64.29,77.45,87.3,103.67,120.0,133.99,146.37,159.46,169.81,183.4,196.26,206.87,224.19,237.47,249.69,259.44,269.17,280.14,289.52,302.7,312.45,324.43,337.12,348.09,361.56,371.52,386.54,399.45,417.4,427.26,438.99,449.4,466.12,476.61,486.59,506.37,518.04,524.87,541.31,558.8,569.34,582.61,594.89,609.19,617.11,629.74],"runB":[13.592,16.719,17.36,16.081,15.535,16.51,16.348,16.049,15.792,15.404,15.073,15.177,14.879,14.907,14.798,14.435,14.269,14.384,14.505,14.411,14.436,14.298,14.213,14.29,14.263,14.163,14.258,14.218,14.207,14.287,14.32,14.34,14.333,14.424,14.391,14.565,14.618,14.553,14.545,14.522,14.481,14.504,14.503,14.494,14.421,14.421,14.384,14.342,14.334,14.283,14.257,14.275,14.207,14.178,14.167,14.179,14.16,14.176,14.155,14.158,14.153,14.144,14.18,14.23,14.24,14.195,14.186,14.199,14.172,14.187,14.164,14.136,14.091,14.082,14.087,14.051,14.059,14.057,13.997,14.011,14.016,13.981,13.978,14.011,14.017,13.993,14.02,14.021,14.008,14.045,14.046,14.021,14.062,14.064,14.057,14.134,14.109,14.122,14.154,14.182,14.147]},"gk":{"n_samples":4001,"dt_fs":5.0,"t_total_ps":20.0,"V_mean_A3":9066.3,"T_K":298.0,"C0_atm2":2693728.2,"first_zero_fs":15.0,"eta_running_at_tmax_mPas":0.2819,"eta_max_mPas":0.3639,"tmax_fs":1995.0,"plateau_rel_slope_last20pct":-0.022,"plateau_reached":true,"note":__L("수십 ps 실행 · 러닝 적분의 형태(상승 → 흔들림)만 · 평탄 구간은 10~100 ns · 다중 시드에서(원본 06주차 #28)","Tens-of-ps run · only the shape of the running integral (rise → wobble) · plateau region from 10~100 ns · multiple seeds (original week-06 #28)")},"gkcurve":{"t":[0.0,5.0,10.0,15.0,20.0,25.0,30.0,35.0,40.0,45.0,50.0,55.0,60.0,65.0,70.0,75.0,80.0,85.0,90.0,95.0,100.0,105.0,110.0,115.0,120.0,125.0,130.0,135.0,140.0,145.0,150.0,155.0,160.0,165.0,170.0,175.0,180.0,185.0,190.0,195.0,200.0,205.0,210.0,215.0,220.0,225.0,230.0,235.0,240.0,245.0,250.0,255.0,260.0,265.0,270.0,275.0,280.0,285.0,290.0,295.0,300.0,305.0,310.0,315.0,320.0,325.0,330.0,335.0,340.0,345.0,350.0,355.0,360.0,365.0,370.0,375.0,380.0,385.0,390.0,395.0,400.0,405.0,410.0,415.0,420.0,425.0,430.0,435.0,440.0,445.0,450.0,455.0,460.0,465.0,470.0,475.0,480.0,485.0,490.0,495.0,500.0,505.0,510.0,515.0,520.0,525.0,530.0,535.0,540.0,545.0,550.0,555.0,560.0,565.0,570.0,575.0,580.0,585.0,590.0,595.0,600.0,605.0,610.0,615.0,620.0,625.0,630.0,635.0,640.0,645.0,650.0,655.0,660.0,665.0,670.0,675.0,680.0,685.0,690.0,695.0,700.0,705.0,710.0,715.0,720.0,725.0,730.0,735.0,740.0,745.0,750.0,755.0,760.0,765.0,770.0,775.0,780.0,785.0,790.0,795.0,800.0,805.0,810.0,815.0,820.0,825.0,830.0,835.0,840.0,845.0,850.0,855.0,860.0,865.0,870.0,875.0,880.0,885.0,890.0,895.0,900.0,905.0,910.0,915.0,920.0,925.0,930.0,935.0,940.0,945.0,950.0,955.0,960.0,965.0,970.0,975.0,980.0,985.0,990.0,995.0,1000.0,1005.0,1010.0,1015.0,1020.0,1025.0,1030.0,1035.0,1040.0,1045.0,1050.0,1055.0,1060.0,1065.0,1070.0,1075.0,1080.0,1085.0,1090.0,1095.0,1100.0,1105.0,1110.0,1115.0,1120.0,1125.0,1130.0,1135.0,1140.0,1145.0,1150.0,1155.0,1160.0,1165.0,1170.0,1175.0,1180.0,1185.0,1190.0,1195.0,1200.0,1205.0,1210.0,1215.0,1220.0,1225.0,1230.0,1235.0,1240.0,1245.0,1250.0,1255.0,1260.0,1265.0,1270.0,1275.0,1280.0,1285.0,1290.0,1295.0,1300.0,1305.0,1310.0,1315.0,1320.0,1325.0,1330.0,1335.0,1340.0,1345.0,1350.0,1355.0,1360.0,1365.0,1370.0,1375.0,1380.0,1385.0,1390.0,1395.0,1400.0,1405.0,1410.0,1415.0,1420.0,1425.0,1430.0,1435.0,1440.0,1445.0,1450.0,1455.0,1460.0,1465.0,1470.0,1475.0,1480.0,1485.0,1490.0,1495.0,1500.0,1505.0,1510.0,1515.0,1520.0,1525.0,1530.0,1535.0,1540.0,1545.0,1550.0,1555.0,1560.0,1565.0,1570.0,1575.0,1580.0,1585.0,1590.0,1595.0,1600.0,1605.0,1610.0,1615.0,1620.0,1625.0,1630.0,1635.0,1640.0,1645.0,1650.0,1655.0,1660.0,1665.0,1670.0,1675.0,1680.0,1685.0,1690.0,1695.0,1700.0,1705.0,1710.0,1715.0,1720.0,1725.0,1730.0,1735.0,1740.0,1745.0,1750.0,1755.0,1760.0,1765.0,1770.0,1775.0,1780.0,1785.0,1790.0,1795.0,1800.0,1805.0,1810.0,1815.0,1820.0,1825.0,1830.0,1835.0,1840.0,1845.0,1850.0,1855.0,1860.0,1865.0,1870.0,1875.0,1880.0,1885.0,1890.0,1895.0,1900.0,1905.0,1910.0,1915.0,1920.0,1925.0,1930.0,1935.0,1940.0,1945.0,1950.0,1955.0,1960.0,1965.0,1970.0,1975.0,1980.0,1985.0,1990.0,1995.0],"C":[1.0,0.3011,0.3185,-0.3697,-0.1622,-0.3119,-0.1949,-0.2035,-0.2366,0.1381,0.075,0.483,0.0757,0.3128,-0.1441,0.1304,-0.1671,0.0395,-0.1477,-0.0663,-0.0315,-0.0022,0.1798,-0.0228,0.093,-0.2334,0.0622,-0.0945,0.2374,-0.0239,0.0879,-0.0698,0.0894,0.0985,-0.0034,-0.0717,-0.273,-0.0147,-0.0736,0.2077,-0.0916,0.0532,-0.1042,0.2182,0.1853,0.2325,0.0171,-0.1598,-0.201,-0.2979,-0.1364,-0.2211,0.064,0.0583,0.4024,0.2987,0.352,0.0262,-0.0901,-0.2482,-0.2417,-0.1906,-0.2209,-0.0932,-0.0713,0.2482,0.2717,0.3851,0.0785,-0.0232,-0.2131,-0.1057,-0.079,-0.044,-0.0455,-0.0492,0.1039,0.1002,0.1525,-0.0828,-0.1002,-0.1834,0.0226,0.0728,0.1543,0.0668,0.0238,0.012,-0.005,0.0102,-0.092,-0.0774,-0.1272,0.0078,0.0095,0.0834,0.0107,0.0507,0.0704,0.1317,0.1,-0.027,-0.1321,-0.2059,-0.1082,-0.0547,0.0381,-0.007,0.0498,0.0895,0.2027,0.191,0.0952,-0.0608,-0.1794,-0.1859,-0.1794,-0.1096,-0.0906,0.0359,0.1344,0.2632,0.2303,0.1248,-0.0557,-0.1557,-0.1572,-0.1025,-0.0342,-0.0301,0.0104,0.0333,0.1113,0.0849,0.0228,-0.096,-0.1088,-0.0398,0.0634,0.1083,0.0562,0.014,-0.0225,0.0204,-0.0017,-0.0404,-0.1328,-0.1344,-0.0632,0.0622,0.1325,0.1175,0.0668,0.0165,0.0192,-0.0015,-0.0325,-0.0982,-0.1121,-0.0791,-0.0016,0.0416,0.0374,0.0205,0.0339,0.0934,0.1172,0.0756,-0.0377,-0.1265,-0.1504,-0.1047,-0.0505,-0.0232,0.0095,0.0628,0.1449,0.169,0.1181,-0.0152,-0.1105,-0.1427,-0.0945,-0.0484,-0.023,-0.0129,0.0164,0.0732,0.0921,0.0651,-0.0242,-0.0739,-0.0746,-0.0059,0.0459,0.0585,0.03,-0.0004,0.0015,-0.0155,-0.0405,-0.108,-0.1072,-0.0568,0.0653,0.1337,0.1304,0.0603,-0.0063,-0.0153,-0.0207,-0.0239,-0.0867,-0.1018,-0.0866,0.0108,0.066,0.0825,0.0352,0.0138,0.0276,0.0519,0.0474,-0.0206,-0.0703,-0.1069,-0.0537,-0.0214,0.0234,0.0048,0.0277,0.0515,0.0993,0.095,0.0272,-0.0476,-0.1076,-0.0736,-0.0469,0.0069,-0.0099,0.0215,0.0328,0.0876,0.0658,0.0154,-0.0596,-0.0783,-0.0254,0.0292,0.0747,0.0304,0.0202,-0.0214,0.0086,-0.0321,-0.0415,-0.0911,-0.045,0.0192,0.1001,0.1206,0.0678,0.0263,-0.0307,-0.009,-0.0472,-0.0407,-0.0959,-0.048,-0.0128,0.074,0.0806,0.0546,0.009,-0.0147,0.0226,0.0145,0.0237,-0.0574,-0.0447,-0.0566,0.0285,0.0186,0.0233,-0.0231,-0.0034,0.0394,0.0619,0.0563,-0.0286,-0.0444,-0.0769,0.0006,-0.009,0.0307,-0.0159,0.0213,0.0286,0.0536,0.0243,-0.0363,-0.0538,-0.0581,0.0233,0.0353,0.0693,0.0011,0.0022,-0.0322,-0.0053,-0.0344,-0.0515,-0.0529,-0.0108,0.0736,0.0962,0.0971,0.0168,-0.0069,-0.0509,-0.0331,-0.0633,-0.0612,-0.0579,-0.0047,0.0621,0.0894,0.0819,0.014,-0.008,-0.0327,0.0066,-0.0115,-0.0114,-0.0472,-0.0188,0.0083,0.0391,0.0199,-0.0192,-0.0258,-0.0094,0.0519,0.0442,0.0369,-0.0304,-0.0218,-0.0286,0.0157,-0.0071,-0.0072,-0.0188,0.0147,0.0403,0.0285,0.0039,-0.0477,-0.0241,-0.0129,0.0465,0.0274,0.0255,-0.0179,-0.0057,-0.0059,-0.0034,-0.0256,-0.0539,-0.0261,0.0101,0.0827,0.0686,0.0546,-0.0283,-0.0291,-0.0501,-0.0252,-0.0454,-0.0441,-0.0163,0.0282,0.0941,0.0678,0.0564,-0.033,-0.0214,-0.0589,-0.0115,-0.0415,-0.0101,-0.0123,0.0242,0.042,0.0162,0.0067,-0.0464,-0.0007,-0.0126,0.0508],"eta":[0.0,0.19823,0.29263,0.28484,0.2038,0.13157,0.05435,-0.00635,-0.07341,-0.08843,-0.05597,0.02904,0.11417,0.17336,0.19906,0.19697,0.19138,0.17195,0.15547,0.12287,0.10798,0.10285,0.12991,0.15383,0.16454,0.14314,0.11705,0.11214,0.13391,0.16645,0.1762,0.17896,0.18194,0.21057,0.22506,0.21363,0.16112,0.11728,0.10383,0.12424,0.14193,0.13608,0.1283,0.14566,0.20714,0.2708,0.30883,0.28708,0.23211,0.1561,0.08992,0.03546,0.01152,0.03015,0.10034,0.20715,0.30629,0.36392,0.3542,0.30267,0.22803,0.16218,0.09949,0.05165,0.0266,0.05355,0.13275,0.23282,0.30345,0.31188,0.27587,0.2273,0.19915,0.18042,0.16678,0.15235,0.1607,0.1918,0.23031,0.24093,0.21305,0.16985,0.14535,0.15988,0.19449,0.22818,0.24199,0.24745,0.24852,0.24932,0.23687,0.21106,0.17989,0.1617,0.16433,0.17847,0.1928,0.20214,0.22059,0.25137,0.28666,0.29778,0.27355,0.22206,0.17421,0.1494,0.14688,0.15162,0.15813,0.17935,0.22386,0.28385,0.32746,0.33269,0.29608,0.24042,0.18477,0.14074,0.11025,0.10192,0.12786,0.18843,0.26361,0.31772,0.32824,0.29603,0.24836,0.2088,0.18797,0.17817,0.17517,0.18183,0.20386,0.23375,0.25017,0.23903,0.20783,0.18518,0.18877,0.21492,0.23997,0.25067,0.24938,0.24907,0.25191,0.24549,0.2191,0.17837,0.14826,0.14811,0.17778,0.21586,0.24393,0.25661,0.26205,0.26474,0.25955,0.23963,0.2076,0.17847,0.16617,0.17227,0.18431,0.19314,0.20143,0.22082,0.2529,0.28228,0.28806,0.26303,0.22084,0.18196,0.15831,0.14707,0.14498,0.156,0.18765,0.23547,0.2792,0.29486,0.27571,0.23712,0.20098,0.17922,0.16834,0.16287,0.1634,0.17705,0.20225,0.22619,0.23242,0.21747,0.19484,0.18258,0.18868,0.20459,0.21807,0.22258,0.22274,0.2206,0.21206,0.18942,0.15663,0.13165,0.13295,0.16327,0.20351,0.23257,0.24079,0.2375,0.23202,0.22523,0.20838,0.17966,0.15095,0.13941,0.15111,0.17374,0.19167,0.19913,0.20543,0.21753,0.23266,0.23674,0.2229,0.19591,0.17144,0.16001,0.16031,0.16461,0.16956,0.18162,0.2046,0.23419,0.25281,0.24969,0.22605,0.19845,0.18008,0.17398,0.17353,0.17529,0.18356,0.20191,0.22529,0.23767,0.23094,0.20993,0.19414,0.19473,0.21057,0.22659,0.23429,0.2341,0.23214,0.22855,0.21733,0.19712,0.17639,0.17247,0.19063,0.22425,0.25296,0.2673,0.26663,0.26059,0.25202,0.23864,0.21784,0.19592,0.18665,0.19597,0.21951,0.24011,0.24979,0.24892,0.25012,0.25578,0.2616,0.25647,0.24091,0.22548,0.22121,0.22838,0.23477,0.23481,0.23079,0.23628,0.25172,0.26972,0.27393,0.2628,0.24432,0.2327,0.23141,0.23472,0.23698,0.23781,0.24541,0.25793,0.26979,0.26796,0.25423,0.23718,0.23189,0.24082,0.25676,0.26749,0.26799,0.26342,0.2577,0.25165,0.23856,0.22265,0.21295,0.22251,0.24839,0.27784,0.29518,0.29668,0.28786,0.27507,0.26039,0.24143,0.22329,0.21375,0.2225,0.24558,0.27168,0.2863,0.28721,0.281,0.27702,0.27627,0.27278,0.26385,0.25378,0.25217,0.25939,0.26838,0.26849,0.26163,0.25627,0.26276,0.27741,0.28977,0.29075,0.28281,0.27513,0.27315,0.27445,0.27228,0.26832,0.2677,0.27607,0.28655,0.29149,0.28482,0.27389,0.26825,0.27337,0.28464,0.29272,0.29388,0.29027,0.2885,0.28708,0.28266,0.27054,0.25835,0.25591,0.27004,0.29308,0.31185,0.31587,0.30712,0.29505,0.28358,0.27283,0.25921,0.25002,0.25184,0.27046,0.29513,0.31405,0.31763,0.30935,0.29712,0.2864,0.27832,0.27045,0.26703,0.26883,0.27892,0.28779,0.29127,0.28522,0.27806,0.27604,0.28187],"comp":[[0.0,0.20495,0.30524,0.30028,0.2171,0.13789,0.05227,-0.01418,-0.08276,-0.09756,-0.06702,0.01222,0.09093,0.14761,0.17726,0.18381,0.18797,0.17697,0.16739,0.13862,0.12075,0.10264,0.10902,0.11397,0.11519,0.09632,0.07968,0.08766,0.12508,0.17583,0.20083,0.20657,0.19548,0.19717,0.18534,0.15819,0.10572,0.07312,0.0773,0.11502,0.14598,0.14626,0.13627,0.14447,0.1927,0.24633,0.27982,0.2618,0.21268,0.14129,0.07516,0.02009,-0.00269,0.01941,0.09271,0.19985,0.29988,0.35991,0.35628,0.30702,0.22897,0.15328,0.0827,0.03269,0.01048,0.04043,0.12064,0.22448,0.30314,0.32241,0.29158,0.24086,0.20543,0.1827,0.16965,0.15771,0.16408,0.18748,0.21715,0.22422,0.20058,0.16655,0.15259,0.17689,0.22162,0.26205,0.27476,0.2653,0.24275,0.22028,0.19732,0.17673,0.16292,0.16443,0.1826,0.20692,0.22588,0.23431,0.24108,0.25095,0.26235,0.26038,0.23799,0.20089,0.16709,0.15158,0.15446,0.16491,0.17515,0.19275,0.22731,0.27709,0.32075,0.33328,0.30596,0.24986,0.18682,0.13171,0.09512,0.08649,0.1167,0.18483,0.26822,0.3338,0.3535,0.32762,0.27609,0.22668,0.19244,0.17541,0.17177,0.1804,0.20223,0.22828,0.24638,0.24341,0.22773,0.21566,0.22452,0.2495,0.27397,0.28223,0.27201,0.25557,0.23963,0.22425,0.20042,0.17381,0.15812,0.17175,0.21174,0.25962,0.28982,0.29307,0.27676,0.25429,0.2341,0.2149,0.19886,0.18732,0.18911,0.19828,0.20898,0.21169,0.2129,0.22136,0.24301,0.26875,0.28196,0.27377,0.24343,0.20483,0.16705,0.14191,0.13128,0.14323,0.17545,0.22444,0.27192,0.2987,0.29402,0.26233,0.22219,0.1869,0.16548,0.15321,0.15334,0.16451,0.18887,0.21334,0.22653,0.22023,0.20335,0.19066,0.19196,0.20578,0.2192,0.22725,0.22426,0.21462,0.1939,0.16688,0.13785,0.12426,0.13428,0.16836,0.20872,0.23532,0.23929,0.22346,0.20298,0.18408,0.17235,0.16069,0.15526,0.15604,0.1693,0.18419,0.19187,0.1868,0.17655,0.17418,0.1833,0.19993,0.2084,0.20676,0.19404,0.18236,0.17067,0.16257,0.15569,0.15771,0.17195,0.19783,0.2249,0.23917,0.2359,0.21517,0.1909,0.16934,0.16045,0.16088,0.17199,0.18779,0.20661,0.21921,0.22044,0.20891,0.194,0.18874,0.19773,0.2167,0.23084,0.23616,0.22904,0.21749,0.19953,0.18066,0.16462,0.16439,0.18244,0.21281,0.24061,0.25357,0.2522,0.23967,0.22578,0.21127,0.20259,0.1987,0.20505,0.21653,0.22938,0.23414,0.22773,0.21355,0.20208,0.20405,0.21995,0.24296,0.25867,0.26524,0.26242,0.25712,0.2454,0.22785,0.20606,0.19463,0.20318,0.23032,0.26112,0.27847,0.27775,0.26403,0.25041,0.24059,0.23723,0.23594,0.24083,0.24918,0.25998,0.26452,0.2592,0.24691,0.23724,0.23976,0.25395,0.27326,0.28472,0.28542,0.27484,0.25958,0.24071,0.22476,0.21679,0.22375,0.2456,0.27419,0.29761,0.3051,0.2961,0.27709,0.25942,0.24773,0.24365,0.24404,0.25046,0.26232,0.27545,0.28121,0.27419,0.25943,0.25014,0.25636,0.27593,0.29837,0.31347,0.31868,0.31509,0.30068,0.27396,0.24179,0.21953,0.22328,0.25378,0.29755,0.33313,0.35004,0.34645,0.33166,0.31113,0.28973,0.27188,0.26394,0.27042,0.28672,0.30583,0.31505,0.31362,0.30419,0.30005,0.30606,0.3205,0.33098,0.33115,0.32152,0.3105,0.30192,0.29206,0.28084,0.2718,0.2771,0.29665,0.32469,0.34253,0.34591,0.33541,0.32074,0.30471,0.28815,0.2755,0.27267,0.28651,0.30785,0.32589,0.3256,0.31141,0.2918,0.2829,0.28892,0.30665,0.32701,0.33866,0.33827,0.32193,0.29564,0.26352,0.23969,0.23312,0.25203],[0.0,0.1772,0.25727,0.24851,0.17423,0.11945,0.05948,0.01877,-0.03954,-0.05388,-0.03608,0.03003,0.09501,0.14182,0.16436,0.16823,0.17802,0.17542,0.17673,0.15056,0.13454,0.11544,0.12724,0.13366,0.13504,0.11181,0.09565,0.10676,0.14425,0.18677,0.19553,0.19155,0.17937,0.19365,0.19352,0.17867,0.12955,0.09946,0.10027,0.13608,0.16474,0.16246,0.14792,0.14599,0.18613,0.23119,0.26624,0.2509,0.2131,0.15326,0.10396,0.06015,0.03979,0.04978,0.10073,0.18585,0.2672,0.32053,0.31513,0.27816,0.22024,0.17474,0.12597,0.08317,0.04816,0.05496,0.11082,0.19223,0.25489,0.26552,0.24309,0.21291,0.2058,0.20092,0.19276,0.16966,0.16078,0.1694,0.19052,0.19298,0.16912,0.13866,0.12954,0.15921,0.20323,0.24211,0.25076,0.24532,0.22922,0.2184,0.20189,0.18268,0.16223,0.15598,0.17,0.19185,0.2091,0.20932,0.21231,0.22603,0.25663,0.27382,0.26564,0.2298,0.19505,0.17855,0.17815,0.17752,0.16938,0.17283,0.20024,0.25348,0.29976,0.31955,0.30102,0.26514,0.22455,0.19092,0.16194,0.14252,0.14607,0.17777,0.23283,0.27987,0.30157,0.28759,0.262,0.24032,0.23338,0.22865,0.22002,0.21083,0.21033,0.22266,0.22966,0.22278,0.20068,0.19185,0.20678,0.24467,0.27644,0.28661,0.27465,0.25627,0.24431,0.2315,0.21282,0.18453,0.16933,0.17746,0.21107,0.24421,0.26223,0.26075,0.25554,0.25572,0.25645,0.24927,0.22883,0.21096,0.20317,0.2127,0.22099,0.22319,0.21712,0.22198,0.24404,0.27579,0.29648,0.29065,0.26716,0.23803,0.22085,0.20644,0.19593,0.18709,0.19933,0.23326,0.27826,0.30648,0.30397,0.28097,0.2542,0.2409,0.23192,0.2258,0.21532,0.21609,0.2266,0.24501,0.25414,0.25098,0.24316,0.24368,0.25895,0.27589,0.28588,0.27685,0.26234,0.24615,0.23793,0.22639,0.21315,0.20257,0.21056,0.24076,0.27824,0.30431,0.3041,0.2905,0.27275,0.26351,0.25148,0.23711,0.22079,0.22032,0.23625,0.25956,0.27223,0.26948,0.26433,0.2669,0.28323,0.29516,0.29668,0.28009,0.2629,0.24957,0.24635,0.24262,0.23919,0.24222,0.25942,0.29047,0.3154,0.32374,0.30825,0.28978,0.27545,0.27361,0.26925,0.2625,0.25552,0.26183,0.28218,0.30304,0.31238,0.30456,0.29675,0.29655,0.31167,0.32308,0.32709,0.31714,0.30856,0.30261,0.30034,0.2948,0.28821,0.29202,0.30968,0.3408,0.36257,0.37035,0.35736,0.34329,0.33125,0.32821,0.32234,0.3163,0.31435,0.32323,0.34137,0.35386,0.35761,0.34947,0.34748,0.34937,0.35897,0.35864,0.35203,0.33946,0.33505,0.33798,0.34125,0.33918,0.33063,0.33153,0.34164,0.36326,0.37408,0.37422,0.36023,0.3502,0.3438,0.34121,0.33465,0.32629,0.3269,0.33689,0.35464,0.36114,0.35964,0.35015,0.35119,0.35935,0.37199,0.37311,0.36276,0.34741,0.33708,0.33649,0.33605,0.33557,0.33275,0.34213,0.35936,0.38172,0.3916,0.38932,0.37777,0.36806,0.36307,0.35754,0.35111,0.34325,0.34634,0.35727,0.37554,0.38456,0.38477,0.37763,0.37512,0.37811,0.38126,0.37918,0.37077,0.36663,0.36609,0.37103,0.36966,0.36636,0.36205,0.36788,0.37993,0.39303,0.39697,0.38943,0.37821,0.36865,0.36749,0.36663,0.36822,0.36733,0.37316,0.37955,0.38706,0.3875,0.38448,0.38236,0.38375,0.3881,0.38535,0.37889,0.36837,0.36768,0.36946,0.37476,0.37149,0.36695,0.36558,0.3743,0.38814,0.39548,0.39252,0.37773,0.36734,0.36033,0.36212,0.3592,0.35668,0.35196,0.35658,0.36574,0.37638,0.38101,0.37617,0.36934,0.36195,0.3618,0.35851,0.35623,0.34768,0.34621,0.34626,0.35213,0.35463,0.35621,0.35883,0.36299],[0.0,0.21254,0.31538,0.30572,0.22007,0.13736,0.05131,-0.02363,-0.09793,-0.11386,-0.06482,0.04487,0.15658,0.23067,0.25557,0.23887,0.20816,0.16346,0.12229,0.07944,0.06864,0.09047,0.15348,0.21387,0.24337,0.2213,0.17583,0.14199,0.13241,0.13674,0.13224,0.13875,0.17099,0.2409,0.29633,0.30403,0.24807,0.17928,0.13391,0.12163,0.11507,0.09952,0.10072,0.14653,0.24259,0.33488,0.38043,0.34853,0.27055,0.17374,0.09065,0.02613,-0.00254,0.02124,0.10757,0.23576,0.35179,0.41132,0.39118,0.32282,0.23489,0.15851,0.08981,0.03909,0.02116,0.06525,0.1668,0.28174,0.35232,0.3477,0.29295,0.22812,0.18623,0.15763,0.13793,0.1297,0.15723,0.21853,0.28326,0.30561,0.26947,0.20434,0.15391,0.14355,0.15861,0.18036,0.20045,0.23172,0.27358,0.30928,0.3114,0.27378,0.21451,0.16469,0.14039,0.13666,0.14343,0.1628,0.20837,0.27714,0.34101,0.35914,0.31702,0.23548,0.16051,0.11807,0.10801,0.11242,0.12987,0.17246,0.24403,0.32098,0.36186,0.34523,0.28126,0.20628,0.14296,0.09961,0.07368,0.07674,0.12081,0.20268,0.28978,0.33948,0.32967,0.27289,0.20699,0.1594,0.1381,0.13045,0.13372,0.15426,0.19903,0.25032,0.27447,0.2509,0.19508,0.14802,0.13499,0.15058,0.16951,0.18316,0.20148,0.23536,0.27179,0.28073,0.24404,0.17678,0.11733,0.09511,0.11051,0.14375,0.17973,0.21602,0.25383,0.28419,0.2881,0.25473,0.1951,0.13713,0.10623,0.10583,0.12297,0.14454,0.17427,0.21912,0.27165,0.30229,0.28572,0.22468,0.15193,0.10304,0.08703,0.09286,0.10773,0.13769,0.18818,0.24873,0.28743,0.27941,0.22913,0.16807,0.12656,0.10986,0.10763,0.10959,0.12153,0.15055,0.19126,0.22023,0.21658,0.18121,0.13802,0.11339,0.11513,0.13211,0.14915,0.16362,0.18161,0.20103,0.20434,0.175,0.1189,0.06811,0.054,0.08069,0.12358,0.15808,0.17899,0.19854,0.22033,0.2281,0.20132,0.14119,0.07681,0.04186,0.04777,0.07747,0.11092,0.14111,0.17542,0.21151,0.23144,0.21513,0.16362,0.10087,0.0574,0.0481,0.06392,0.08865,0.1138,0.14494,0.18242,0.21427,0.21812,0.18616,0.13401,0.0904,0.0739,0.07899,0.09087,0.1025,0.12318,0.15612,0.18709,0.19078,0.15999,0.11632,0.09168,0.0989,0.12232,0.13999,0.14495,0.14902,0.15882,0.16555,0.15211,0.1159,0.07636,0.06099,0.07976,0.11915,0.15571,0.17797,0.19034,0.1988,0.19904,0.17643,0.12857,0.07276,0.04056,0.04813,0.0878,0.13234,0.16404,0.18373,0.20081,0.21393,0.20589,0.16781,0.11205,0.07175,0.06615,0.09004,0.11765,0.13741,0.15567,0.1827,0.21033,0.21557,0.18659,0.13572,0.09498,0.08385,0.10002,0.12235,0.13907,0.15121,0.16851,0.18772,0.19475,0.17821,0.14385,0.11449,0.10723,0.12334,0.14433,0.1561,0.15651,0.15741,0.16118,0.15888,0.13891,0.10762,0.0893,0.10166,0.1402,0.17761,0.19634,0.19562,0.18973,0.18007,0.15869,0.11903,0.07511,0.05395,0.07068,0.11715,0.16405,0.19312,0.20266,0.20594,0.20582,0.19435,0.16115,0.114,0.07711,0.0712,0.09699,0.13343,0.16185,0.17675,0.18724,0.1971,0.19851,0.17872,0.14216,0.10895,0.10072,0.11912,0.14474,0.16047,0.16485,0.17182,0.18463,0.19337,0.18157,0.15193,0.12357,0.11821,0.13632,0.15977,0.17231,0.17177,0.1713,0.1763,0.1813,0.1713,0.14806,0.12726,0.13036,0.15872,0.19446,0.21539,0.21256,0.19773,0.18241,0.16969,0.15167,0.13027,0.11788,0.13088,0.1683,0.2118,0.2399,0.24627,0.24048,0.23021,0.21433,0.18423,0.14619,0.11784,0.12015,0.15228,0.19518,0.22602,0.23752,0.23827,0.23618,0.23059]]},"stress":{"t":[30000.0,30005.0,30010.0,30015.0,30020.0,30025.0,30030.0,30035.0,30040.0,30045.0,30050.0,30055.0,30060.0,30065.0,30070.0,30075.0,30080.0,30085.0,30090.0,30095.0,30100.0,30105.0,30110.0,30115.0,30120.0,30125.0,30130.0,30135.0,30140.0,30145.0,30150.0,30155.0,30160.0,30165.0,30170.0,30175.0,30180.0,30185.0,30190.0,30195.0,30200.0,30205.0,30210.0,30215.0,30220.0,30225.0,30230.0,30235.0,30240.0,30245.0,30250.0,30255.0,30260.0,30265.0,30270.0,30275.0,30280.0,30285.0,30290.0,30295.0,30300.0,30305.0,30310.0,30315.0,30320.0,30325.0,30330.0,30335.0,30340.0,30345.0,30350.0,30355.0,30360.0,30365.0,30370.0,30375.0,30380.0,30385.0,30390.0,30395.0,30400.0,30405.0,30410.0,30415.0,30420.0,30425.0,30430.0,30435.0,30440.0,30445.0,30450.0,30455.0,30460.0,30465.0,30470.0,30475.0,30480.0,30485.0,30490.0,30495.0,30500.0,30505.0,30510.0,30515.0,30520.0,30525.0,30530.0,30535.0,30540.0,30545.0,30550.0,30555.0,30560.0,30565.0,30570.0,30575.0,30580.0,30585.0,30590.0,30595.0,30600.0,30605.0,30610.0,30615.0,30620.0,30625.0,30630.0,30635.0,30640.0,30645.0,30650.0,30655.0,30660.0,30665.0,30670.0,30675.0,30680.0,30685.0,30690.0,30695.0,30700.0,30705.0,30710.0,30715.0,30720.0,30725.0,30730.0,30735.0,30740.0,30745.0,30750.0,30755.0,30760.0,30765.0,30770.0,30775.0,30780.0,30785.0,30790.0,30795.0,30800.0,30805.0,30810.0,30815.0,30820.0,30825.0,30830.0,30835.0,30840.0,30845.0,30850.0,30855.0,30860.0,30865.0,30870.0,30875.0,30880.0,30885.0,30890.0,30895.0,30900.0,30905.0,30910.0,30915.0,30920.0,30925.0,30930.0,30935.0,30940.0,30945.0,30950.0,30955.0,30960.0,30965.0,30970.0,30975.0,30980.0,30985.0,30990.0,30995.0,31000.0,31005.0,31010.0,31015.0,31020.0,31025.0,31030.0,31035.0,31040.0,31045.0,31050.0,31055.0,31060.0,31065.0,31070.0,31075.0,31080.0,31085.0,31090.0,31095.0,31100.0,31105.0,31110.0,31115.0,31120.0,31125.0,31130.0,31135.0,31140.0,31145.0,31150.0,31155.0,31160.0,31165.0,31170.0,31175.0,31180.0,31185.0,31190.0,31195.0,31200.0,31205.0,31210.0,31215.0,31220.0,31225.0,31230.0,31235.0,31240.0,31245.0,31250.0,31255.0,31260.0,31265.0,31270.0,31275.0,31280.0,31285.0,31290.0,31295.0,31300.0,31305.0,31310.0,31315.0,31320.0,31325.0,31330.0,31335.0,31340.0,31345.0,31350.0,31355.0,31360.0,31365.0,31370.0,31375.0,31380.0,31385.0,31390.0,31395.0,31400.0,31405.0,31410.0,31415.0,31420.0,31425.0,31430.0,31435.0,31440.0,31445.0,31450.0,31455.0,31460.0,31465.0,31470.0,31475.0,31480.0,31485.0,31490.0,31495.0,31500.0,31505.0,31510.0,31515.0,31520.0,31525.0,31530.0,31535.0,31540.0,31545.0,31550.0,31555.0,31560.0,31565.0,31570.0,31575.0,31580.0,31585.0,31590.0,31595.0,31600.0,31605.0,31610.0,31615.0,31620.0,31625.0,31630.0,31635.0,31640.0,31645.0,31650.0,31655.0,31660.0,31665.0,31670.0,31675.0,31680.0,31685.0,31690.0,31695.0,31700.0,31705.0,31710.0,31715.0,31720.0,31725.0,31730.0,31735.0,31740.0,31745.0,31750.0,31755.0,31760.0,31765.0,31770.0,31775.0,31780.0,31785.0,31790.0,31795.0,31800.0,31805.0,31810.0,31815.0,31820.0,31825.0,31830.0,31835.0,31840.0,31845.0,31850.0,31855.0,31860.0,31865.0,31870.0,31875.0,31880.0,31885.0,31890.0,31895.0,31900.0,31905.0,31910.0,31915.0,31920.0,31925.0,31930.0,31935.0,31940.0,31945.0,31950.0,31955.0,31960.0,31965.0,31970.0,31975.0,31980.0,31985.0,31990.0,31995.0],"p":[-2007.9,-63.8,-2894.8,194.4,-3289.5,-367.4,-2311.8,1413.6,1759.7,1627.5,3031.2,-434.8,502.9,-3429.5,-1212.2,-2874.2,1272.2,-89.0,2305.6,-615.8,-45.2,-1475.8,-1970.0,15.7,1503.0,1793.1,535.1,38.8,-321.6,866.4,430.3,1473.8,-1342.0,-1369.3,-3264.9,-2108.9,-239.0,1614.8,3883.1,2556.1,3005.0,744.7,-105.5,-3155.0,-3348.2,-1761.0,-796.2,276.8,197.3,2946.7,1580.5,2399.9,-1099.2,639.0,728.7,1343.5,-2155.9,-3413.9,-3253.3,-2004.1,318.3,448.1,2816.0,1345.1,2253.3,-621.9,-163.8,-2463.8,-1537.1,-1703.2,1005.0,1096.6,-39.9,-1097.1,-2465.5,1609.8,40.5,2119.9,-1508.0,336.4,-1820.1,-328.1,-565.0,1490.3,3132.8,1699.6,514.2,-3129.6,-2037.7,-2274.9,-554.0,-320.3,1480.7,432.4,1963.6,380.6,-1507.5,-2951.3,-3048.7,-2078.8,-2327.0,-1218.1,-1260.1,1448.5,2107.4,2857.3,-609.5,111.8,-1556.6,-1114.2,-3237.8,-3157.7,-3240.4,-486.5,991.6,1264.1,2360.2,360.0,2910.1,-1128.3,-530.3,-3418.2,-1104.4,-579.2,567.9,-1016.9,-1840.7,759.4,331.8,3936.7,1599.0,1899.8,-1846.3,-1151.7,-3326.7,-1857.1,-2319.4,-272.6,1513.9,2620.1,1875.3,4.2,1620.9,337.8,2620.8,178.2,789.5,-2303.5,-1411.5,-2302.5,-856.7,174.5,-307.2,1750.4,-1572.7,1066.4,-1748.0,3416.7,247.9,1506.5,-379.8,857.9,1102.9,-2653.2,-2593.8,-4373.2,249.3,-237.5,767.5,588.3,2401.5,3151.8,2448.1,1227.4,-360.0,-1280.2,-1100.4,-718.2,-1080.8,-1218.3,-2936.8,-390.4,802.4,2618.9,1461.4,1174.5,477.2,-1001.0,18.7,-2693.9,-920.5,-3691.5,-238.9,-740.8,2317.4,799.9,2477.3,1390.4,1743.0,279.4,-1200.1,-1632.2,-2889.5,-838.8,359.9,3314.7,954.4,656.8,-1243.7,1011.3,2180.4,1039.3,-1433.0,-2197.7,1131.9,2868.5,2937.9,1278.3,-521.6,-1612.4,-1150.3,-1085.2,-434.7,410.1,1721.1,4005.8,1967.5,2692.0,284.2,236.3,-1588.8,-1798.7,-2436.6,-429.4,-1287.5,44.1,521.8,2212.5,3631.9,2474.4,138.1,-1095.3,-1722.1,-1070.5,139.1,-826.5,-2003.3,-1371.1,435.7,2669.2,2524.3,589.9,-5.7,-516.9,745.7,232.3,192.3,-376.5,247.0,1408.2,446.7,-81.4,-2187.2,427.7,-246.9,2001.1,108.5,208.8,442.6,2275.7,2391.3,1529.5,1581.4,-429.2,-852.0,-3034.8,-1299.3,-586.9,1587.9,1560.0,2122.9,2826.9,1345.8,3283.5,-64.2,-998.8,-2726.7,-2080.1,-276.3,-640.9,155.8,-744.8,2264.7,1760.4,2475.3,-1323.2,-1284.0,-2155.4,-2030.6,-1198.5,-759.5,699.5,1097.9,2279.4,763.7,1458.2,-394.4,970.3,-423.5,-191.3,-1671.7,-1959.8,-3302.9,-988.8,308.5,2171.7,1027.0,-28.5,-781.4,-1794.5,506.9,-885.1,1186.2,-167.9,1431.9,-379.9,-740.2,-1049.4,-1596.8,-836.6,-1126.9,2528.9,-922.6,1859.8,65.9,3265.7,2123.9,1178.5,-1989.3,-2039.9,-3028.2,-3254.0,-1632.1,-1448.2,2063.4,2505.1,3158.1,2008.0,1452.4,-630.1,-1129.7,-3100.5,-1559.6,-1544.4,-723.6,-1793.2,-777.8,-1672.0,1169.0,2590.3,3644.9,2270.4,404.4,-1231.0,-2717.1,-2742.9,-2852.4,-1006.0,-1159.5,1055.3,-660.4,923.5,-313.5,2140.3,2336.8,1727.4,369.3,-764.1,655.3,-417.6,626.5,-2503.2,-1880.0,-3412.4,796.7,-938.4,1889.5,29.7,1790.7,1903.1,2273.5,2631.2,-320.8,114.1,-4660.1,-2635.3,-3255.1,800.0,-102.5,2803.8]},"tg":{"points":[{"T_K":100.0,"rho_gcc":0.872,"V_A3":8779.3,"V_std":236.33},{"T_K":175.0,"rho_gcc":0.7596,"V_A3":10085.7,"V_std":452.0},{"T_K":250.0,"rho_gcc":0.6883,"V_A3":11175.0,"V_std":1049.06},{"T_K":325.0,"rho_gcc":0.6069,"V_A3":12634.2,"V_std":732.85}],"n_T":4,"Tg_K_bilinear":356.5,"slope_glassy_A3perK":17.418,"slope_rubbery_A3perK":19.456,"intercept_glassy":7037.5,"intercept_rubbery":6311.0,"rss":0.0,"alpha_rubbery_perK":0.00154,"note":__L("온도점 4 × 수 ps · 수렴 전 「형태만」 · 실제 Tg 는 온도 8점 × 1 ns · 냉각률 의존 · 조성 간 상대 비교용(원본 06주차 #11 · #28)","4 temperature points × several ps · pre-convergence, \"shape only\" · real Tg uses 8 temperature points × 1 ns · depends on cooling rate · for relative comparison between compositions (original week-06 #11 · #28)")},"row":{"exp_id":"toluene50_w09","n_atoms":750,"n_mol":50,"T_K":298,"rho_gcc":0.834,"rho_se":0.00621,"rho_converged":false,"ced_A_MJm3":332.3,"ced_B_MJm3":374.9,"ced_method_fixed":"B","delta_MPa05":19.36,"eta_gk_running_mPas":0.2819,"eta_plateau":true,"Tg_K":356.5,"Tg_n_T":4,"t_total_ps":50.0,"scripts_version":"week09-v3","flags":"short-run;rho-not-converged"},"summary":{"wall_s":3.7}};</script>
+<script>
+function stepOf(root) { var s = parseInt(root.dataset.step || '0', 10); return isNaN(s) ? 0 : s; }
+function icoIn(n, x, y, s, col) { return '<svg x="' + x + '" y="' + y + '" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="' + col + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (IC[n] || '') + '</svg>'; }
+function fmt(v, d) { return (v === undefined || v === null || isNaN(v)) ? ' · ' : Number(v).toFixed(d === undefined ? 3 : d); }
+function pathOf(xs, ys, X, Y) { var d = ''; for (var i = 0; i < xs.length; i++) d += (i ? 'L' : 'M') + X(xs[i]).toFixed(1) + ' ' + Y(ys[i]).toFixed(1); return d; }
+
+/* ---- 실행값을 표 · 칩에 채운다 ---- */
+(function () {
+  var D = W09.density || {}, C = W09.ced || {}, V = W09.gk || {}, G = W09.tg || {}, R = W09.row || {};
+  var set = function (k, v) { document.querySelectorAll('[data-w="' + k + '"]').forEach(function (e) { e.textContent = v; }); };
+  set('rho', fmt(D.mean, 3) + ' ± ' + fmt(D.block_se, 3)); set('rho2', fmt(D.mean, 4) + ' ± ' + fmt(D.block_se, 4)); set('rho3', fmt(D.mean, 3) + __L(' g/cm³ · 수렴 전',' g/cm³ · pre-convergence'));
+  set('half', fmt(D.half_diff_pct, 2) + ' %'); set('naive', fmt(D.naive_se, 4));
+  set('ced', fmt(C.CED_A_MJm3, 0) + ' / ' + fmt(C.CED_B_MJm3, 0)); set('delta', fmt(C.delta_B_MPa05, 1)); set('cedA', fmt(C.CED_A_MJm3, 1) + ' MJ/m³'); set('cedB2', fmt(C.CED_B_MJm3, 1) + ' MJ/m³');
+  set('diffchip', __L('차이 ','Diff. ') + fmt(C.diff_pct, 1) + ' %'); set('egas50', fmt(C.n_mol * C.E_gas_relaxed_mean, 0)); set('ebulk', fmt(C.E_bulk_prod_mean, 0)); set('dE', fmt(C.n_mol * C.E_gas_relaxed_mean - C.E_bulk_prod_mean, 0) + ' kcal/mol'); set('vb', fmt(C.V_prod_mean_A3, 0)); set('cedB', fmt(C.CED_B_MJm3, 1) + ' MJ/m³ · δ ' + fmt(C.delta_B_MPa05, 1));
+  set('eta', fmt(V.eta_running_at_tmax_mPas, 3) + (V.plateau_reached ? '' : __L(' (수렴 전)',' (pre-convergence)'))); set('eta3', fmt(V.eta_running_at_tmax_mPas, 3) + __L(' mPa·s · 평탄 전',' mPa·s · pre-plateau'));
+  set('tg', G.Tg_K_bilinear !== undefined ? fmt(G.Tg_K_bilinear, 0) + __L(' (4점)',' (4 pts)') : ' · '); set('tg3', (G.Tg_K_bilinear !== undefined ? fmt(G.Tg_K_bilinear, 0) + ' K' : ' · ') + __L(' · 4점',' · 4 points'));
+  var pj = document.getElementById('w09-density-json'); if (pj && D.mean !== undefined) pj.textContent = JSON.stringify({ mean: D.mean, block_se: D.block_se, n_block: D.n_block, first_half: D.first_half, second_half: D.second_half, half_diff_pct: D.half_diff_pct, converged_0p5pct: D.converged_0p5pct, t_total_ps: D.t_total_ps }, null, 1).replace(/\n\s*/g, ' ').replace(/,\s\u0022/g, ',\n  "');
+  var cj = document.getElementById('w09-ced-json'); if (cj && C.CED_A_MJm3 !== undefined) cj.textContent = JSON.stringify({ CED_A_MJm3: C.CED_A_MJm3, delta_A_MPa05: C.delta_A_MPa05, CED_B_MJm3: C.CED_B_MJm3, delta_B_MPa05: C.delta_B_MPa05, diff_pct: C.diff_pct, E_gas_relaxed_mean: C.E_gas_relaxed_mean, E_bulk_prod_mean: C.E_bulk_prod_mean, V_prod_mean_A3: C.V_prod_mean_A3 }, null, 1).replace(/\n\s*/g, ' ').replace(/,\s\u0022/g, ',\n  "');
+  var rc = document.getElementById('w09-results-csv'); if (rc && R.exp_id) { var ks = Object.keys(R); rc.textContent = ks.join(',') + '\n' + ks.map(function (k) { return R[k]; }).join(','); }
+})();
+
+/* ===== 계량기: 프레임 유입 → 순간값 → 누적 평균 → 폐기 + 블록 SE (5장 · 표지 compact) ===== */
+function meterDraw(root, t, st, compact) {
+  var S = W09.series || { step: [], v: [], run: [] }, D = W09.density || {}, n = S.v.length || 1;
+  var W = compact ? 560 : 1588, H = compact ? 560 : 560, k = st ? st - 1 : Math.min(3, Math.floor(t / 3.5)), u = st ? 1 : Math.min(1, (t % 3.5) / 3.5);
+  var frac = (k === 0) ? u : 1, nshow = Math.max(2, Math.floor(n * (k === 0 ? u : 1)));
+  var o = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cfig">';
+  var ymin = Math.min.apply(null, S.v) - 0.02, ymax = Math.max.apply(null, S.v) + 0.02;
+  if (compact) {
+    var X = function (i) { return 60 + i / (n - 1) * 460; }, Y = function (v) { return 300 - (v - ymin) / (ymax - ymin) * 200; };
+    o += __L('<text x="280" y="40" text-anchor="middle" class="cfh" font-size="22">밀도 계량기 · 누적 평균이 한 값으로</text>','<text x="280" y="40" text-anchor="middle" class="cfh" font-size="22">Density meter · running mean settles to one value</text>');
+    o += '<rect x="40" y="80" width="480" height="240" rx="14" fill="#FFFFFF" stroke="#E2D8CA" stroke-width="2"/>';
+    var nn = Math.max(2, Math.floor(n * ((t % 12) / 12)));
+    o += '<path d="' + pathOf(S.step.slice(0, nn), S.v.slice(0, nn), function (s, i) { return X(S.step.indexOf(s)); }, Y) + '" fill="none" stroke="#D3C6B5" stroke-width="2"/>';
+    o += '<path d="' + pathOf(S.step.slice(0, nn), S.run.slice(0, nn), function (s) { return X(S.step.indexOf(s)); }, Y) + '" fill="none" stroke="#C8610C" stroke-width="4"/>';
+    o += __L('<text x="60" y="350" class="cfs">회색 = 순간값 · 주황 = 누적 평균</text>','<text x="60" y="350" class="cfs">Gray = instantaneous · orange = running mean</text>');
+    o += __L('<rect x="60" y="400" width="440" height="110" rx="14" fill="#231F20"/><text x="280" y="445" text-anchor="middle" class="cfw" font-size="20">누적 평균 ρ (g/cm³)</text><text x="280" y="492" text-anchor="middle" font-family="JetBrains Mono" font-size="36" font-weight="700" fill="#FBB44E">','<rect x="60" y="400" width="440" height="110" rx="14" fill="#231F20"/><text x="280" y="445" text-anchor="middle" class="cfw" font-size="20">Running mean ρ (g/cm³)</text><text x="280" y="492" text-anchor="middle" font-family="JetBrains Mono" font-size="36" font-weight="700" fill="#FBB44E">') + fmt(S.run[nn - 1], 4) + '</text>';
+    o += __L('<text x="280" y="540" text-anchor="middle" class="cfmu">프레임 ','<text x="280" y="540" text-anchor="middle" class="cfmu">Frame ') + nn + ' / ' + n + __L(' · 0.1 ps 마다 1장</text></svg>',' · 1 frame per 0.1 ps</text></svg>');
+    root.innerHTML = o; return;
+  }
+  /* 왼쪽: 프레임 컨베이어 */
+  o += __L('<rect x="0" y="0" width="420" height="560" rx="18" fill="#F6F0E7"/><text x="210" y="44" text-anchor="middle" class="cfh" font-size="22">프레임 유입 · thermo 100 스텝 = 0.1 ps</text>','<rect x="0" y="0" width="420" height="560" rx="18" fill="#F6F0E7"/><text x="210" y="44" text-anchor="middle" class="cfh" font-size="22">Frames in · thermo 100 steps = 0.1 ps</text>');
+  var nf = 8, off = (t * 60) % 56;
+  for (var i = 0; i < nf; i++) { var y = 90 + i * 56 - off; if (y < 70 || y > 480) continue; var idx = Math.min(n - 1, Math.floor((nshow - nf + i) >= 0 ? (nshow - nf + i) : 0)); o += '<rect x="60" y="' + y + '" width="300" height="44" rx="8" fill="#FFFFFF" stroke="#E2D8CA" stroke-width="2"/><text x="76" y="' + (y + 29) + '" font-family="JetBrains Mono" font-size="17" fill="#4A4540">step ' + S.step[idx] + '  ρ ' + fmt(S.v[idx], 4) + '</text>'; }
+  o += '<path d="M330 500 L330 530 L370 515 Z" fill="#E37F1A"/><text x="210" y="540" text-anchor="middle" class="cfs">' + nshow + ' / ' + n + __L(' 프레임 → 계량기</text>',' frames → meter</text>');
+  /* 오른쪽: 차트 */
+  var X2 = function (i) { return 500 + i / (n - 1) * 1040; }, Y2 = function (v) { return 420 - (v - ymin) / (ymax - ymin) * 320; };
+  o += '<rect x="460" y="40" width="1120" height="440" rx="16" fill="#FFFFFF" stroke="#E2D8CA" stroke-width="2"/>';
+  o += __L('<line x1="500" y1="420" x2="1540" y2="420" stroke="#6E655C" stroke-width="2"/><text x="1020" y="460" text-anchor="middle" class="cfs">시간 (ps) · 0 → ','<line x1="500" y1="420" x2="1540" y2="420" stroke="#6E655C" stroke-width="2"/><text x="1020" y="460" text-anchor="middle" class="cfs">Time (ps) · 0 → ') + fmt(D.t_total_ps, 0) + '</text><text x="480" y="70" class="cfs">ρ (g/cm³)</text>';
+  if (k >= 3) { var k0 = Math.floor(n * (D.discard_fraction || 0.3)); o += '<rect x="500" y="100" width="' + (X2(k0) - 500) + '" height="320" fill="#D9534F" opacity=".08"/><text x="' + ((500 + X2(k0)) / 2) + __L('" y="130" text-anchor="middle" class="cfm" fill="#D9534F">폐기 ','" y="130" text-anchor="middle" class="cfm" fill="#D9534F">Discard ') + Math.round((D.discard_fraction || 0.3) * 100) + ' %</text>'; var ym = Y2(D.mean), se = (D.block_se || 0) / (ymax - ymin) * 320; o += '<rect x="' + X2(k0) + '" y="' + (ym - se) + '" width="' + (1540 - X2(k0)) + '" height="' + (2 * se) + '" fill="#2E8B57" opacity=".25"/><line x1="' + X2(k0) + '" y1="' + ym + '" x2="1540" y2="' + ym + '" stroke="#2E8B57" stroke-width="3"/><text x="1530" y="' + (ym - 10) + __L('" text-anchor="end" class="cfm" fill="#2E8B57">평균 ','" text-anchor="end" class="cfm" fill="#2E8B57">Mean ') + fmt(D.mean, 4) + __L(' ± 블록 SE ',' ± block SE ') + fmt(D.block_se, 4) + '</text>'; }
+  if (k >= 1) o += '<path d="' + pathOf(S.step.slice(0, nshow), S.v.slice(0, nshow), function (s) { return X2(S.step.indexOf(s)); }, Y2) + '" fill="none" stroke="' + (k >= 2 ? '#D3C6B5' : '#4F7FB0') + '" stroke-width="' + (k >= 2 ? 2 : 3) + '"/>';
+  if (k >= 2) o += '<path d="' + pathOf(S.step.slice(0, nshow), S.run.slice(0, nshow), function (s) { return X2(S.step.indexOf(s)); }, Y2) + '" fill="none" stroke="#C8610C" stroke-width="5"/>';
+  if (k === 0) { var cx = X2(nshow - 1), cy = Y2(S.v[nshow - 1]); o += '<circle class="pulse" cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="10" fill="#4F7FB0"/><circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="8" fill="#4F7FB0"/>'; }
+  /* 계량기 숫자판 */
+  o += __L('<rect x="460" y="496" width="540" height="60" rx="12" fill="#231F20"/><text x="480" y="534" class="cfw" font-size="20">순간값 ρ</text><text x="980" y="536" text-anchor="end" font-family="JetBrains Mono" font-size="28" font-weight="700" fill="','<rect x="460" y="496" width="540" height="60" rx="12" fill="#231F20"/><text x="480" y="534" class="cfw" font-size="20">Instantaneous ρ</text><text x="980" y="536" text-anchor="end" font-family="JetBrains Mono" font-size="28" font-weight="700" fill="') + (k >= 1 ? '#CFC5B8' : '#F4EEE6') + '">' + fmt(S.v[nshow - 1], 4) + '</text>';
+  o += __L('<rect x="1040" y="496" width="540" height="60" rx="12" fill="#231F20"/><text x="1060" y="534" class="cfw" font-size="20">누적 평균 ρ̄</text><text x="1560" y="536" text-anchor="end" font-family="JetBrains Mono" font-size="28" font-weight="700" fill="#FBB44E">','<rect x="1040" y="496" width="540" height="60" rx="12" fill="#231F20"/><text x="1060" y="534" class="cfw" font-size="20">Running mean ρ̄</text><text x="1560" y="536" text-anchor="end" font-family="JetBrains Mono" font-size="28" font-weight="700" fill="#FBB44E">') + (k >= 2 ? fmt(S.run[nshow - 1], 4) : ' · ') + '</text>';
+  o += '<text x="1020" y="90" text-anchor="middle" class="cfh" font-size="21">' + [__L('① 프레임 유입 · 숫자 없음','① Frames in · no number yet'), __L('② 순간값 요동 · 프레임 1장 ≠ 물성','② Instantaneous value fluctuates · 1 frame ≠ property'), __L('③ 누적 평균 수렴 = 물성','③ Running mean converges = property'), __L('④ 앞 30 % 폐기 · 뒤 70 % 평균 ± 블록 SE · 전반 · 후반 차 ','④ Discard first 30 % · mean of last 70 % ± block SE · first/second-half difference ') + fmt(D.half_diff_pct, 2) + ' % → ' + (D.converged_0p5pct ? __L('수렴','converged') : __L('수렴 전','pre-convergence'))][k] + '</text>';
+  o += '</svg>'; root.innerHTML = o;
+}
+EMB["meter"] = function (root, RAF) { var t0 = CLK(); function f(now) { meterDraw(root, (now - t0) / 1000 % 14, stepOf(root), false); RAF(f); } RAF(f); };
+EMB["meterc"] = function (root, RAF) { var t0 = CLK(); function f(now) { meterDraw(root, (now - t0) / 1000, 0, true); RAF(f); } RAF(f); };
+
+/* ===== Tg: 온도점 → 두 직선 → 교점 (7장) ===== */
+EMB["tgfit"] = function (root, RAF) {
+  var G = W09.tg || { points: [] }, P = G.points || [], t0 = CLK();
+  function f(now) {
+    var st = stepOf(root), t = st ? [3.9, 6.9, 9.9][st - 1] : ((now - t0) / 1000) % 10, k = t < 4 ? 0 : (t < 7 ? 1 : 2), u = k === 0 ? t / 4 : (k === 1 ? (t - 4) / 3 : (t - 7) / 3);
+    var W = 1588, H = 560, o = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cfig">';
+    var Ts = P.map(function (p) { return p.T_K; }), Vs = P.map(function (p) { return p.V_A3; });
+    var tmin = Math.min.apply(null, Ts) - 40, tmax = Math.max.apply(null, Ts) + 40, vmin = Math.min.apply(null, Vs), vmax = Math.max.apply(null, Vs), pad = (vmax - vmin) * 0.25 || 1;
+    var X = function (T) { return 120 + (T - tmin) / (tmax - tmin) * 900; }, Y = function (V) { return 440 - (V - vmin + pad) / (vmax - vmin + 2 * pad) * 380; };
+    o += '<rect x="40" y="30" width="1060" height="500" rx="16" fill="#FFFFFF" stroke="#E2D8CA" stroke-width="2"/><line x1="120" y1="440" x2="1020" y2="440" stroke="#6E655C" stroke-width="3"/><line x1="120" y1="440" x2="120" y2="60" stroke="#6E655C" stroke-width="3"/>';
+    o += __L('<text x="570" y="500" text-anchor="middle" class="cfs">온도 T (K)</text><text x="70" y="250" text-anchor="middle" class="cfs" transform="rotate(-90 70 250)">평형 부피 ⟨V⟩ (Å³)</text>','<text x="570" y="500" text-anchor="middle" class="cfs">Temperature T (K)</text><text x="70" y="250" text-anchor="middle" class="cfs" transform="rotate(-90 70 250)">Equilibrium volume ⟨V⟩ (Å³)</text>');
+    Ts.forEach(function (T) { o += '<text x="' + X(T) + '" y="470" text-anchor="middle" class="cfm" fill="#4A4540">' + T + '</text>'; });
+    var nshow = k === 0 ? Math.min(P.length, Math.floor(u * (P.length + 0.99))) : P.length;
+    if (k >= 1 && G.slope_glassy_A3perK !== undefined) {
+      var Tx = G.Tg_K_bilinear, L1 = function (T) { return G.slope_glassy_A3perK * T + G.intercept_glassy; }, L2 = function (T) { return G.slope_rubbery_A3perK * T + G.intercept_rubbery; };
+      var e1 = k === 1 ? Math.min(Tx, tmin + 20 + (Tx - tmin - 20) * Math.min(1, u * 1.3)) : Tx, e2 = k === 1 ? Math.min(tmax - 20, Tx + (tmax - 20 - Tx) * Math.max(0, Math.min(1, u * 1.3 - 0.3))) : tmax - 20;
+      o += '<line x1="' + X(tmin + 20) + '" y1="' + Y(L1(tmin + 20)) + '" x2="' + X(e1) + '" y2="' + Y(L1(e1)) + '" stroke="#4F7FB0" stroke-width="4"/>';
+      if (e2 > Tx) o += '<line x1="' + X(Tx) + '" y1="' + Y(L2(Tx)) + '" x2="' + X(e2) + '" y2="' + Y(L2(e2)) + '" stroke="#E37F1A" stroke-width="4"/>';
+      o += '<text x="' + X(tmin + 60) + '" y="' + (Y(L1(tmin + 60)) + 40) + __L('" class="cfm" fill="#4F7FB0">유리 · 기울기 ','" class="cfm" fill="#4F7FB0">Glassy · slope ') + fmt(G.slope_glassy_A3perK, 2) + '</text><text x="' + X(tmax - 150) + '" y="' + (Y(L2(tmax - 150)) + 44) + __L('" class="cfm" fill="#C8610C">고무 · 기울기 ','" class="cfm" fill="#C8610C">Rubbery · slope ') + fmt(G.slope_rubbery_A3perK, 2) + '</text>';
+      if (k >= 2) { o += '<line class="tl" x1="' + X(Tx) + '" y1="' + Y(L1(Tx)) + '" x2="' + X(Tx) + '" y2="440" stroke-width="3" stroke-dasharray="8 6"/><circle class="pulse" cx="' + X(Tx) + '" cy="' + Y(L1(Tx)) + '" r="12" fill="#D9534F"/><circle cx="' + X(Tx) + '" cy="' + Y(L1(Tx)) + '" r="10" fill="#D9534F"/><text x="' + X(Tx) + '" y="' + (Y(L1(Tx)) - 24) + '" text-anchor="middle" class="cfh" fill="#D9534F">T_g ≈ ' + fmt(Tx, 0) + __L(' K (형태만)</text>',' K (shape only)</text>'); }
+    }
+    for (var i = 0; i < nshow; i++) o += '<circle cx="' + X(Ts[i]) + '" cy="' + Y(Vs[i]) + '" r="12" fill="#231F20"/><text x="' + X(Ts[i]) + '" y="' + (Y(Vs[i]) - 20) + '" text-anchor="middle" class="cfm">' + fmt(Vs[i], 0) + '</text>';
+    /* 오른쪽 카드 */
+    var cards = [[__L('① 온도점','① Temperature points'), __L('온도마다 NPT 평형 부피를 기록 · 이번 주 4점 × 8 ps(수렴 전) · 실제 8점 × 1 ns · 같은 시드 · 같은 프로토콜','Record NPT equilibrium volume at each temperature · this week 4 points × 8 ps (pre-convergence) · real 8 points × 1 ns · same seed · same protocol')], [__L('② 두 직선 적합','② Two-line fit'), __L('저온(유리) · 고온(고무) 구간을 나누는 꺾임 후보를 격자로 훑어 잔차 합 최소 지점 · 참고 사례(연구 플랫폼)와 같은 방법','Scan kink candidates splitting low-T (glassy) and high-T (rubbery) regions on a grid; pick minimum residual sum · same method as the reference case (research platform)')], [__L('③ 교점 = T_g','③ Intersection = T_g'), __L('기울기 = 열팽창계수(온도에 따른 부피 증가 비율) · 냉각률 10¹⁰ 배 → 절대값 대신 조성 간 상대 비교','Slope = thermal expansion coefficient (volume increase per temperature) · cooling rate 10¹⁰ × → compare relatively between compositions, not absolute values')]];
+    cards.forEach(function (c, i) { var on = i === k; o += '<rect x="1130" y="' + (40 + i * 165) + '" width="450" height="145" rx="14" fill="' + (on ? '#FFF1E0' : '#F6F0E7') + '" stroke="' + (on ? '#F99D1C' : 'none') + '" stroke-width="3"/><text x="1156" y="' + (80 + i * 165) + '" class="cfh" font-size="22">' + c[0] + '</text>'; var words = c[1].split(' '), line = '', ly = 112 + i * 165; words.forEach(function (w) { if ((line + ' ' + w).length > 30) { o += '<text x="1156" y="' + ly + '" class="cfs" font-size="18">' + line + '</text>'; ly += 26; line = w; } else line = line ? line + ' ' + w : w; }); o += '<text x="1156" y="' + ly + '" class="cfs" font-size="18">' + line + '</text>'; });
+    o += '</svg>'; root.innerHTML = o; RAF(f);
+  }
+  RAF(f);
+};
+
+/* ===== CED Method A / B 나란히 (11장) ===== */
+EMB["cedab"] = function (root, RAF) {
+  var C = W09.ced || {}, TR = W09.cedtrace || { cumA: [], runB: [] }, t0 = CLK();
+  function f(now) {
+    var st = stepOf(root), t = st ? [3.9, 7.9, 11.9][st - 1] : ((now - t0) / 1000) % 12, k = Math.min(2, Math.floor(t / 4)), u = (t % 4) / 4;
+    var W = 1588, H = 560, o = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cfig">';
+    var nA = TR.cumA.length || 50, nB = TR.runB.length || 100;
+    /* A 레인 */
+    o += '<rect x="0" y="0" width="780" height="470" rx="18" fill="' + (k === 0 || k === 2 ? '#FFF1E0' : '#F6F0E7') + __L('"/><text x="30" y="44" class="cfh" fill="#4F7FB0">Method A · 직접 · 벌크 좌표 그대로 분자 50개 run 0</text>','"/><text x="30" y="44" class="cfh" fill="#4F7FB0">Method A · direct · bulk coordinates as is, 50 molecules run 0</text>');
+    var ia = k === 0 ? Math.max(1, Math.floor(u * nA)) : nA;
+    o += '<rect x="30" y="70" width="300" height="300" rx="12" fill="#FFFFFF" stroke="#E2D8CA" stroke-width="2"/>';
+    var seed = 7; function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    for (var i = 0; i < 50; i++) { var x = 45 + rnd() * 270, y = 85 + rnd() * 270, out = i < ia; o += '<circle cx="' + x.toFixed(0) + '" cy="' + y.toFixed(0) + '" r="9" fill="' + (out ? '#D3C6B5' : '#4F7FB0') + '"/>'; }
+    o += __L('<text x="180" y="395" text-anchor="middle" class="cfs">벌크 E_bulk(run 0) = ','<text x="180" y="395" text-anchor="middle" class="cfs">Bulk E_bulk(run 0) = ') + fmt(C.E_bulk_run0_kcalmol, 0) + '</text>';
+    o += __L('<text x="560" y="100" text-anchor="middle" class="cfs">분자 하나씩 큰 상자에 → E_single 합</text><rect x="370" y="120" width="380" height="36" rx="8" fill="#E2D8CA"/><rect x="370" y="120" width="','<text x="560" y="100" text-anchor="middle" class="cfs">One molecule at a time in a large box → sum of E_single</text><rect x="370" y="120" width="380" height="36" rx="8" fill="#E2D8CA"/><rect x="370" y="120" width="') + (380 * ia / nA).toFixed(1) + '" height="36" rx="8" fill="#4F7FB0"/><text x="560" y="145" text-anchor="middle" class="cfw" font-size="18">' + ia + ' / ' + nA + __L(' 분자 · Σ ',' molecules · Σ ') + fmt(TR.cumA[ia - 1], 0) + '</text>';
+    o += __L('<text x="370" y="210" class="cfs">분자 사이 에너지 = 벌크 − 분자별 합</text><text x="370" y="244" class="cfs">= ','<text x="370" y="210" class="cfs">Intermolecular energy = bulk − per-molecule sum</text><text x="370" y="244" class="cfs">= ') + fmt(C.E_inter_kcalmol, 0) + ' kcal/mol</text>';
+    o += __L('<text x="370" y="300" class="cfh" fill="#4F7FB0" font-size="26">CED_A = 사이 에너지 ÷ 부피 = ','<text x="370" y="300" class="cfh" fill="#4F7FB0" font-size="26">CED_A = intermolecular energy ÷ volume = ') + (k >= 1 || ia === nA ? fmt(C.CED_A_MJm3, 1) : '…') + __L(' MJ/m³</text><text x="370" y="340" class="cfmu">계산 1번 · 분자 안/사이 분리 설정에 민감 · 이완 없음</text>',' MJ/m³</text><text x="370" y="340" class="cfmu">1 calculation · sensitive to intra/inter separation setup · no relaxation</text>');
+    /* B 레인 */
+    o += '<rect x="808" y="0" width="780" height="470" rx="18" fill="' + (k >= 1 ? '#FFF1E0' : '#F6F0E7') + __L('"/><text x="838" y="44" class="cfh" fill="#C8610C">Method B · 간접 차감 · 기상 분자 1개 NVT 298 K 평균</text>','"/><text x="838" y="44" class="cfh" fill="#C8610C">Method B · indirect subtraction · 1 gas molecule, NVT 298 K average</text>');
+    var ib = k === 0 ? 1 : (k === 1 ? Math.max(2, Math.floor(u * nB)) : nB);
+    o += '<rect x="838" y="70" width="300" height="300" rx="12" fill="#FFFFFF" stroke="#E2D8CA" stroke-width="2"/>';
+    var jit = k >= 1 ? 1 : 0; for (var j = 0; j < 7; j++) { var ang = j / 7 * 6.283, cx = 988 + 60 * Math.cos(ang) + jit * 4 * Math.sin(t * 7 + j), cy = 220 + 60 * Math.sin(ang) + jit * 4 * Math.cos(t * 5 + j); o += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="12" fill="#E37F1A"/>'; }
+    o += __L('<text x="988" y="395" text-anchor="middle" class="cfs">큰 상자 100 Å · 컷오프 밖 상호작용 0 · 이완 허용</text>','<text x="988" y="395" text-anchor="middle" class="cfs">Large 100 Å box · 0 interaction beyond cutoff · relaxation allowed</text>');
+    var X = function (i) { return 1178 + i / (nB - 1) * 380; }, bmin = Math.min.apply(null, TR.runB), bmax = Math.max.apply(null, TR.runB), Y = function (v) { return 250 - (v - bmin) / ((bmax - bmin) || 1) * 120; };
+    o += __L('<line x1="1178" y1="250" x2="1558" y2="250" stroke="#6E655C" stroke-width="2"/><text x="1368" y="100" text-anchor="middle" class="cfs">기상 에너지 누적 평균 (kcal/mol)</text>','<line x1="1178" y1="250" x2="1558" y2="250" stroke="#6E655C" stroke-width="2"/><text x="1368" y="100" text-anchor="middle" class="cfs">Gas energy running mean (kcal/mol)</text>');
+    if (TR.runB.length) o += '<path d="' + pathOf(TR.runB.slice(0, ib).map(function (_, i) { return i; }), TR.runB.slice(0, ib), X, Y) + '" fill="none" stroke="#C8610C" stroke-width="4"/>';
+    o += __L('<text x="1178" y="300" class="cfs">CED_B = (기상 50분자 − 벌크) ÷ 부피</text><text x="1178" y="340" class="cfh" fill="#C8610C" font-size="26">','<text x="1178" y="300" class="cfs">CED_B = (gas 50 molecules − bulk) ÷ volume</text><text x="1178" y="340" class="cfh" fill="#C8610C" font-size="26">') + (k >= 1 && ib === nB || k === 2 ? fmt(C.CED_B_MJm3, 1) + ' MJ/m³' : '…') + __L('</text><text x="1178" y="376" class="cfmu">정의에 충실 · 계산 두 벌 · 기상 표본 부족에 민감</text>','</text><text x="1178" y="376" class="cfmu">Faithful to definition · two sets of calculations · sensitive to too few gas samples</text>');
+    /* 비교 띠 */
+    o += '<rect x="0" y="490" width="1588" height="60" rx="14" fill="#231F20"/>';
+    o += '<text x="794" y="528" text-anchor="middle" class="cfw" font-size="22">' + (k < 2 ? [__L('① A: 좌표 고정 · 사이 에너지 직접 집계','① A: fixed coordinates · tally intermolecular energy directly'), __L('② B: 기상 이완 평균 · 전체 에너지 차감','② B: average over gas relaxation · subtract total energies')][k] : __L('③ 비교: A ','③ Compare: A ') + fmt(C.CED_A_MJm3, 1) + ' vs B ' + fmt(C.CED_B_MJm3, 1) + __L(' MJ/m³ · 차이 ',' MJ/m³ · diff. ') + fmt(C.diff_pct, 1) + __L(' % → 데이터셋은 B 고정 · 10 % 넘으면 설정 점검',' % → fix B for the dataset · if over 10 %, check setup')) + '</text>';
+    o += '</svg>'; root.innerHTML = o; RAF(f);
+  }
+  RAF(f);
+};
+
+/* ===== Green–Kubo 러닝 적분 (17장) ===== */
+EMB["gkint"] = function (root, RAF) {
+  var K = W09.gkcurve || { t: [], C: [], eta: [] }, V = W09.gk || {}, S = W09.stress || { t: [], p: [] }, t0 = CLK();
+  function f(now) {
+    var st = stepOf(root), t = st ? [3.9, 7.9, 11.9][st - 1] : ((now - t0) / 1000) % 12, k = Math.min(2, Math.floor(t / 4)), u = (t % 4) / 4;
+    var W = 1588, H = 560, o = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cfig">', n = K.t.length || 1;
+    /* ① 응력 요동 */
+    var ns = S.p.length, show = Math.max(2, Math.floor(ns * (k === 0 ? u : 1)));
+    var pmax = Math.max.apply(null, S.p.map(Math.abs)) || 1, Xs = function (i) { return 60 + i / (ns - 1) * 480; }, Ys = function (p) { return 150 - p / pmax * 90; };
+    o += '<rect x="20" y="30" width="560" height="280" rx="14" fill="' + (k === 0 ? '#FFF1E0' : '#FFFFFF') + __L('" stroke="#E2D8CA" stroke-width="2"/><text x="300" y="60" text-anchor="middle" class="cfh" font-size="20">① 응력 P_xy(t) · 평균 0 주위 요동 (atm)</text>','" stroke="#E2D8CA" stroke-width="2"/><text x="300" y="60" text-anchor="middle" class="cfh" font-size="20">① Stress P_xy(t) · fluctuates around mean 0 (atm)</text>');
+    o += '<line x1="60" y1="150" x2="540" y2="150" stroke="#6E655C" stroke-width="1.5"/>';
+    if (ns) o += '<path d="' + pathOf(S.p.slice(0, show).map(function (_, i) { return i; }), S.p.slice(0, show), Xs, Ys) + '" fill="none" stroke="#4F7FB0" stroke-width="1.5"/>';
+    o += __L('<text x="300" y="290" text-anchor="middle" class="cfmu">5 fs 마다 기록 · 20 ps · 성분 xy · xz · yz</text>','<text x="300" y="290" text-anchor="middle" class="cfmu">Recorded every 5 fs · 20 ps · components xy · xz · yz</text>');
+    /* ② C(t) */
+    var m = k === 0 ? 2 : (k === 1 ? Math.max(2, Math.floor(n * u)) : n), Xc = function (i) { return 660 + i / (n - 1) * 480; }, Yc = function (c) { return 190 - c * 120; };
+    o += '<rect x="620" y="30" width="560" height="280" rx="14" fill="' + (k === 1 ? '#FFF1E0' : '#FFFFFF') + __L('" stroke="#E2D8CA" stroke-width="2"/><text x="900" y="60" text-anchor="middle" class="cfh" font-size="20">② 자기상관 C(t)/C(0) · 성분 3 · 시간 원점 평균</text><line x1="660" y1="190" x2="1140" y2="190" stroke="#6E655C" stroke-width="1.5"/>','" stroke="#E2D8CA" stroke-width="2"/><text x="900" y="60" text-anchor="middle" class="cfh" font-size="20">② Autocorrelation C(t)/C(0) · 3 components · time-origin average</text><line x1="660" y1="190" x2="1140" y2="190" stroke="#6E655C" stroke-width="1.5"/>');
+    if (k >= 1) o += '<path d="' + pathOf(K.C.slice(0, m).map(function (_, i) { return i; }), K.C.slice(0, m), Xc, Yc) + '" fill="none" stroke="#E37F1A" stroke-width="3"/>';
+    if (k >= 1 && V.first_zero_fs) o += '<line class="tl" x1="' + Xc(Math.round(V.first_zero_fs / (K.t[1] - K.t[0]))) + '" y1="70" x2="' + Xc(Math.round(V.first_zero_fs / (K.t[1] - K.t[0]))) + '" y2="290" stroke-width="2" stroke-dasharray="6 5"/><text x="' + (Xc(Math.round(V.first_zero_fs / (K.t[1] - K.t[0]))) + 8) + __L('" y="90" class="cfm">첫 0 교차 ','" y="90" class="cfm">First 0 crossing ') + fmt(V.first_zero_fs, 0) + ' fs</text>';
+    o += __L('<text x="900" y="290" text-anchor="middle" class="cfmu">수백 fs 안에 0 근처 · 긴 꼬리</text>','<text x="900" y="290" text-anchor="middle" class="cfmu">Near 0 within hundreds of fs · long tail</text>');
+    /* ③ η(t) */
+    var emax = Math.max.apply(null, K.eta) || 1, Xe = function (i) { return 1260 + i / (n - 1) * 300; }, Ye = function (e) { return 270 - e / emax * 200; };
+    o += '<rect x="1220" y="30" width="360" height="280" rx="14" fill="' + (k === 2 ? '#FFF1E0' : '#FFFFFF') + __L('" stroke="#E2D8CA" stroke-width="2"/><text x="1400" y="60" text-anchor="middle" class="cfh" font-size="20">③ 러닝 적분 η(t)</text><line x1="1260" y1="270" x2="1560" y2="270" stroke="#6E655C" stroke-width="1.5"/>','" stroke="#E2D8CA" stroke-width="2"/><text x="1400" y="60" text-anchor="middle" class="cfh" font-size="20">③ Running integral η(t)</text><line x1="1260" y1="270" x2="1560" y2="270" stroke="#6E655C" stroke-width="1.5"/>');
+    var me = k === 2 ? Math.max(2, Math.floor(n * u)) : (k > 2 ? n : 0);
+    if (me) o += '<path d="' + pathOf(K.eta.slice(0, me).map(function (_, i) { return i; }), K.eta.slice(0, me), Xe, Ye) + '" fill="none" stroke="#2E8B57" stroke-width="4"/><circle class="pulse" cx="' + Xe(me - 1) + '" cy="' + Ye(K.eta[me - 1]) + '" r="8" fill="#2E8B57"/>';
+    o += '<text x="1400" y="290" text-anchor="middle" class="cfmu">' + (k === 2 ? 'η(' + fmt(K.t[me - 1], 0) + ' fs) = ' + fmt(K.eta[me - 1], 3) + ' mPa·s' : __L('적분 → mPa·s','Integral → mPa·s')) + '</text>';
+    /* 하단 설명 띠 + 수치 */
+    o += '<rect x="20" y="330" width="1560" height="200" rx="16" fill="#F6F0E7"/>';
+    var msg = [[__L('응력 비대각 성분: 평균 0 · 요동만 존재','Off-diagonal stress components: mean 0 · fluctuations only'), __L('요동의 크기 C(0) = ','Fluctuation size C(0) = ') + fmt(V.C0_atm2, 0) + __L(' atm² · 성분 3개 평균 → 잡음 감소',' atm² · average of 3 components → less noise')], [__L('상관: 수백 fs 안에 소멸 · 긴 꼬리','Correlation: decays within hundreds of fs · long tail'), __L('첫 0 교차 ','First 0 crossing ') + fmt(V.first_zero_fs, 0) + __L(' fs · 적분 = 꼬리 잡음까지 누적',' fs · integral accumulates tail noise too')], [__L('러닝 적분: 상승 뒤 흔들림 · 평탄 구간 = 점도','Running integral: rise then wobble · plateau region = viscosity'), __L('이번 주 20 ps: η(t_max ','20 ps this week: η(t_max ') + fmt(V.tmax_fs, 0) + ' fs) = ' + fmt(V.eta_running_at_tmax_mPas, 3) + __L(' mPa·s · 마지막 20 % 기울기 ',' mPa·s · last 20 % slope ') + fmt(V.plateau_rel_slope_last20pct, 2) + ' → ' + (V.plateau_reached ? __L('평탄','flat') : __L('평탄 전 · 형태만','pre-plateau · shape only'))]][k];
+    o += '<text x="60" y="380" class="cfh" font-size="24">' + msg[0] + '</text><text x="60" y="420" class="cfs" font-size="21">' + msg[1] + '</text>';
+    o += __L('<text x="60" y="470" class="cfs" font-size="20">단위 환산 = scripts/viscosity_gk.py · V = ','<text x="60" y="470" class="cfs" font-size="20">Unit conversion = scripts/viscosity_gk.py · V = ') + fmt(V.V_mean_A3, 0) + __L(' Å³ · T 298 K · 톨루엔 실험 점도 참고 ≈ 0.56 mPa·s(298 K)</text>',' Å³ · T 298 K · toluene experimental viscosity ref. ≈ 0.56 mPa·s (298 K)</text>');
+    o += __L('<text x="60" y="508" class="cfmu">실제 보고 = 10~100 ns · 다중 시드 · 평탄 구간 · 짧은 궤적의 η 는 우연한 값(18장 슬라이더로 확인)</text>','<text x="60" y="508" class="cfmu">Real report = 10~100 ns · multiple seeds · plateau region · η from a short trajectory is a chance value (check with slider on slide 18)</text>');
+    o += '</svg>'; root.innerHTML = o; RAF(f);
+  }
+  RAF(f);
+};
+
+/* ===== 체인 표시등 (22장) ===== */
+EMB["chain5"] = function (root, RAF) {
+  var R = W09.row || {}, SM = W09.summary || {}, t0 = CLK();
+  var steps = [['run_md.py prod', 'terminal', 'log.prod · stress.txt · nvt_final.data', 'NPT 30 ps + NVT 20 ps'], ['density_from_log.py', 'gauge', 'density.json · density_series.csv', 'ρ ' + fmt((W09.density || {}).mean, 3) + ' ± ' + fmt((W09.density || {}).block_se, 3)], ['ced_method_ab.py', 'magnet', 'ced.json · ced_trace.csv', 'A ' + fmt((W09.ced || {}).CED_A_MJm3, 0) + ' · B ' + fmt((W09.ced || {}).CED_B_MJm3, 0) + ' MJ/m³'], ['viscosity_gk.py', 'activity', 'viscosity_gk.json · gk_curve.csv', 'η(2 ps) ' + fmt((W09.gk || {}).eta_running_at_tmax_mPas, 3) + __L(' · 평탄 전',' · pre-plateau')], ['tg_fit.py', 'thermometer', 'tg.json · vt_points.csv', 'T_g ' + fmt((W09.tg || {}).Tg_K_bilinear, 0) + __L(' K · 4점 · 형태만',' K · 4 points · shape only')]];
+  function f(now) {
+    var st = stepOf(root), t = st ? (st - 1) * 2.4 + 2.3 : ((now - t0) / 1000) % 12, k = Math.min(4, Math.floor(t / 2.4)), u = (t % 2.4) / 2.4;
+    var W = 1588, H = 560, o = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cfig">';
+    o += '<rect x="0" y="20" width="250" height="110" rx="14" fill="#231F20"/>' + icoIn('folder-open', 22, 50, 40, '#FBB44E') + __L('<text x="76" y="68" class="cfw" font-size="20">exp_id 폴더</text><text x="76" y="100" font-family="JetBrains Mono" font-size="16" fill="#CFC5B8">toluene50_w09/</text>','<text x="76" y="68" class="cfw" font-size="20">exp_id folder</text><text x="76" y="100" font-family="JetBrains Mono" font-size="16" fill="#CFC5B8">toluene50_w09/</text>');
+    steps.forEach(function (s, i) {
+      var x = 290 + i * 262, on = i === k, done = i < k, y = 20;
+      o += '<rect x="' + x + '" y="' + y + '" width="236" height="110" rx="14" fill="' + (on ? '#FFF1E0' : (done ? '#E8F3EC' : '#F6F0E7')) + '" stroke="' + (on ? '#F99D1C' : (done ? '#2E8B57' : '#E2D8CA')) + '" stroke-width="' + (on ? 4 : 2) + '"/>';
+      o += icoIn(s[1], x + 18, y + 20, 34, on ? '#C8610C' : (done ? '#2E8B57' : '#6E655C')) + '<text x="' + (x + 64) + '" y="' + (y + 44) + '" font-family="JetBrains Mono" font-size="16" font-weight="700" fill="#231F20">' + s[0] + '</text>';
+      if (on) o += '<circle class="pulse" cx="' + (x + 212) + '" cy="' + (y + 24) + '" r="8" fill="#F99D1C"/><text x="' + (x + 64) + '" y="' + (y + 80) + __L('" class="cfs" font-size="17">실행 중 … ','" class="cfs" font-size="17">Running … ') + Math.round(u * 100) + ' %</text>';
+      else if (done) o += '<circle cx="' + (x + 212) + '" cy="' + (y + 24) + '" r="9" fill="#2E8B57"/><path d="M' + (x + 207) + ' ' + (y + 24) + ' l3 3 6 -6" fill="none" stroke="#fff" stroke-width="2.2"/><text x="' + (x + 64) + '" y="' + (y + 80) + __L('" class="cfs" font-size="17">완료 ✓</text>','" class="cfs" font-size="17">Done ✓</text>');
+      else o += '<text x="' + (x + 64) + '" y="' + (y + 80) + __L('" class="cfmu" font-size="17">대기</text>','" class="cfmu" font-size="17">Waiting</text>');
+      if (i < 4) o += '<line x1="' + (x + 236) + '" y1="75" x2="' + (x + 262) + '" y2="75" stroke="' + (done ? '#2E8B57' : '#D3C6B5') + '" stroke-width="4"/>';
+      /* 산출 칩 */
+      if (done || (on && u > 0.6)) o += '<rect x="' + x + '" y="150" width="236" height="78" rx="12" fill="#FFFFFF" stroke="#E2D8CA" stroke-width="2"/><text x="' + (x + 14) + '" y="178" font-family="JetBrains Mono" font-size="14" fill="#C8610C">' + s[2].split(' · ')[0] + '</text><text x="' + (x + 14) + '" y="200" font-family="JetBrains Mono" font-size="14" fill="#6E655C">' + (s[2].split(' · ')[1] || '') + '</text><text x="' + (x + 14) + '" y="222" class="cfs" font-size="15">' + s[3] + '</text>';
+    });
+    /* 결과 표 한 줄 */
+    var cols = ['exp_id', 'rho_gcc', 'rho_se', 'ced_B_MJm3', 'delta_MPa05', 'eta_gk_running_mPas', 'Tg_K', 'flags'], cw = [190, 120, 110, 150, 150, 220, 110, 300];
+    var x0 = 60, y0 = 300; o += __L('<text x="60" y="280" class="cfh" font-size="22">results.csv · 폴더 하나 → 표 한 줄','<text x="60" y="280" class="cfh" font-size="22">results.csv · one folder → one table row') + (k === 4 && u > 0.8 ? ' ✓' : '') + '</text>';
+    var cx = x0; cols.forEach(function (c, i) { o += '<rect x="' + cx + '" y="' + y0 + '" width="' + cw[i] + '" height="44" fill="#231F20"/><text x="' + (cx + 10) + '" y="' + (y0 + 28) + '" font-family="JetBrains Mono" font-size="15" fill="#F4EEE6">' + c + '</text>'; cx += cw[i]; });
+    var fill = { exp_id: 0, rho_gcc: 1, rho_se: 1, ced_B_MJm3: 2, delta_MPa05: 2, eta_gk_running_mPas: 3, Tg_K: 4, flags: 4 }; cx = x0;
+    cols.forEach(function (c, i) { var ready = k > fill[c] || (k === fill[c] && u > 0.8) || (k === 4 && u > 0.8 && c === 'flags'); o += '<rect x="' + cx + '" y="' + (y0 + 44) + '" width="' + cw[i] + '" height="48" fill="' + (ready ? '#FFF1E0' : '#F6F0E7') + '" stroke="#E2D8CA"/><text x="' + (cx + 10) + '" y="' + (y0 + 74) + '" font-family="JetBrains Mono" font-size="16" fill="' + (ready ? '#231F20' : '#B9AE9E') + '">' + (ready ? String(R[c] !== undefined ? R[c] : ' · ') : '…') + '</text>'; cx += cw[i]; });
+    o += __L('<text x="60" y="440" class="cfs" font-size="20">규칙 5: ① 입력 = 실험 ID 폴더(정해진 이름) ② 평형 · 적합 구간은 인수 ③ 평균 + 오차 함께 · 오차 없으면 표에서 제외 ④ 출력 = CSV 한 줄 · 열 = DB 스키마 ⑤ 스크립트 버전도 입력 해시에</text>','<text x="60" y="440" class="cfs" font-size="20">5 rules: ① input = experiment-ID folder (fixed name) ② equilibrium · fit windows are arguments ③ mean + error together · no error → excluded from table ④ output = one CSV row · columns = DB schema ⑤ script version also in input hash</text>');
+    o += __L('<text x="60" y="478" class="cfmu">벽시계 ','<text x="60" y="478" class="cfmu">Wall clock ') + (SM.wall_s ? fmt(SM.wall_s, 0) + ' s' : __L('≈ 5 분','≈ 5 min')) + __L(' (1 코어 · 750 원자 · 이 저장소) · 조성 100개면 같은 체인을 100번 · W07 배치 큐가 돌린다</text>',' (1 core · 750 atoms · this repository) · for 100 compositions run the same chain 100 times · W07 batch queue runs it</text>');
+    o += '</svg>'; root.innerHTML = o; RAF(f);
+  }
+  RAF(f);
+};
+
+/* ===== SIM: GK 적분 상한 · 성분 수 (18장) ===== */
+(function () {
+  var root = document.getElementById('sim-gk'); if (!root) return;
+  var K = W09.gkcurve || { t: [], eta: [], comp: [[], [], []] }, V = W09.gk || {}, svg = root.querySelector('svg'), st = { tmax: 2000, nc: 3 };
+  function series(nc) { var out = []; for (var i = 0; i < K.t.length; i++) { var s = 0; for (var c = 0; c < nc; c++) s += (K.comp[c] || [])[i] || 0; out.push(s / nc); } return out; }
+  function draw() {
+    var e = series(st.nc), n = K.t.length, m = Math.max(2, Math.min(n, Math.floor(st.tmax / ((K.t[1] - K.t[0]) || 1)) + 1));
+    var emax = Math.max.apply(null, series(1).concat(series(3)).map(Math.abs)) * 1.1 || 1, X = function (i) { return 80 + i / (n - 1) * 1040; }, Y = function (v) { return 190 - v / emax * 150; };
+    var o = '<line x1="80" y1="190" x2="1120" y2="190" stroke="#6E655C" stroke-width="2"/><line x1="80" y1="40" x2="80" y2="340" stroke="#6E655C" stroke-width="2"/><text x="600" y="372" text-anchor="middle" class="cfs">t (fs) · 0 → ' + fmt(K.t[n - 1], 0) + __L('</text><text x="90" y="34" class="cfs">η(t) (mPa·s) · 성분 ','</text><text x="90" y="34" class="cfs">η(t) (mPa·s) · average of ') + st.nc + __L('개 평균</text>',' components</text>');
+    for (var c = 0; c < 3; c++) if (K.comp[c] && K.comp[c].length) o += '<path d="' + pathOf(K.comp[c].map(function (_, i) { return i; }), K.comp[c], X, Y) + '" fill="none" stroke="#D3C6B5" stroke-width="1.5"/>';
+    o += '<path d="' + pathOf(e.slice(0, m).map(function (_, i) { return i; }), e.slice(0, m), X, Y) + '" fill="none" stroke="#2E8B57" stroke-width="4"/>';
+    o += '<line class="tl" x1="' + X(m - 1) + '" y1="40" x2="' + X(m - 1) + '" y2="340" stroke-width="2" stroke-dasharray="8 6"/><circle cx="' + X(m - 1) + '" cy="' + Y(e[m - 1]) + '" r="9" fill="#2E8B57"/><text x="' + Math.min(X(m - 1) + 10, 1000) + '" y="60" class="cfm">t_max ' + st.tmax + ' fs</text>';
+    o += '<text x="1120" y="' + (Y(0) + 20) + __L('" text-anchor="end" class="cfmu">회색 = 성분별 xy · xz · yz</text>','" text-anchor="end" class="cfmu">Gray = per-component xy · xz · yz</text>');
+    svg.innerHTML = o;
+    var tail = e.slice(Math.floor(0.8 * m), m), slope = tail.length > 1 ? (tail[tail.length - 1] - tail[0]) / (Math.abs(tail.reduce(function (a, b) { return a + b; }, 0) / tail.length) || 1e-9) : 0;
+    root.querySelector('[data-o=eta]').textContent = fmt(e[m - 1], 3) + ' mPa·s';
+    root.querySelector('[data-o=slope]').textContent = fmt(slope, 2);
+    root.querySelector('[data-o=verdict]').textContent = Math.abs(slope) < 0.05 && m > n * 0.5 ? __L('평탄 · 보고 가능','flat · reportable') : (st.nc < 3 ? __L('성분 부족 · 흔들림','too few components · fluctuating') : __L('평탄 전 · 궤적 연장','Pre-plateau · extend trajectory'));
+  }
+  root.querySelectorAll('input[type=range]').forEach(function (inp) { inp.addEventListener('input', function () { st[inp.dataset.k] = +inp.value; root.querySelector('[data-o=' + inp.dataset.k + ']').textContent = inp.value; draw(); }); });
+  function set(o) { for (var k in o) { st[k] = o[k]; root.querySelector('input[data-k=' + k + ']').value = o[k]; root.querySelector('[data-o=' + k + ']').textContent = o[k]; } draw(); }
+  root.querySelector('[data-act=fail]').onclick = function () { set({ tmax: 300, nc: 1 }); };
+  root.querySelector('[data-act=reset]').onclick = function () { set({ tmax: 2000, nc: 3 }); };
+  draw();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="ko" data-v="3">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>W12 시멘트 · 클링커 4상 · 수화 화학량론 · ReaxFF 결합 차수 · C-S-H 층상 모델 · ML 힘장</title>
+<link rel="stylesheet" href="../../common/deck.css">
+</head>
+<body>
+
+<!-- 1 표지 -->
+<section class="slide v3 cover">
+<div class="stop">
+<div class="ribbon"></div>
+<div class="cover-txt">
+<p class="eb a" style="--d:0"><span class="ko" data-i>건설소재 역설계 도구 개발을 위한 AI와 분자동역학 활용 · WEEK 12 · 모듈 M3 물성 · 소재 · 차시 12-1 ~ 12-4 · 50분</span><span class="en" data-i>AI and Molecular Dynamics for Inverse Design of Construction Materials · WEEK 12 · Module M3 Properties · Materials · sessions 12-1 ~ 12-4 · 50 min</span></p>
+<h1 class="cover-h a" style="--d:1"><span class="ko" data-i>시멘트: 클링커 4상 · 수화 화학량론 · ReaxFF 결합 차수 · C-S-H 층상 모델</span><span class="en" data-i>Cement: 4 clinker phases · hydration stoichiometry · ReaxFF bond order · layered C-S-H model</span></h1>
+<p class="cover-sub a" style="--d:2"><span class="ko" data-i>반응이 일어나는 재료 · 결합 목록 고정 힘장으로는 표현 불가 · 결합 차수 = 거리의 연속 함수인 힘장으로 표현</span><span class="en" data-i>A material where reactions occur · cannot be expressed by a fixed-bond-list force field · bond order = expressed by a force field that is a continuous function of distance</span></p>
+<p class="who a" style="--d:3"><span class="ko" data-i><b>윤태영</b> 연구위원 · 한국건설기술연구원 도로교통연구본부 · 과학기술연합대학원대학교(UST) 교수</span><span class="en" data-i><b>Taeyoung Yun</b> Senior Research Fellow · Department of Highway & Transportation Research, Korea Institute of Civil Engineering and Building Technology (KICT) · Professor, University of Science and Technology (UST)</span></p>
+<div class="rel a" style="--d:4;justify-content:flex-start"><span><span class="ko" data-i>준비물 · Claude Code</span><span class="en" data-i>Prerequisites · Claude Code</span></span><span><span class="ko" data-i>mdai 환경</span><span class="en" data-i>mdai environment</span></span><span><span class="ko" data-i>LAMMPS REAXFF 패키지(mdai · W06)</span><span class="en" data-i>LAMMPS REAXFF package (mdai · W06)</span></span></div>
+</div>
+<div class="cover-fig"><div class="emb" data-emb="bocover" data-dur="10"></div></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 2 오늘 만들 것 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>오늘 만들 것 · 4차시 · 50분</span><span class="en" data-i>What we build today · 4 sessions · 50 min</span></p>
+<div class="hrow"><span class="hico" data-ico="package-check"></span><h2 class="h"><span class="ko" data-i>오늘의 완성물 2개: 내 조성의 수화 생성물 표 · ReaxFF 실행 보고서</span><span class="en" data-i>2 deliverables today: hydration-product table for my composition · ReaxFF run report</span></h2></div>
+<p class="sub"><span class="ko" data-i>노트북 2개 · Claude Code 지시 3개 · 슬라이더 1개 · ReaxFF 373원자 1코어 38초</span><span class="en" data-i>2 notebooks · 3 Claude Code prompts · 1 slider · ReaxFF 373 atoms 1 core 38 s</span></p>
+<div class="bd today">
+<div class="goal">
+<div class="it white a" style="--d:1">
+<div class="ih"><span class="icb" data-ico="calculator"></span><div><p class="k"><span class="ko" data-i>완성물 ①</span><span class="en" data-i>Deliverable ①</span></p><h4><span class="ko" data-i>수화 생성물 표 hydration_products.json</span><span class="en" data-i>Hydration-product table hydration_products.json</span></h4></div></div>
+<div class="cb"><span class="fc">C₃S <em>55</em></span><span class="fc">C₂S <em>18</em></span><span class="fc">C₃A <em>10</em></span><span class="fc">C₄AF <em>8</em></span><span class="x">→</span><span class="tot nosum"><span class="ko" data-i>결합수 0.371</span><span class="en" data-i>Bound water 0.371</span></span></div>
+<div class="bars">
+<div class="bar"><div class="l"><span class="ko" data-i>C-S-H<small>C₃S₂H₃ 이상화</small></span><span class="en" data-i>C-S-H<small>C₃S₂H₃ idealized</small></span></div><div class="b" style="width:296px"></div><div class="v nosum">59.1 g</div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>에트린자이트</span><span class="en" data-i>Ettringite</span></div><div class="b mt" style="width:232px"></div><div class="v nosum">46.5 g</div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>CH 순생성</span><span class="en" data-i>CH net production</span></div><div class="b bl" style="width:141px"></div><div class="v nosum">28.2 g</div></div>
+</div>
+<p><span class="ko" data-i>클링커 100 g 완전 수화 · 반응식 4개(Mindess · Taylor) · 7장 계산기 · 8장 P12-1</span><span class="en" data-i>100 g clinker fully hydrated · 4 reaction equations (Mindess · Taylor) · calculator on slide 7 · P12-1 on slide 8</span></p>
+</div>
+<div class="it dark a" style="--d:2">
+<div class="ih"><span class="icb" data-ico="atom"></span><div><p class="k"><span class="ko" data-i>완성물 ②</span><span class="en" data-i>Deliverable ②</span></p><h4>reaxff_summary.json</h4></div></div>
+<p class="mono-line"><span class="ko" data-i>Ca(OH)₂ 160 + 물 71분자 = 373원자 · 2,000스텝 · 0.5 ps · <b>38 s</b></span><span class="en" data-i>Ca(OH)₂ 160 + 71 water molecules = 373 atoms · 2,000 steps · 0.5 ps · <b>38 s</b></span></p>
+<p><span class="ko" data-i>Ca–O_w 결합 수(BO ≥ 0.3) · 전하 9프레임 · 13장 P12-2</span><span class="en" data-i>Ca–O_w bond count (BO ≥ 0.3) · charges over 9 frames · P12-2 on slide 13</span></p>
+</div>
+</div>
+<div class="plan">
+<div class="lines">
+<div class="ln a" style="--d:1"><span class="nn">12-1</span><div><h4><span class="ko" data-i>시멘트 콘크리트와 클링커</span><span class="en" data-i>Cement concrete and clinker</span></h4><p><span class="ko" data-i>4상 → 생성물 · 수화 5단계 · 계산기 · P12-1</span><span class="en" data-i>4 phases → products · 5 hydration stages · calculator · P12-1</span></p></div><span class="min"><span class="ko" data-i>17분</span><span class="en" data-i>17 min</span></span></div>
+<div class="ln a" style="--d:2"><span class="nn">12-2</span><div><h4><span class="ko" data-i>ReaxFF 수화</span><span class="en" data-i>ReaxFF hydration</span></h4><p><span class="ko" data-i>결합 차수 · QEq · 실행 4줄 · P12-2 · 사례 1</span><span class="en" data-i>Bond order · QEq · 4 run lines · P12-2 · case 1</span></p></div><span class="min"><span class="ko" data-i>14.5분</span><span class="en" data-i>14.5 min</span></span></div>
+<div class="ln a" style="--d:3"><span class="nn">12-3</span><div><h4><span class="ko" data-i>C-S-H 구조 · 물성</span><span class="en" data-i>C-S-H structure · properties</span></h4><p><span class="ko" data-i>층상 모델 · 탄성 산출 · 사례 2 · P12-3</span><span class="en" data-i>Layered model · elastic constants · case 2 · P12-3</span></p></div><span class="min"><span class="ko" data-i>12분</span><span class="en" data-i>12 min</span></span></div>
+<div class="ln a" style="--d:4"><span class="nn">12-4</span><div><h4><span class="ko" data-i>ML 힘장 대체</span><span class="en" data-i>ML force-field replacement</span></h4><p><span class="ko" data-i>MLIP 흐름 · 역할 분담 · ReaxFF ↔ 고전 · 문헌 공백</span><span class="en" data-i>MLIP workflow · division of roles · ReaxFF ↔ classical · literature gap</span></p></div><span class="min"><span class="ko" data-i>12분</span><span class="en" data-i>12 min</span></span></div>
+</div>
+<div class="foot a" style="--d:4"><span class="ko" data-i>W01 두 재료 중 <b>대조 예제</b> · W08 ClayFF 라우팅의 광물 쪽 · 반응은 ReaxFF · 물성은 고전 힘장</span><span class="en" data-i><b>Contrasting example</b> of the two W01 materials · mineral side of W08 ClayFF routing · reaction by ReaxFF · properties by classical force field</span></div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>계획서 50분 · 부록 A W12 4차시 · 원본 08주차 44장 → 28장(사례연구 2 · 심화 3장 · 수식 7장은 repo/week12/docs)</span><span class="en" data-i>Plan 50 min · Appendix A W12 4 sessions · original week-08 44 slides → 28 slides (2 case studies · 3 advanced slides · 7 equation slides in repo/week12/docs)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 3 차시 12-1 -->
+<section class="slide v3 dark">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>차시 12-1 · 17분 · 영상 1편</span><span class="en" data-i>Session 12-1 · 17 min · 1 video</span></p>
+<div class="bd hub">
+<div class="hubc a" style="--d:0"><span class="hubic" data-ico="brick-wall"></span><p class="hubk"><span class="ko" data-i>차시</span><span class="en" data-i>Session</span></p><p class="hubn">1</p><p class="hubt"><span class="ko" data-i>시멘트 콘크리트와 클링커 모델</span><span class="en" data-i>Cement concrete and clinker model</span></p><p class="hubs"><span class="ko" data-i>4상 → 수화 생성물 → 강도 · 내구성</span><span class="en" data-i>4 phases → hydration products → strength · durability</span></p></div>
+<div class="hubr">
+<div class="it dark a" style="--d:1"><div class="ih"><span class="icb" data-ico="package-check"></span><div><p class="k"><span class="ko" data-i>이 차시에서 만들 것</span><span class="en" data-i>What we build in this session</span></p><h4><span class="ko" data-i>내 조성의 수화 생성물 표 (P12-1)</span><span class="en" data-i>Hydration-product table for my composition (P12-1)</span></h4></div></div><p><span class="ko" data-i>클링커 100 g → C-S-H · CH · 에트린자이트 · 결합수 · 계산기와 스크립트가 같은 식</span><span class="en" data-i>100 g clinker → C-S-H · CH · ettringite · bound water · calculator and script use the same equations</span></p></div>
+<div class="it dark a" style="--d:2"><div class="ih"><span class="icb" data-ico="map"></span><div><p class="k"><span class="ko" data-i>강좌 안의 위치</span><span class="en" data-i>Where this fits</span></p><h4><span class="ko" data-i>아스팔트와 다른 점 = 반응으로 새 상 생성</span><span class="en" data-i>Difference from asphalt = reaction creates new phases</span></h4></div></div><p><span class="ko" data-i>바뀌는 것 = 힘장 선택(ClayFF · ReaxFF) · 구조 생성 · 파이프라인은 동일</span><span class="en" data-i>What changes = force-field choice (ClayFF · ReaxFF) · structure generation · pipeline is the same</span></p></div>
+</div>
+</div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 4 ANIM 4상 → 생성물 -->
+<section class="slide v3" data-src="08주차#8,08주차#12">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>12-1 · 무엇 · 동적</span><span class="en" data-i>12-1 · What · dynamic</span></p>
+<div class="hrow"><span class="hico" data-ico="flask-conical"></span><h2 class="h"><span class="ko" data-i>수화 = 클링커 상 감소 ↔ 생성물 증가</span><span class="en" data-i>Hydration = clinker phases decrease ↔ products increase</span></h2></div>
+<p class="sub"><span class="ko" data-i>클링커 100 g → C-S-H 59 · CH 28 · 에트린자이트 47 g · 왼쪽 상 감소 ↔ 오른쪽 생성물 증가 · C₃S 는 빠르고 많이 · C₂S 는 느리게 · C₃A = 석고와 물 26 몰 소비</span><span class="en" data-i>100 g clinker → C-S-H 59 · CH 28 · ettringite 47 g · left phases decrease ↔ right products increase · C₃S fast and large · C₂S slow · C₃A = consumes gypsum and 26 mol water</span></p>
+<div class="bd"><div class="emb" data-emb="hydro" data-dur="12" data-steps="4" data-labels="① C₃S 알라이트|② C₂S 벨라이트|③ C₃A + 석고|④ C₄AF" data-labels-en="① C₃S alite|② C₂S belite|③ C₃A + gypsum|④ C₄AF"></div></div>
+<div class="stepslot"></div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 08주차 덱 #8 · #12 · 조성 A(55 · 18 · 10 · 8 · 교육용) · 반응식 = Mindess · Young · Darwin 2판 · Taylor 2판 · 계산 = week12/scripts/clinker_phases.py</span><span class="en" data-i>Original week-08 deck #8 · #12 · composition A (55 · 18 · 10 · 8 · teaching) · equations = Mindess · Young · Darwin 2nd ed. · Taylor 2nd ed. · calculation = week12/scripts/clinker_phases.py</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 5 ANIM 수화도 α(t) 5단계 -->
+<section class="slide v3" data-src="08주차#9,08주차#10">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>12-1 · 언제 · 동적</span><span class="en" data-i>12-1 · When · dynamic</span></p>
+<div class="hrow"><span class="hico" data-ico="hourglass"></span><h2 class="h"><span class="ko" data-i>수화 진행 5단계: 초기 · 유도 · 가속 · 감속 · 확산</span><span class="en" data-i>5 stages of hydration: initial · induction · acceleration · deceleration · diffusion</span></h2></div>
+<p class="sub"><span class="ko" data-i>비유 = 밀가루 반죽: 처음엔 쉼(유도기) → 갑자기 굳음(가속기) · 가로축 분 → 년(로그) · MD 직접 관찰 구간 = I 의 수 ns · 그 뒤 = 상위 모델 담당</span><span class="en" data-i>Analogy = dough: rests at first (induction) → suddenly sets (acceleration) · x-axis minutes → years (log) · MD direct-observation range = a few ns of I · beyond = higher-level models</span></p>
+<div class="bd"><div class="emb" data-emb="alpha" data-dur="12" data-steps="5" data-labels="I 초기 0~15분|II 유도기 ~3시간|III 가속기 ~12시간|IV 감속기 ~48시간|V 확산 지배" data-labels-en="I Initial 0~15 min|II Induction ~3 h|III Acceleration ~12 h|IV Deceleration ~48 h|V Diffusion-controlled"></div></div>
+<div class="stepslot"></div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 08주차 덱 #9 · #10 · 교과서 개략 곡선(Taylor 1997 · Mindess 2003 · Scrivener 2015 CCR 78) · 측정값 아님 · 강도 발현 단계는 생성물 양의 결과</span><span class="en" data-i>Original week-08 deck #9 · #10 · textbook schematic curve (Taylor 1997 · Mindess 2003 · Scrivener 2015 CCR 78) · not measured · strength development stage results from product amount</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 6 FIG 결정 구조 표 -->
+<section class="slide v3" data-min="1.5" data-src="08주차#11,08주차#6">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>12-1 · 어떻게</span><span class="en" data-i>12-1 · How</span></p>
+<div class="hrow"><span class="hico" data-ico="box"></span><h2 class="h"><span class="ko" data-i>클링커 4상의 계산 입력: 단위격자 · 반응면 · 물 분자</span><span class="en" data-i>Calculation inputs for 4 clinker phases: unit cell · reactive surface · water molecules</span></h2></div>
+<p class="sub"><span class="ko" data-i>사례연구 1 의 입력 4행 · 결정 구조는 COD 에서 · 반응면은 대칭 · 표면에너지 · 선행 연구로 · 슬래브 하부 고정 = 벌크 · 상부 완화</span><span class="en" data-i>4 input rows of case study 1 · crystal structures from COD · reactive surface from symmetry · surface energy · prior studies · slab bottom fixed = bulk · top relaxed</span></p>
+<div class="bd">
+<table class="t a" style="--d:1"><thead><tr><th><span class="ko" data-i>상</span><span class="en" data-i>Phase</span></th><th><span class="ko" data-i>공간군</span><span class="en" data-i>Space group</span></th><th><span class="ko" data-i>단위격자 a · b · c (Å)</span><span class="en" data-i>Unit cell a · b · c (Å)</span></th><th><span class="ko" data-i>슈퍼셀</span><span class="en" data-i>Supercell</span></th><th><span class="ko" data-i>반응면 · 근거</span><span class="en" data-i>Reactive surface · basis</span></th><th><span class="ko" data-i>물 분자</span><span class="en" data-i>Water molecules</span></th></tr></thead><tbody>
+<tr><td><span class="ko" data-i>알라이트 C₃S</span><span class="en" data-i>Alite C₃S</span></td><td class="mono">Cm (M3)</td><td class="mono">12.235 · 7.073 · 9.298</td><td class="mono">2 × 3 × 3</td><td><span class="ko" data-i>(010) · 대칭면 · 표면에너지 1.55 J/m²</span><span class="en" data-i>(010) · symmetry plane · surface energy 1.55 J/m²</span></td><td class="mono">450</td></tr>
+<tr><td><span class="ko" data-i>벨라이트 β-C₂S</span><span class="en" data-i>Belite β-C₂S</span></td><td class="mono">P2₁/n</td><td class="mono">5.504 · 6.762 · 9.328</td><td class="mono">4 × 4 × 4</td><td><span class="ko" data-i>(100) · (010) 보다 높은 반응성</span><span class="en" data-i>(100) · higher reactivity than (010)</span></td><td class="mono">660</td></tr>
+<tr><td><span class="ko" data-i>알루미네이트 C₃A</span><span class="en" data-i>Aluminate C₃A</span></td><td class="mono">Pa−3</td><td class="mono"><span class="ko" data-i>15.263 (입방)</span><span class="en" data-i>15.263 (cubic)</span></td><td class="mono">2 × 2 × 2</td><td><span class="ko" data-i>(001) · 선행 AIMD 연구</span><span class="en" data-i>(001) · prior AIMD study</span></td><td class="mono">620</td></tr>
+<tr><td><span class="ko" data-i>페라이트 C₄AF</span><span class="en" data-i>Ferrite C₄AF</span></td><td class="mono">Ibm2</td><td class="mono">5.584 · 14.60 · 5.374</td><td class="mono">5 × 3 × 5</td><td><span class="ko" data-i>(010) · 최고 반응성 면</span><span class="en" data-i>(010) · highest-reactivity face</span></td><td class="mono">380</td></tr></tbody></table>
+<div class="grid c2 tight">
+<div class="it a" style="--d:2"><div class="ih"><span class="icb" data-ico="droplet"></span><div><h4><span class="ko" data-i>아스팔트 바인더 (W11)</span><span class="en" data-i>Asphalt binder (W11)</span></h4></div></div><p><span class="ko" data-i>분자 간 비결합 상호작용 · 물리적 혼합 · GAFF2 · 물성 = 점도 · Tg · 부착</span><span class="en" data-i>Intermolecular non-bonded interactions · physical mixing · GAFF2 · properties = viscosity · Tg · adhesion</span></p></div>
+<div class="it hot a" style="--d:3"><div class="ih"><span class="icb" data-ico="brick-wall"></span><div><h4><span class="ko" data-i>시멘트 경화체 (오늘)</span><span class="en" data-i>Cement paste (today)</span></h4></div></div><p><span class="ko" data-i>이온 · 수소결합 · 실리케이트 사슬 · <b>수화 반응으로 새 상</b> · ClayFF · CSH-FF · 반응은 ReaxFF · 물성 = 탄성 · 강도 · 수분 이동</span><span class="en" data-i>Ions · hydrogen bonds · silicate chains · <b>new phases by hydration reaction</b> · ClayFF · CSH-FF · reaction by ReaxFF · properties = elasticity · strength · moisture transport</span></p></div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 08주차 덱 #11 · #6 · Shimelis · Yang · Haider · Yun · Bae, CBM 537 (2026) 147150 Fig. 1 · Table 1 · 논문 계산 입력값(실측 아님)</span><span class="en" data-i>Original week-08 deck #11 · #6 · Shimelis · Yang · Haider · Yun · Bae, CBM 537 (2026) 147150 Fig. 1 · Table 1 · paper's calculation inputs (not measured)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 7 SIM 수화 화학량론 -->
+<section class="slide v3" data-src="08주차#12">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>12-1 · 확인 · 조작형</span><span class="en" data-i>12-1 · Check · interactive</span></p>
+<div class="hrow"><span class="hico" data-ico="sliders-horizontal"></span><h2 class="h"><span class="ko" data-i>수화 화학량론 계산기: 조성 → 생성물 · 석고 · 결합수</span><span class="en" data-i>Hydration stoichiometry calculator: composition → products · gypsum · bound water</span></h2></div>
+<p class="sub"><span class="ko" data-i>4상 wt% → 생성물 g · C₃S ↑ → CH ↑ · C₃A ↑ → 석고 · 결합수 급증 · 결합수/클링커 0.37 이 실무 w/c 0.4~0.5 보다 작은 이유 = 작업성 · 공극수</span><span class="en" data-i>4-phase wt% → product g · C₃S ↑ → CH ↑ · C₃A ↑ → gypsum · bound water jumps · reason bound water/clinker 0.37 is below practical w/c 0.4~0.5 = workability · pore water</span></p>
+<div class="bd">
+<div class="sim" id="sim-hyd">
+<div class="ctl">
+<label><span class="ko" data-i><b>C₃S 알라이트 <output data-o="c3s">55</output> %</b></span><span class="en" data-i><b>C₃S alite <output data-o="c3s">55</output> %</b></span><input type="range" min="0" max="80" value="55" step="5" data-k="c3s"></label>
+<label><span class="ko" data-i><b>C₂S 벨라이트 <output data-o="c2s">18</output> %</b></span><span class="en" data-i><b>C₂S belite <output data-o="c2s">18</output> %</b></span><input type="range" min="0" max="60" value="18" step="5" data-k="c2s"></label>
+<label><span class="ko" data-i><b>C₃A 알루미네이트 <output data-o="c3a">10</output> %</b></span><span class="en" data-i><b>C₃A aluminate <output data-o="c3a">10</output> %</b></span><input type="range" min="0" max="20" value="10" step="5" data-k="c3a"></label>
+<label><span class="ko" data-i><b>C₄AF 페라이트 <output data-o="c4af">8</output> %</b></span><span class="en" data-i><b>C₄AF ferrite <output data-o="c4af">8</output> %</b></span><input type="range" min="0" max="20" value="8" step="4" data-k="c4af"></label>
+<button type="button" data-act="A"><span class="ko" data-i>조성 A (55 · 18 · 10 · 8)</span><span class="en" data-i>Composition A (55 · 18 · 10 · 8)</span></button>
+<button type="button" class="alt" data-act="B"><span class="ko" data-i>조성 B 벨라이트 시멘트 (30 · 45 · 4 · 12)</span><span class="en" data-i>Composition B belite cement (30 · 45 · 4 · 12)</span></button>
+</div>
+<div class="view"><svg viewBox="0 0 1160 330" aria-label="수화 생성물 질량"></svg>
+<div class="kpi"><div><span class="ko" data-i>결합수 / 클링커 <b data-o="ratio"> · </b></span><span class="en" data-i>Bound water / clinker <b data-o="ratio"> · </b></span></div><div><span class="ko" data-i>소요 석고 <b data-o="gyp"> · </b></span><span class="en" data-i>Gypsum required <b data-o="gyp"> · </b></span></div><div><span class="ko" data-i>CH 순 생성 <b data-o="ch"> · </b></span><span class="en" data-i>CH net production <b data-o="ch"> · </b></span></div><div><span class="ko" data-i>합계 <b data-o="sum"> · </b></span><span class="en" data-i>Total <b data-o="sum"> · </b></span></div></div></div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 08주차 덱 #12 · 반응식 4 · 몰질량(CaO 56.077 · SiO₂ 60.084 · Al₂O₃ 101.961 · Fe₂O₃ 159.688 · SO₃ 80.063 · H₂O 18.015) · 같은 계산: week12/scripts/clinker_phases.py</span><span class="en" data-i>Original week-08 deck #12 · 4 reaction equations · molar masses (CaO 56.077 · SiO₂ 60.084 · Al₂O₃ 101.961 · Fe₂O₃ 159.688 · SO₃ 80.063 · H₂O 18.015) · same calculation: week12/scripts/clinker_phases.py</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 8 MAKE P12-1 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>12-1 · 만들어 보기</span><span class="en" data-i>12-1 · Try it</span></p>
+<div class="hrow"><span class="hico" data-ico="pencil-ruler"></span><h2 class="h"><span class="ko" data-i>만들어 보기 P12-1: 내 조성 → 생성물 표 · 결합수 해석</span><span class="en" data-i>Try it P12-1: my composition → product table · interpret bound water</span></h2></div>
+<div class="bd">
+<div class="make">
+<div class="left a" style="--d:1">
+<pre class="code"><span class="c"><span class="ko" data-i># 환경: mdai · week12 폴더에서 claude</span><span class="en" data-i># Env: mdai · run claude in the week12 folder</span></span>
+python3 scripts/clinker_phases.py \
+   --c3s 55 --c2s 18 --c3a 10 --c4af 8 \
+   --json out/hydration_products.json
+<span class="c"><span class="ko" data-i># → 결과 JSON 은 Claude Code 가 직접 읽음</span><span class="en" data-i># → Claude Code reads the result JSON directly</span></span></pre>
+<div class="prompt" data-id="P12-1"><span class="ko" data-i>scripts/clinker_phases.py 를 내 시멘트 조성 [C₃S 55 · C₂S 18 · C₃A 10 · C₄AF 8 wt%] 로 실행해 out/hydration_products.json(클링커 100 g 완전 수화 시 생성물 · 소요 질량)을 만들고 읽어라. ① 생성물 4종과 소요 석고 · 결합수를 표(열: 항목 · 질량 g · 반응식 · 비고)로 정리하고 ② 결합수/클링커 비가 실무 w/c 0.4~0.5 보다 작은 이유를 두 줄로 쓰고 ③ C₃A 를 5 % 올린 조성으로 다시 실행해(출력은 out/ 의 새 파일) 어느 항목이 가장 크게 변하는지 보고해라. 계산 가정(석고 충분 · C-S-H = C₃S₂H₃ 이상화 · 완전 수화)을 표 아래에 그대로 옮기고, 가정 밖의 값은 「확인 필요」로 표시해라. 기본 조성은 @expected_output/hydration_products.json 과 비교하고, 결과는 out/P12-1_result.md 로 저장해라.</span><span class="en" data-i>Run scripts/clinker_phases.py with my cement composition [C₃S 55 · C₂S 18 · C₃A 10 · C₄AF 8 wt%] to create out/hydration_products.json (products and required mass for full hydration of 100 g clinker) and read it. ① Tabulate the 4 products plus required gypsum · bound water (columns: item · mass g · reaction equation · note) ② Write in two lines why the bound water/clinker ratio is below practical w/c 0.4~0.5 ③ Rerun with C₃A raised by 5 % (output to a new file in out/) and report which item changes most. Copy the calculation assumptions (sufficient gypsum · C-S-H = C₃S₂H₃ idealized · full hydration) verbatim under the table, and mark values outside the assumptions as "to be confirmed". Compare the base composition with @expected_output/hydration_products.json and save the result to out/P12-1_result.md.</span></div>
+</div>
+<div class="expect a" style="--d:2">
+<h4><span class="tic" data-ico="table"></span><span class="ko" data-i>기대 결과 · 조성 A (스크립트 출력값)</span><span class="en" data-i>Expected output · composition A (script output values)</span></h4>
+<table class="t"><thead><tr><th><span class="ko" data-i>항목</span><span class="en" data-i>Item</span></th><th><span class="ko" data-i>질량</span><span class="en" data-i>Mass</span></th><th><span class="ko" data-i>반응식</span><span class="en" data-i>Reaction equation</span></th></tr></thead><tbody>
+<tr><td>C-S-H (C₃S₂H₃)</td><td class="mono">59.1 g</td><td>2C₃S + 6H → C₃S₂H₃ + 3CH · 2C₂S + 4H → C₃S₂H₃ + CH</td></tr>
+<tr><td><span class="ko" data-i>CH 순생성</span><span class="en" data-i>CH net production</span></td><td class="mono">28.2 g</td><td><span class="ko" data-i>생성 0.414 mol − C₄AF 소비 0.033 mol</span><span class="en" data-i>Produced 0.414 mol − C₄AF consumed 0.033 mol</span></td></tr>
+<tr><td><span class="ko" data-i>에트린자이트</span><span class="en" data-i>Ettringite</span></td><td class="mono">46.5 g</td><td>C₃A + 3CS̄H₂ + 26H → C₆AS̄₃H₃₂</td></tr>
+<tr><td>C₃AH₆ + C₃FH₆</td><td class="mono">13.4 g</td><td>C₄AF + 2CH + 10H</td></tr>
+<tr><td><span class="ko" data-i>석고 · 결합수</span><span class="en" data-i>Gypsum · bound water</span></td><td class="mono">19.1 · 37.1 g</td><td><span class="ko" data-i>결합수/클링커 0.371</span><span class="en" data-i>Bound water/clinker 0.371</span></td></tr></tbody></table>
+<p class="cap"><span class="ko" data-i>가정 3줄 = 표 아래 필수 · C₃A +5 % → 석고 · 결합수 변화 최대(계산기 7장에서 확인)</span><span class="en" data-i>3 assumption lines = required under table · C₃A +5 % → largest change in gypsum · bound water (verify with calculator on slide 7)</span></p>
+</div>
+</div>
+<div class="check a" style="--d:3"><p><span class="ko" data-i>반응식 4개 · 가정 문구(석고 충분 · 이상화 · 완전 수화)가 표에 있는가</span><span class="en" data-i>Are the 4 reaction equations and assumption wording (sufficient gypsum · idealization · full hydration) in the table?</span></p><p><span class="ko" data-i>결합수 0.371 과 실무 w/c 의 차이를 「작업성 · 공극수」로 설명했는가</span><span class="en" data-i>Is the gap between bound water 0.371 and practical w/c explained as "workability · pore water"?</span></p></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>지시문 원문 week12/prompts.md · P12-1 · 수치 = expected_output/hydration_products.json</span><span class="en" data-i>Prompt source week12/prompts.md · P12-1 · values = expected_output/hydration_products.json</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 9 차시 12-2 -->
+<section class="slide v3 dark">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>차시 12-2 · 14.5분 · 영상 1편</span><span class="en" data-i>Session 12-2 · 14.5 min · 1 video</span></p>
+<div class="bd hub">
+<div class="hubc a" style="--d:0"><span class="hubic" data-ico="atom"></span><p class="hubk"><span class="ko" data-i>차시</span><span class="en" data-i>Session</span></p><p class="hubn">2</p><p class="hubt"><span class="ko" data-i>ReaxFF 수화 시뮬레이션</span><span class="en" data-i>ReaxFF hydration simulation</span></p><p class="hubs"><span class="ko" data-i>결합 차수 · 전하 평형 · 실행 · 가속</span><span class="en" data-i>Bond order · charge equilibration · run · acceleration</span></p></div>
+<div class="hubr">
+<div class="it dark a" style="--d:1"><div class="ih"><span class="icb" data-ico="package-check"></span><div><p class="k"><span class="ko" data-i>이 차시에서 만들 것</span><span class="en" data-i>What we build in this session</span></p><h4><span class="ko" data-i>포틀란다이트 + 물 ReaxFF 보고서 (P12-2)</span><span class="en" data-i>Portlandite + water ReaxFF report (P12-2)</span></h4></div></div><p><span class="ko" data-i>373원자 · 2,000스텝 · 결합 차수 · 전하 9프레임 · 1코어 38초</span><span class="en" data-i>373 atoms · 2,000 steps · bond order · charges over 9 frames · 1 core 38 s</span></p></div>
+<div class="it dark a" style="--d:2"><div class="ih"><span class="icb" data-ico="map"></span><div><p class="k"><span class="ko" data-i>강좌 안의 위치</span><span class="en" data-i>Where this fits</span></p><h4><span class="ko" data-i>W04 혼용 조건의 예외 · 한 셀 전체를 ReaxFF 로</span><span class="en" data-i>Exception to W04 mixing conditions · whole cell with ReaxFF</span></h4></div></div><p><span class="ko" data-i>결합 목록 없음 · 전하 매 스텝 · 고전 힘장과 혼용 불가 · 비용 10~10³배</span><span class="en" data-i>No bond list · charges every step · cannot mix with classical force fields · cost 10~10³×</span></p></div>
+</div>
+</div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 10 ANIM + EQ 결합 차수 -->
+<section class="slide v3" data-src="08주차#14,08주차#15">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>12-2 · 무엇 · 동적</span><span class="en" data-i>12-2 · What · dynamic</span></p>
+<div class="hrow"><span class="hico" data-ico="spline"></span><h2 class="h"><span class="ko" data-i>결합 차수 = 거리에 따라 서서히 끊어지는 결합 · 결합 목록 없는 힘장</span><span class="en" data-i>Bond order = bond that breaks gradually with distance · force field without bond list</span></h2></div>
+<p class="sub"><span class="ko" data-i>가까우면 결합(1) → 멀어지면 서서히 0 · 비유 = 레고(결합 고정 · 고전 힘장) ↔ 찰흙(끊기고 붙음 · ReaxFF)</span><span class="en" data-i>Close → bonded (1) → gradually 0 as it moves away · analogy = LEGO (fixed bonds · classical force field) ↔ clay (breaks and joins · ReaxFF)</span></p>
+<div class="bd">
+<div class="emb fill" data-emb="bopair" data-dur="12" data-steps="3" data-labels="① 결합 r ≈ 1.9 Å|② 전이 2.4~2.8 Å|③ 절단 r ≥ 3.2 Å" data-labels-en="① Bond r ≈ 1.9 Å|② Transition 2.4~2.8 Å|③ Cleaved r ≥ 3.2 Å"></div>
+</div>
+<div class="stepslot"></div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 08주차 덱 #14 · #15 · 식 9개 전문 = repo/week12/docs/reaxff_equations.md(「덱에서 옮긴 식」 포함) · 파라미터 = week12/data/ffield.reax.cement(확장분 출처 「확인 필요」 표시)</span><span class="en" data-i>Original week-08 deck #14 · #15 · full 9 equations = repo/week12/docs/reaxff_equations.md (including "equations moved from the deck") · parameters = week12/data/ffield.reax.cement (source of extended part marked "to be confirmed")</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 11 ANIM + EQ QEq 전하 -->
+<section class="slide v3" data-src="08주차#16">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>12-2 · 어떻게 · 동적</span><span class="en" data-i>12-2 · How · dynamic</span></p>
+<div class="hrow"><span class="hico" data-ico="zap"></span><h2 class="h"><span class="ko" data-i>전하 평형(QEq): 매 스텝 다시 나뉘는 전하 ↔ 고정 전하</span><span class="en" data-i>Charge equilibration (QEq): charges redistributed every step ↔ fixed charges</span></h2></div>
+<p class="sub"><span class="ko" data-i>QEq = charge equilibration · 원자 주변 변화 → 전하 재분배 · 실선 = 실제 실행의 전하 · 점선 = 고전 힘장(SPC/E · ClayFF)의 고정 전하</span><span class="en" data-i>QEq = charge equilibration · environment around atom changes → charge redistributes · solid line = charge from actual run · dashed line = fixed charge of classical force fields (SPC/E · ClayFF)</span></p>
+<div class="bd">
+<div class="emb fill" data-emb="qeq" data-dur="10"></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 08주차 덱 #16 · 식 = repo/week12/docs/reaxff_equations.md 「덱에서 옮긴 식」 · 전하 = week12/expected_output/reaxff_summary.json charges(mdai LAMMPS · 2,000스텝 · 250스텝 간격) · 고정 전하 비교 = SPC/E(Berendsen 1987)</span><span class="en" data-i>Original week-08 deck #16 · equations = repo/week12/docs/reaxff_equations.md "equations moved from the deck" · charges = week12/expected_output/reaxff_summary.json charges (mdai LAMMPS · 2,000 steps · every 250 steps) · fixed-charge comparison = SPC/E (Berendsen 1987)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 12 FIG 실행 조건 -->
+<section class="slide v3" data-min="1.5" data-src="08주차#17,08주차#16">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>12-2 · 어떻게</span><span class="en" data-i>12-2 · How</span></p>
+<div class="hrow"><span class="hico" data-ico="file-code"></span><h2 class="h"><span class="ko" data-i>ReaxFF 실행 입력: 바뀌는 4줄 · 결합 목록 없음 · 짧은 시간 간격</span><span class="en" data-i>ReaxFF run input: 4 changed lines · no bond list · short time step</span></h2></div>
+<p class="sub"><span class="ko" data-i>W06 in 파일에서 바뀌는 곳만 · 힘장 파일 하나 · 전하 열 = 0 에서 시작 · 전하 평형이 기입 · 시간 간격 0.25 fs(W06 의 ¼)</span><span class="en" data-i>Only what changes from the W06 in file · one force-field file · charge column starts at 0 · charge equilibration fills it in · time step 0.25 fs (¼ of W06)</span></p>
+<div class="bd">
+<div class="row">
+<pre class="code fill" style="flex:1">units real
+atom_style <span class="o">charge</span>                        <span class="c"><span class="ko" data-i># 결합 · 각 목록 없음</span><span class="en" data-i># No bond · angle lists</span></span>
+read_data portlandite_water.data
+pair_style <span class="o">reaxff</span> control.reax safezone 2.0 mincap 200
+pair_coeff * * <span class="o">ffield.reax.cement H O Ca</span>  <span class="c"><span class="ko" data-i># 타입 → 원소</span><span class="en" data-i># type → element</span></span>
+fix qeq all <span class="o">qeq/reaxff</span> 1 0.0 10.0 1e-6 reaxff   <span class="c"><span class="ko" data-i># 매 스텝 전하</span><span class="en" data-i># charge every step</span></span>
+timestep <span class="o">0.25</span>                              <span class="c"><span class="ko" data-i># fs · W06 의 1/4</span><span class="en" data-i># fs · 1/4 of W06</span></span>
+fix bo all reaxff/bonds 250 bonds.reaxff   <span class="c"><span class="ko" data-i># 결합 차수 기록</span><span class="en" data-i># record bond order</span></span>
+fix nvt all nvt temp 300 300 25
+run 2000</pre>
+<div class="col" style="width:640px;flex:none">
+<div class="it a" style="--d:1"><div class="ih"><span class="icb" data-ico="timer"></span><div><p class="k"><span class="ko" data-i>비용</span><span class="en" data-i>Cost</span></p><h4><span class="ko" data-i>원자 · 스텝당 고전 힘장의 10~10³배</span><span class="en" data-i>10~10³× classical force field per atom · per step</span></h4></div></div><p><span class="ko" data-i>373원자 2,000스텝 38 s(1코어) · 수천 원자 · 수 ns 가 현실적 상한</span><span class="en" data-i>373 atoms 2,000 steps 38 s (1 core) · thousands of atoms · a few ns is the practical limit</span></p></div>
+<div class="it dark a" style="--d:2"><div class="ih"><span class="icb" data-ico="hourglass"></span><div><p class="k"><span class="ko" data-i>시간 규모</span><span class="en" data-i>Time scale</span></p><h4><span class="ko" data-i>실제 수화 = 시간 ~ 일 · MD = ps ~ ns</span><span class="en" data-i>Real hydration = hours ~ days · MD = ps ~ ns</span></h4></div></div><p><span class="ko" data-i>직접 보는 것은 초기 기작(용해 · 결합 생성) · 대상 = 절대 시간 대신 상 간 상대 속도</span><span class="en" data-i>What we see directly is the initial mechanism (dissolution · bond formation) · target = relative rate between phases instead of absolute time</span></p></div>
+<div class="it hot a" style="--d:3"><div class="ih"><span class="icb" data-ico="route"></span><div><p class="k"><span class="ko" data-i>실무 전략</span><span class="en" data-i>Practical strategy</span></p><h4><span class="ko" data-i>기작은 ReaxFF · 물성은 고전 힘장</span><span class="en" data-i>Mechanism with ReaxFF · properties with classical force field</span></h4></div></div><p><span class="ko" data-i>완성된 C-S-H 구조에 ClayFF · CSH-FF 로 탄성 · 수송 · 한 셀 안 혼용 금지(W04 · W08)</span><span class="en" data-i>Apply ClayFF · CSH-FF to the finished C-S-H structure for elasticity · transport · no mixing within one cell (W04 · W08)</span></p></div>
+</div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 08주차 덱 #17 · #16 · 입력 = week12/expected_output/in.reaxff · Baba · Yun 리뷰(비용 10~10³배)</span><span class="en" data-i>Original week-08 deck #17 · #16 · input = week12/expected_output/in.reaxff · Baba · Yun review (cost 10~10³×)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 13 MAKE P12-2 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>12-2 · 만들어 보기</span><span class="en" data-i>12-2 · Try it</span></p>
+<div class="hrow"><span class="hico" data-ico="play"></span><h2 class="h"><span class="ko" data-i>만들어 보기 P12-2: ReaxFF 실행 → 결합 차수 · 전하 → 시간 규모 해석</span><span class="en" data-i>Try it P12-2: run ReaxFF → bond order · charges → interpret time scale</span></h2></div>
+<div class="bd">
+<div class="make">
+<div class="left a" style="--d:1">
+<pre class="code"><span class="c"><span class="ko" data-i># 환경: mdai(LAMMPS REAXFF) · week12 폴더에서 claude</span><span class="en" data-i># Env: mdai (LAMMPS REAXFF) · run claude in the week12 folder</span></span>
+python3 scripts/reaxff_input.py --steps 2000 \
+   --packmol packmol --lmp lmp
+<span class="c"><span class="ko" data-i># → out/reaxff_summary.json 외 3개 · 승인 후 실행</span><span class="en" data-i># → out/reaxff_summary.json plus 3 more · run after approval</span></span></pre>
+<div class="prompt" data-id="P12-2"><span class="ko" data-i>scripts/reaxff_input.py 를 --steps [2000] --packmol packmol --lmp lmp 로 실행해라(포틀란다이트 Ca(OH)₂ 슬래브 + 물 71분자 · 373원자 · ReaxFF · Δt 0.25 fs). 끝나면 out/reaxff_summary.json 을 읽고 ① 프레임별 Ca–O_w 결합 수(BO ≥ 0.3)와 물 O 의 H 개수 분포를 표로 옮기고 해리(H 1개 또는 3개인 O)가 있었는지 판정해라. ② 종류별 평균 전하(Ca · O · H · 슬래브/물)의 처음과 끝을 표로 쓰고, 고전 힘장의 고정 전하(SPC/E O −0.8476 · ClayFF Ca +1.05)와 무엇이 다른지 두 줄로 써라. ③ 이 시간(총 [0.5] ps)에 수화 반응이 보이지 않는 이유를 시간 규모로 설명하고, 사례연구 1 이 왜 1300 K · 300 ps 가속을 썼는지 연결해라. 요약에 없는 값은 「확인 필요」로 표시하고, @expected_output/reaxff_summary.json 과 비교해 out/P12-2_result.md 로 저장해라.</span><span class="en" data-i>Run scripts/reaxff_input.py with --steps [2000] --packmol packmol --lmp lmp (portlandite Ca(OH)₂ slab + 71 water molecules · 373 atoms · ReaxFF · Δt 0.25 fs). When it finishes, read out/reaxff_summary.json and ① tabulate per-frame Ca–O_w bond counts (BO ≥ 0.3) and the distribution of H counts on water O, and judge whether any dissociation occurred (O with 1 or 3 H). ② Tabulate the first and last mean charges by species (Ca · O · H · slab/water), and write in two lines how they differ from the fixed charges of classical force fields (SPC/E O −0.8476 · ClayFF Ca +1.05). ③ Explain by time scale why no hydration reaction is visible in this time (total [0.5] ps), and connect it to why case study 1 used 1300 K · 300 ps acceleration. Mark values not in the summary as "to be confirmed", compare with @expected_output/reaxff_summary.json, and save to out/P12-2_result.md.</span></div>
+</div>
+<div class="expect a" style="--d:2">
+<h4><span class="tic" data-ico="table"></span><span class="ko" data-i>기대 결과 · 이 저장소의 실행값 (mdai · 1코어 38 s)</span><span class="en" data-i>Expected output · values run in this repository (mdai · 1 core 38 s)</span></h4>
+<table class="t"><thead><tr><th><span class="ko" data-i>스텝</span><span class="en" data-i>Step</span></th><th><span class="ko" data-i>Ca–O_w 결합 (BO ≥ 0.3)</span><span class="en" data-i>Ca–O_w bonds (BO ≥ 0.3)</span></th><th><span class="ko" data-i>물 O 의 H 개수</span><span class="en" data-i>H count on water O</span></th><th><span class="ko" data-i>Ca · O_w · H_w 전하</span><span class="en" data-i>Ca · O_w · H_w charges</span></th></tr></thead><tbody>
+<tr><td>0</td><td class="mono">0</td><td class="mono"><span class="ko" data-i>2개 67 · 3개 4</span><span class="en" data-i>2 H: 67 · 3 H: 4</span></td><td class="mono">1.30 · −0.66 · 0.32</td></tr>
+<tr><td>1000</td><td class="mono">0</td><td class="mono"><span class="ko" data-i>2개 71</span><span class="en" data-i>2 H: 71</span></td><td class="mono">1.26 · −0.70 · 0.34</td></tr>
+<tr><td>2000</td><td class="mono">0</td><td class="mono"><span class="ko" data-i>2개 71</span><span class="en" data-i>2 H: 71</span></td><td class="mono">1.27 · −0.71 · 0.34</td></tr></tbody></table>
+<div class="cb"><span class="fc">T <em>171 → 321</em> K</span><span class="fc">PE <em>−33,488 → −35,052</em></span><span class="fc or"><span class="ko" data-i>반응 <em>0</em> · 0.5 ps</span><span class="en" data-i>Reactions <em>0</em> · 0.5 ps</span></span></div>
+<p class="cap"><span class="ko" data-i>OH 로 덮인 (001) 표면 · 0.5 ps → Ca–O_w 결합 0 · 해리 0 이 정상 · 전하만 스텝마다 변화 · 반응을 보려면 가속(15장) 또는 ns</span><span class="en" data-i>OH-covered (001) surface · 0.5 ps → Ca–O_w bonds 0 · dissociation 0 is normal · only charges change every step · to see reactions, accelerate (slide 15) or go to ns</span></p>
+</div>
+</div>
+<div class="check a" style="--d:3"><p><span class="ko" data-i>해리 판정을 「물 O 의 H 개수 분포」로 했는가 · 0 스텝의 H 3개 4건을 초기 접촉으로 읽었는가</span><span class="en" data-i>Was dissociation judged by the "H-count distribution on water O"? Was the 4 cases of 3 H at step 0 read as initial contact?</span></p><p><span class="ko" data-i>고정 전하와의 차이를 「스텝마다 변한다」로 썼는가 · 반응을 지어내지 않았는가</span><span class="en" data-i>Was the difference from fixed charges written as "changes every step"? Was no reaction invented?</span></p></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>week12/notebooks/01_reaxff_portlandite.ipynb · scripts/reaxff_input.py · 지시문 원문 week12/prompts.md · P12-2 · 구조 Desgranges 1993(「확인 필요」 표시)</span><span class="en" data-i>week12/notebooks/01_reaxff_portlandite.ipynb · scripts/reaxff_input.py · prompt source week12/prompts.md · P12-2 · structure Desgranges 1993 (marked "to be confirmed")</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 14 FIG 사례연구 1 -->
+<section class="slide v3" data-src="08주차#18,08주차#21,08주차#23">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>12-2 · 확인</span><span class="en" data-i>12-2 · Check</span></p>
+<div class="hrow"><span class="hico" data-ico="microscope"></span><h2 class="h"><span class="ko" data-i>사례연구 1: 고온 가속 용출 순서 = 실험 순위</span><span class="en" data-i>Case study 1: high-temperature accelerated dissolution order = experimental ranking</span></h2></div>
+<p class="sub"><span class="ko" data-i>4상 슬래브 + 물 · 300 → 600 → 1000 K 각 10 ps → 1300 K 300 ps · 독립 3회 평균 · 상 간 상대 속도만</span><span class="en" data-i>4-phase slab + water · 300 → 600 → 1000 K 10 ps each → 1300 K 300 ps · average of 3 independent runs · relative rate between phases only</span></p>
+<div class="bd">
+<table class="t a" style="--d:1"><thead><tr><th><span class="ko" data-i>상</span><span class="en" data-i>Phase</span></th><th><span class="ko" data-i>M–O_w 결합 생성 · 배위</span><span class="en" data-i>M–O_w bond formation · coordination</span></th><th><span class="ko" data-i>이온 용출 (ions/ps)</span><span class="en" data-i>Ion dissolution (ions/ps)</span></th><th><span class="ko" data-i>경로 · 특징</span><span class="en" data-i>Pathway · feature</span></th></tr></thead><tbody>
+<tr><td><span class="ko" data-i>알라이트 C₃S</span><span class="en" data-i>Alite C₃S</span></td><td class="mono">4.20 bonds/ps · Ca–O_w 78 → 182 %</td><td class="mono">Ca 1.40 ± 0.08</td><td><span class="ko" data-i>물 해리 흡착 → Ca 선택 방출 · Si 유지</span><span class="en" data-i>Water dissociative adsorption → selective Ca release · Si retained</span></td></tr>
+<tr><td><span class="ko" data-i>벨라이트 C₂S</span><span class="en" data-i>Belite C₂S</span></td><td class="mono"><span class="ko" data-i>알라이트의 1/1.75 · 39 → 102 %</span><span class="en" data-i>1/1.75 of alite · 39 → 102 %</span></td><td class="mono">Ca 0.60 ± 0.05</td><td><span class="ko" data-i>같은 2단계 · 느림 · 표면 Ca 사이트 밀도 차</span><span class="en" data-i>Same 2 steps · slow · difference in surface Ca site density</span></td></tr>
+<tr><td><span class="ko" data-i>알루미네이트 C₃A</span><span class="en" data-i>Aluminate C₃A</span></td><td class="mono"><span class="ko" data-i>2.40 bonds/ps · Al–O_w 200 ps 69 % 포화</span><span class="en" data-i>2.40 bonds/ps · Al–O_w 69 % saturated at 200 ps</span></td><td class="mono">Al 1.30 ± 0.11</td><td><span class="ko" data-i>50 ps 평탄 → 계면 혼잡층 · 자기부동태화</span><span class="en" data-i>Plateau by 50 ps → interfacial crowding layer · self-passivation</span></td></tr>
+<tr><td><span class="ko" data-i>페라이트 C₄AF</span><span class="en" data-i>Ferrite C₄AF</span></td><td class="mono">Fe–O_w 7 → 71 %</td><td class="mono"><span class="ko" data-i>Fe 방출 억제</span><span class="en" data-i>Fe release suppressed</span></td><td><span class="ko" data-i>유도–가속–평형 3단계 · FeO₄ → FeO₆</span><span class="en" data-i>Induction–acceleration–equilibrium 3 stages · FeO₄ → FeO₆</span></td></tr></tbody></table>
+<div class="grid c3 tight">
+<div class="it a" style="--d:2"><div class="ih"><span class="icb" data-ico="badge-check"></span><div><h4><span class="ko" data-i>용출 순서 C₃S &gt; C₃A &gt; C₂S &gt; C₄AF = 실험 순위</span><span class="en" data-i>Dissolution order C₃S &gt; C₃A &gt; C₂S &gt; C₄AF = experimental ranking</span></h4></div></div><p><span class="ko" data-i>논문 Table 4 · 1300 K 상대 비교 · 5장 수화도 순서와 척도 다름</span><span class="en" data-i>Paper Table 4 · 1300 K relative comparison · different scale from the slide 5 hydration-degree order</span></p></div>
+<div class="it a" style="--d:3"><div class="ih"><span class="icb" data-ico="ruler"></span><div><h4><span class="ko" data-i>구조 지표 검증</span><span class="en" data-i>Structural indicator validation</span></h4></div></div><p><span class="ko" data-i>Ca–O_s RDF 첫 피크 2.35 Å(문헌 ≈ 2.3) · Si–O_w 배위수 ≈ 0</span><span class="en" data-i>Ca–O_s RDF first peak 2.35 Å (literature ≈ 2.3) · Si–O_w coordination number ≈ 0</span></p></div>
+<div class="it dark a" style="--d:4"><div class="ih"><span class="icb" data-ico="triangle-alert"></span><div><h4><span class="ko" data-i>한계 · 다음</span><span class="en" data-i>Limits · next</span></h4></div></div><p><span class="ko" data-i>단상 계면 → 배합 설계 직접 적용 불가 · 다상 검증은 후속 과제 · 4상 순위 = W14 라벨 후보</span><span class="en" data-i>Single-phase interface → not directly applicable to mix design · multiphase validation is future work · 4-phase ranking = W14 label candidate</span></p></div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 08주차 덱 #18 · #21 · #22 · #23 · Shimelis 외, Construction and Building Materials 537 (2026) 147150 Table 2 · 4 · Fig. 3 · 4c · 10c</span><span class="en" data-i>Original week-08 deck #18 · #21 · #22 · #23 · Shimelis et al., Construction and Building Materials 537 (2026) 147150 Table 2 · 4 · Fig. 3 · 4c · 10c</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 15 TWEAK 온도 가속 -->
+<section class="slide v3" data-src="08주차#20">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>12-2 · 바꿔 보기</span><span class="en" data-i>12-2 · Try changing</span></p>
+<div class="hrow"><span class="hico" data-ico="thermometer"></span><h2 class="h"><span class="ko" data-i>온도 가속(Arrhenius 관계): 반응 빨리 감기 · 상 간 순서 비교 전용</span><span class="en" data-i>Temperature acceleration (Arrhenius relation): fast-forward the reaction · for phase-order comparison only</span></h2></div>
+<p class="sub"><span class="ko" data-i>300 → 1300 K · 가속 약 10⁶배 · 배율 = 활성화 에너지 가정에 따라 수 자릿수 차이 · 논문도 절대 시간 ↔ 실제 수화 시간 대응 안 함</span><span class="en" data-i>300 → 1300 K · acceleration approx. 10⁶× · factor differs by several orders depending on activation-energy assumption · the paper also does not map absolute time ↔ real hydration time</span></p>
+<div class="bd">
+<div class="tweak">
+<div class="pane before a" style="--d:1"><h3><span class="tic" data-ico="minus"></span><span class="ko" data-i>전 · 300 K · 가속 1배</span><span class="en" data-i>Before · 300 K · 1× acceleration</span></h3>
+<div class="figw white"><svg viewBox="0 0 700 260"><line x1="70" y1="210" x2="660" y2="210" stroke="#6E655C" stroke-width="2"/><line x1="70" y1="210" x2="70" y2="30" stroke="#6E655C" stroke-width="2"/><g class="cfmu" text-anchor="middle"><text x="70" y="240">300</text><text x="265" y="240">600</text><text x="460" y="240">1000</text><text x="655" y="240">1300 K</text></g><g class="cfmu"><text x="20" y="214">10⁰</text><text x="20" y="124">10³</text><text x="20" y="40">10⁶</text></g><path d="M70 210 C 200 205, 320 170, 460 110 S 620 50, 655 36" fill="none" stroke="#E2D8CA" stroke-width="4"/><circle cx="70" cy="210" r="12" fill="#4F7FB0"/><text x="110" y="200" class="cfh" fill="#4F7FB0" font-size="20"><tspan class="ko" data-i>가속 1배</tspan><tspan class="en" data-i>1× acceleration</tspan></text></svg></div>
+<div class="n md nosum"><span class="ko" data-i>300 ps 계산 = 실제 300 ps</span><span class="en" data-i>300 ps computed = real 300 ps</span></div>
+<p class="cap"><span class="ko" data-i>상온 300 ps 동안 결합 생성 거의 없음(13장 실행 · 0.5 ps 에 0건)</span><span class="en" data-i>Almost no bond formation in 300 ps at room temperature (slide 13 run · 0 in 0.5 ps)</span></p></div>
+<div class="pane after a" style="--d:2"><h3><span class="tic" data-ico="plus"></span><span class="ko" data-i>후 · 1300 K · 약 10⁶배</span><span class="en" data-i>After · 1300 K · approx. 10⁶×</span></h3>
+<div class="figw white"><svg viewBox="0 0 700 260"><line x1="70" y1="210" x2="660" y2="210" stroke="#6E655C" stroke-width="2"/><line x1="70" y1="210" x2="70" y2="30" stroke="#6E655C" stroke-width="2"/><g class="cfmu" text-anchor="middle"><text x="70" y="240">300</text><text x="265" y="240">600</text><text x="460" y="240">1000</text><text x="655" y="240">1300 K</text></g><g class="cfmu"><text x="20" y="214">10⁰</text><text x="20" y="124">10³</text><text x="20" y="40">10⁶</text></g><path class="flow" d="M70 210 C 200 205, 320 170, 460 110 S 620 50, 655 36" fill="none" stroke="#E37F1A" stroke-width="4" stroke-dasharray="10 8"/><circle cx="655" cy="36" r="12" fill="#C8610C"/><text x="560" y="88" class="cfh" fill="#C8610C" font-size="20"><tspan class="ko" data-i>가속 약 10⁶배</tspan><tspan class="en" data-i>Acceleration approx. 10⁶×</tspan></text><text x="110" y="60" class="cfmu"><tspan class="ko" data-i>배율 = 가정에 따라 자릿수 변동</tspan><tspan class="en" data-i>Factor varies by orders of magnitude with assumption</tspan></text></svg></div>
+<div class="n md nosum"><span class="ko" data-i>300 ps ≈ 상온 수백 μs 규모</span><span class="en" data-i>300 ps ≈ hundreds of μs at room temperature</span></div>
+<p class="cap"><span class="ko" data-i>전제: 고온에서도 반응 경로의 순서 불변 · 활성화 에너지 가정 변경 → 배율이 자릿수 단위로 변화</span><span class="en" data-i>Premise: order of reaction pathways unchanged at high T · changing the activation-energy assumption changes the factor by orders of magnitude</span></p></div>
+</div>
+<div class="check a" style="--d:3"><p><span class="ko" data-i>식 · 계산 = docs/reaxff_equations.md 「덱에서 옮긴 식」 · 활성화 에너지 가정을 35 · 55 kJ/mol 로 바꿔 배율 자릿수 비교</span><span class="en" data-i>Equation · calculation = docs/reaxff_equations.md "equations moved from the deck" · change the activation-energy assumption to 35 · 55 kJ/mol and compare the factor's order of magnitude</span></p><p><span class="ko" data-i>절대 시간 환산 = 보고서에 기재 금지 · 상 간 순서만</span><span class="en" data-i>Do not state absolute-time conversion in reports · phase order only</span></p></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 08주차 덱 #20 · Shimelis 외 2026 §2.3(약 6자릿수) · Geng 외는 약 6배 보고(서론 인용) · Ea 45 kJ/mol = 역산 계산값</span><span class="en" data-i>Original week-08 deck #20 · Shimelis et al. 2026 §2.3 (about 6 orders) · Geng et al. report about 6× (cited in introduction) · Ea 45 kJ/mol = back-calculated value</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 16 차시 12-3 -->
+<section class="slide v3 dark">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>차시 12-3 · 12분 · 영상 1편</span><span class="en" data-i>Session 12-3 · 12 min · 1 video</span></p>
+<div class="bd hub">
+<div class="hubc a" style="--d:0"><span class="hubic" data-ico="layers"></span><p class="hubk"><span class="ko" data-i>차시</span><span class="en" data-i>Session</span></p><p class="hubn">3</p><p class="hubt"><span class="ko" data-i>C-S-H 구조 · 물성</span><span class="en" data-i>C-S-H structure · properties</span></p><p class="hubs"><span class="ko" data-i>층상 모델 · 탄성 산출 · Ca/Si · 층간 물</span><span class="en" data-i>Layered model · elastic constants · Ca/Si · interlayer water</span></p></div>
+<div class="hubr">
+<div class="it dark a" style="--d:1"><div class="ih"><span class="icb" data-ico="package-check"></span><div><p class="k"><span class="ko" data-i>이 차시에서 만들 것</span><span class="en" data-i>What we build in this session</span></p><h4><span class="ko" data-i>Ca/Si 1.0 ↔ 1.7 층 구성 비교 표 (P12-3)</span><span class="en" data-i>Ca/Si 1.0 ↔ 1.7 layer composition comparison table (P12-3)</span></h4></div></div><p><span class="ko" data-i>가교 사면체 제거 수 · 사슬 길이 · 층간 Ca · 층간 물 · csh_layer_model.py</span><span class="en" data-i>Number of bridging tetrahedra removed · chain length · interlayer Ca · interlayer water · csh_layer_model.py</span></p></div>
+<div class="it dark a" style="--d:2"><div class="ih"><span class="icb" data-ico="map"></span><div><p class="k"><span class="ko" data-i>강좌 안의 위치</span><span class="en" data-i>Where this fits</span></p><h4><span class="ko" data-i>물성은 완성된 구조에 고전 힘장으로</span><span class="en" data-i>Properties from the finished structure with classical force field</span></h4></div></div><p><span class="ko" data-i>W09 탄성 상수 산출 · W01 14장 「C-S-H = 토버모라이트 유사 층상 구조에서 출발」</span><span class="en" data-i>W09 elastic-constant calculation · W01 slide 14 "C-S-H starts from a tobermorite-like layered structure"</span></p></div>
+</div>
+</div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 17 ANIM C-S-H 층 쌓기 -->
+<section class="slide v3" data-src="08주차#25">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>12-3 · 무엇 · 동적</span><span class="en" data-i>12-3 · What · dynamic</span></p>
+<div class="hrow"><span class="hico" data-ico="layers"></span><h2 class="h"><span class="ko" data-i>C-S-H 층상 모델: Ca–O 층 + 실리케이트 사슬 + 층간 물</span><span class="en" data-i>Layered C-S-H model: Ca–O layer + silicate chains + interlayer water</span></h2></div>
+<p class="sub"><span class="ko" data-i>현장 의미 = 강도는 층 사이를 붙잡는 힘(층간 Ca · 물)에서 · 마지막 단계 = Ca/Si 0.83 → 1.7 조작</span><span class="en" data-i>Field meaning = strength comes from the force holding layers together (interlayer Ca · water) · last step = tune Ca/Si 0.83 → 1.7</span></p>
+<div class="bd"><div class="emb" data-emb="cshstack" data-dur="12" data-steps="4" data-labels="① Ca–O 주 층|② 실리케이트 사슬|③ 층간 물 · Ca|④ Ca/Si 1.7 로" data-labels-en="① Ca–O main layer|② Silicate chains|③ Interlayer water · Ca|④ To Ca/Si 1.7"></div></div>
+<div class="stepslot"></div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 08주차 덱 #25 · 토버모라이트 14 Å(Ca/Si 0.83) → C-S-H Ca/Si ≈ 1.7(Richardson 2008) · 구성 단위 수 = week12/scripts/csh_layer_model.py(개념 모델 · 좌표 아님)</span><span class="en" data-i>Original week-08 deck #25 · tobermorite 14 Å (Ca/Si 0.83) → C-S-H Ca/Si ≈ 1.7 (Richardson 2008) · number of building units = week12/scripts/csh_layer_model.py (conceptual model · not coordinates)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 18 FIG 역학물성 산출 -->
+<section class="slide v3" data-src="08주차#25,08주차#43">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>12-3 · 어떻게</span><span class="en" data-i>12-3 · How</span></p>
+<div class="hrow"><span class="hico" data-ico="activity"></span><h2 class="h"><span class="ko" data-i>역학물성 산출 4단계: 평형화 → 미소 변형 → 응력–변형 → 탄성계수</span><span class="en" data-i>Mechanical property calculation in 4 steps: equilibrate → small strain → stress–strain → elastic modulus</span></h2></div>
+<p class="sub"><span class="ko" data-i>변형 ±0.5 % · 반응 단계 종료 · 완성된 C-S-H 에 고전 힘장(ClayFF · CSH-FF) · W09 의 탄성 산출을 그대로 · 보고 = 평균 ± SE(W05)</span><span class="en" data-i>Strain ±0.5 % · after reaction stage ends · classical force field (ClayFF · CSH-FF) on the finished C-S-H · W09 elastic calculation as is · report = mean ± SE (W05)</span></p>
+<div class="bd">
+<div class="row">
+<div class="figw white fill"><svg viewBox="0 0 760 400" class="cfig"><line x1="80" y1="340" x2="720" y2="340" stroke="#6E655C" stroke-width="3"/><line x1="80" y1="340" x2="80" y2="40" stroke="#6E655C" stroke-width="3"/><text x="400" y="385" class="cfs" text-anchor="middle"><tspan class="ko" data-i>변형률 ε (±0.5 %)</tspan><tspan class="en" data-i>Strain ε (±0.5 %)</tspan></text><text x="40" y="190" class="cfs" text-anchor="middle" transform="rotate(-90 40 190)"><tspan class="ko" data-i>응력 σ</tspan><tspan class="en" data-i>Stress σ</tspan></text><line class="tl" x1="80" y1="340" x2="640" y2="80" stroke-width="5"/><g fill="#E37F1A"><circle cx="192" cy="288" r="9"/><circle cx="304" cy="236" r="9"/><circle cx="416" cy="184" r="9"/><circle cx="528" cy="132" r="9"/><circle cx="640" cy="80" r="9"/></g><text x="430" y="290" class="cfh" fill="#C8610C" font-size="24"><tspan class="ko" data-i>기울기 = C_ij → E · G</tspan><tspan class="en" data-i>Slope = C_ij → E · G</tspan></text><text x="430" y="322" class="cfs"><tspan class="ko" data-i>변형 5점 × 방향 6 → 탄성 상수 행렬</tspan><tspan class="en" data-i>5 strain points × 6 directions → elastic constant matrix</tspan></text><rect x="100" y="52" width="250" height="56" rx="10" fill="#FFF1E0"/><text x="225" y="88" class="cfh" text-anchor="middle" font-size="20"><tspan class="ko" data-i>응력 = 비리얼 평균 (W05)</tspan><tspan class="en" data-i>Stress = virial average (W05)</tspan></text></svg></div>
+<div class="col" style="width:620px;flex:none">
+<div class="it a" style="--d:1"><div class="ih"><span class="icb" data-ico="layers"></span><div><p class="k"><span class="ko" data-i>① 구조</span><span class="en" data-i>① Structure</span></p><h4><span class="ko" data-i>토버모라이트 → 사슬 결손 → Ca/Si 1.5 · 1.7</span><span class="en" data-i>Tobermorite → chain defects → Ca/Si 1.5 · 1.7</span></h4></div></div><p><span class="ko" data-i>ClayFF 계열로 평형화 · 밀도 확인</span><span class="en" data-i>Equilibrate with ClayFF family · check density</span></p></div>
+<div class="it a" style="--d:2"><div class="ih"><span class="icb" data-ico="move-horizontal"></span><div><p class="k"><span class="ko" data-i>② 변형 → ③ 응력</span><span class="en" data-i>② Strain → ③ Stress</span></p><h4><span class="ko" data-i>±0.5 % 미소 변형 · 응력–변형 기울기</span><span class="en" data-i>±0.5 % small strain · stress–strain slope</span></h4></div></div><p><span class="ko" data-i>탄성 상수 행렬 → 탄성계수 · 전단계수 · 밀도</span><span class="en" data-i>Elastic constant matrix → elastic modulus · shear modulus · density</span></p></div>
+<div class="it hot a" style="--d:3"><div class="ih"><span class="icb" data-ico="badge-check"></span><div><p class="k"><span class="ko" data-i>④ 대조 · 설계 변수</span><span class="en" data-i>④ Comparison · design variable</span></p><h4><span class="ko" data-i>나노압입 실험값과 같은 자릿수인지</span><span class="en" data-i>Same order of magnitude as nanoindentation experiments?</span></h4></div></div><p><span class="ko" data-i>Ca/Si · 층간 물 → 탄성계수 크게 변화 = <b>역설계 변수</b></span><span class="en" data-i>Ca/Si · interlayer water → elastic modulus changes greatly = <b>inverse-design variable</b></span></p></div>
+</div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 08주차 덱 #25 · #43(실습 안내) · 산출 절차 = W09 · 통계 = W05 · 수치 예(E 74.45 · 43.13 GPa 등)는 19장</span><span class="en" data-i>Original week-08 deck #25 · #43 (practice guide) · calculation procedure = W09 · statistics = W05 · numerical examples (E 74.45 · 43.13 GPa etc.) on slide 19</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 19 FIG 사례연구 2 결론 -->
+<section class="slide v3" data-src="08주차#26,08주차#30,08주차#32,08주차#36">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>12-3 · 확인</span><span class="en" data-i>12-3 · Check</span></p>
+<div class="hrow"><span class="hico" data-ico="trending-up"></span><h2 class="h"><span class="ko" data-i>사례연구 2: 석출 속도 하나 → 균질화 → 유한요소 해석(FEA)</span><span class="en" data-i>Case study 2: one precipitation rate → homogenization → finite element analysis (FEA)</span></h2></div>
+<p class="sub"><span class="ko" data-i>분자 계산 → 계수 하나 → 상위 스케일 · W01 사다리의 「아래 결과 = 위 입력」</span><span class="en" data-i>Molecular calculation → one coefficient → higher scale · W01 ladder "lower result = upper input"</span></p>
+<div class="bd">
+<div class="exf a" style="--d:1">
+<div class="exs"><span class="exi" data-ico="atom"></span><div><h4><span class="ko" data-i>① 반응 MD</span><span class="en" data-i>① Reactive MD</span></h4><p><span class="ko" data-i>토버모라이트 · 포틀란다이트 + CO₂ 5 % 물 · 900 ps</span><span class="en" data-i>Tobermorite · portlandite + CO₂ 5 % water · 900 ps</span></p></div></div><span class="exa"></span>
+<div class="exs hot"><span class="exi" data-ico="hash"></span><div><h4><span class="ko" data-i>② 석출 속도</span><span class="en" data-i>② Precipitation rate</span></h4><p><span class="ko" data-i>Ca 당 Ca–O_c 결합 수 곡선 → 계수 1개</span><span class="en" data-i>Ca–O_c bond count per Ca curve → 1 coefficient</span></p></div></div><span class="exa"></span>
+<div class="exs"><span class="exi" data-ico="layers-3"></span><div><h4><span class="ko" data-i>③ 3단 균질화</span><span class="en" data-i>③ 3-step homogenization</span></h4><p><span class="ko" data-i>페이스트 → 모르타르(ITZ) → 콘크리트</span><span class="en" data-i>Paste → mortar (ITZ) → concrete</span></p></div></div><span class="exa"></span>
+<div class="exs"><span class="exi" data-ico="building-2"></span><div><h4><span class="ko" data-i>④ FEA 대조</span><span class="en" data-i>④ FEA comparison</span></h4><p><span class="ko" data-i>ABAQUS · 실험 응력–변형(Jerga 2004)</span><span class="en" data-i>ABAQUS · experimental stress–strain (Jerga 2004)</span></p></div></div>
+</div>
+<div class="grid c3 tight">
+<div class="it a" style="--d:2"><div class="cb plain"><span class="fc or">CH <em>1.12e−3</em></span><span class="fc bl"><span class="ko" data-i>토버모라이트 <em>6.8e−5</em></span><span class="en" data-i>Tobermorite <em>6.8e−5</em></span></span></div><p><span class="ko" data-i>석출 속도 · CH(포틀란다이트) = 빠름 · 토버모라이트 = 느림 (비 16배 · 계산값)</span><span class="en" data-i>Precipitation rate · CH (portlandite) = fast · tobermorite = slow (ratio 16× · calculated)</span></p></div>
+<div class="it a" style="--d:3"><div class="cb plain"><span class="fc"><span class="ko" data-i>토버모라이트 <em>74.45</em></span><span class="en" data-i>Tobermorite <em>74.45</em></span></span><span class="fc">CH <em>43.13</em></span><span class="fc">CaCO₃ <em>91.27</em></span></div><p><span class="ko" data-i>탄성계수 GPa · 문헌 입력값 · CH 경로 강성 증가 큼 → 탄산화 수화물 종류가 결과 결정</span><span class="en" data-i>Elastic modulus GPa · literature input value · CH pathway raises stiffness greatly → carbonated hydrate type determines result</span></p></div>
+<div class="it dark a" style="--d:4"><div class="ih"><span class="icb" data-ico="badge-check"></span><div><h4><span class="ko" data-i>결론 · 한계</span><span class="en" data-i>Conclusion · limits</span></h4></div></div><p><span class="ko" data-i>잔골재 입경 ↓ → 모르타르 탄성계수 ↑ · 굵은골재 영향 미미 · CO₂ 5 % 공극수 = 실험 노출과 다른 가정</span><span class="en" data-i>Fine aggregate size ↓ → mortar elastic modulus ↑ · coarse aggregate effect minor · CO₂ 5 % pore water = assumption differs from experimental exposure</span></p></div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 08주차 덱 #26 ~ #36 → repo/week12/docs/case_csh_precipitation.md · Bae · Kil · Yun · Yang, CBM 489 (2025) 142297 Fig. 1 · 6 · 8 · 12</span><span class="en" data-i>Original week-08 deck #26 ~ #36 → repo/week12/docs/case_csh_precipitation.md · Bae · Kil · Yun · Yang, CBM 489 (2025) 142297 Fig. 1 · 6 · 8 · 12</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 20 MAKE P12-3 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>12-3 · 만들어 보기</span><span class="en" data-i>12-3 · Try it</span></p>
+<div class="hrow"><span class="hico" data-ico="pencil-ruler"></span><h2 class="h"><span class="ko" data-i>만들어 보기 P12-3: Ca/Si 두 조성의 층 구성 비교 표 · 탄성계수 방향</span><span class="en" data-i>Try it P12-3: layer composition comparison table for two Ca/Si values · elastic modulus direction</span></h2></div>
+<div class="bd">
+<div class="make">
+<div class="left a" style="--d:1">
+<pre class="code"><span class="c"><span class="ko" data-i># 환경: mdai · week12 폴더에서 claude</span><span class="en" data-i># Env: mdai · run claude in the week12 folder</span></span>
+python3 scripts/csh_layer_model.py --ca-si 1.0 \
+   --json out/csh_1.0.json
+python3 scripts/csh_layer_model.py --ca-si 1.7 \
+   --json out/csh_1.7.json
+<span class="c"><span class="ko" data-i># → 두 JSON 은 Claude Code 가 직접 읽음</span><span class="en" data-i># → Claude Code reads both JSONs directly</span></span></pre>
+<div class="prompt" data-id="P12-3"><span class="ko" data-i>scripts/csh_layer_model.py 를 Ca/Si [1.0] 과 [1.7] 로 한 번씩 실행해(--ca-si · --json out/csh_1.0.json · out/csh_1.7.json) C-S-H 층상 개념 모델 요약을 읽어라. 두 경우에 대해 ① 가교 사면체 제거 수 · 평균 사슬 길이 · 층간 Ca · 층간 물 수를 비교 표로 쓰고 ② Ca/Si 와 층간 물이 탄성계수에 미치는 방향(증가/감소)을 토버모라이트 → C-S-H 문헌(원본 08주차 25장 · 나노압입 대조)에 근거해 한 줄씩 쓰되, 수치 예측은 하지 말고 「W09 탄성 상수 계산으로 확인」이라고 적어라. ③ 이 모델이 결정 좌표가 아니라 구성 단위 수 모델이라는 한계를 한 줄로 써라. @expected_output/csh_model_1.0.json · csh_model_1.7.json 과 비교하고, 결과는 out/P12-3_result.md 로 저장해라.</span><span class="en" data-i>Run scripts/csh_layer_model.py once each with Ca/Si [1.0] and [1.7] (--ca-si · --json out/csh_1.0.json · out/csh_1.7.json) and read the C-S-H layered conceptual-model summaries. For both cases ① write a comparison table of number of bridging tetrahedra removed · mean chain length · interlayer Ca · interlayer water count ② write one line each on the direction (increase/decrease) in which Ca/Si and interlayer water affect elastic modulus, based on the tobermorite → C-S-H literature (original week-08 slide 25 · nanoindentation comparison), without numeric predictions, and write "confirm with W09 elastic-constant calculation". ③ Write one line on the limitation that this model is a building-unit-count model, not crystal coordinates. Compare with @expected_output/csh_model_1.0.json · csh_model_1.7.json and save the result to out/P12-3_result.md.</span></div>
+</div>
+<div class="expect a" style="--d:2">
+<h4><span class="tic" data-ico="table"></span><span class="ko" data-i>기대 결과 · 스크립트 출력값 (반복 단위 4)</span><span class="en" data-i>Expected output · script output values (4 repeat units)</span></h4>
+<table class="t"><thead><tr><th><span class="ko" data-i>항목</span><span class="en" data-i>Item</span></th><th>Ca/Si 1.0</th><th>Ca/Si 1.7</th></tr></thead><tbody>
+<tr><td><span class="ko" data-i>가교 사면체 제거</span><span class="en" data-i>Bridging tetrahedra removed</span></td><td class="mono">1 / 8</td><td class="mono">8 / 8</td></tr>
+<tr><td><span class="ko" data-i>평균 사슬 길이 (사면체)</span><span class="en" data-i>Mean chain length (tetrahedra)</span></td><td class="mono">12</td><td class="mono"><span class="ko" data-i>2.1 (이량체)</span><span class="en" data-i>2.1 (dimer)</span></td></tr>
+<tr><td><span class="ko" data-i>층간 Ca</span><span class="en" data-i>Interlayer Ca</span></td><td class="mono">9</td><td class="mono">14</td></tr>
+<tr><td><span class="ko" data-i>층간 물 (H₂O/Si 2)</span><span class="en" data-i>Interlayer water (H₂O/Si 2)</span></td><td class="mono">24</td><td class="mono">17</td></tr></tbody></table>
+<p class="cap"><span class="ko" data-i>방향 2줄은 문헌 근거만 · 탄성계수 수치 기재 금지 · 한계 1줄 = 「구성 단위 수 모델 · 좌표 아님」</span><span class="en" data-i>2 direction lines from literature only · no elastic-modulus numbers · 1 limitation line = "building-unit-count model · not coordinates"</span></p>
+</div>
+</div>
+<div class="check a" style="--d:3"><p><span class="ko" data-i>탄성계수 수치를 지어내지 않았는가 · 「W09 에서 확인」이 적혀 있는가</span><span class="en" data-i>Were no elastic-modulus numbers invented? Is "confirm with W09" written?</span></p><p><span class="ko" data-i>Ca/Si ↑ = 가교 제거 + 층간 Ca 라는 두 조작이 표에 드러나는가</span><span class="en" data-i>Does the table show both operations for Ca/Si ↑: bridge removal + interlayer Ca?</span></p></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>week12/scripts/csh_layer_model.py · 지시문 원문 week12/prompts.md · P12-3 · 밀도 · 층간격은 문헌 범위 보간(「확인 필요」 표시)</span><span class="en" data-i>week12/scripts/csh_layer_model.py · prompt source week12/prompts.md · P12-3 · density · layer spacing interpolated within literature range (marked "to be confirmed")</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 21 TWEAK Ca/Si -->
+<section class="slide v3" data-min="1.5">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>12-3 · 바꿔 보기</span><span class="en" data-i>12-3 · Try changing</span></p>
+<div class="hrow"><span class="hico" data-ico="git-compare"></span><h2 class="h"><span class="ko" data-i>Ca/Si 낮음 ↔ 높음: 가교 사면체 제거 · 사슬 단축 · 층간 Ca 증가</span><span class="en" data-i>Ca/Si low ↔ high: bridging tetrahedra removed · chains shortened · interlayer Ca increased</span></h2></div>
+<p class="sub"><span class="ko" data-i>같은 층 수 · 같은 Ca–O 주 층 · 바뀌는 것은 사슬 결손과 층간 Ca · 이것이 W16 역설계의 조성 변수</span><span class="en" data-i>Same number of layers · same Ca–O main layer · what changes is chain defects and interlayer Ca · these are W16 inverse-design composition variables</span></p>
+<div class="bd">
+<div class="tweak">
+<div class="pane before a" style="--d:1"><h3><span class="tic" data-ico="minus"></span><span class="ko" data-i>전 · 토버모라이트 14 Å · Ca/Si 0.83</span><span class="en" data-i>Before · tobermorite 14 Å · Ca/Si 0.83</span></h3>
+<div class="bars">
+<div class="bar"><div class="l"><span class="ko" data-i>가교 사면체</span><span class="en" data-i>Bridging tetrahedra</span></div><div class="b bl" style="width:320px"></div><div class="v nosum">8 / 8</div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>평균 사슬 길이</span><span class="en" data-i>Mean chain length</span></div><div class="b bl" style="width:360px"></div><div class="v nosum"><span class="ko" data-i>12 사면체</span><span class="en" data-i>12 tetrahedra</span></div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>층간 Ca</span><span class="en" data-i>Interlayer Ca</span></div><div class="b mt" style="width:100px"></div><div class="v nosum">5</div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>층간 물</span><span class="en" data-i>Interlayer water</span></div><div class="b mt" style="width:240px"></div><div class="v nosum">24</div></div>
+</div>
+<p class="cap"><span class="ko" data-i>완전한 드라이어케텐 사슬 · 결정 · 밀도 약 2.2 g/cm³(문헌 범위 · 「확인 필요」 표시)</span><span class="en" data-i>Complete dreierketten chain · crystal · density approx. 2.2 g/cm³ (literature range · marked "to be confirmed")</span></p></div>
+<div class="pane after a" style="--d:2"><h3><span class="tic" data-ico="plus"></span><span class="ko" data-i>후 · C-S-H 평균 · Ca/Si 1.7</span><span class="en" data-i>After · C-S-H average · Ca/Si 1.7</span></h3>
+<div class="bars">
+<div class="bar"><div class="l"><span class="ko" data-i>가교 사면체</span><span class="en" data-i>Bridging tetrahedra</span></div><div class="b" style="width:12px"></div><div class="v nosum">0 / 8</div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>평균 사슬 길이</span><span class="en" data-i>Mean chain length</span></div><div class="b" style="width:63px"></div><div class="v nosum"><span class="ko" data-i>2.1 (이량체)</span><span class="en" data-i>2.1 (dimer)</span></div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>층간 Ca</span><span class="en" data-i>Interlayer Ca</span></div><div class="b" style="width:280px"></div><div class="v nosum">14</div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>층간 물</span><span class="en" data-i>Interlayer water</span></div><div class="b mt" style="width:170px"></div><div class="v nosum">17</div></div>
+</div>
+<p class="cap"><span class="ko" data-i>사슬 절단 → 이량체 · 층간 Ca 가 전하 보상 · 탄성계수 방향은 W09 계산으로</span><span class="en" data-i>Chains cut → dimers · interlayer Ca compensates charge · elastic-modulus direction from W09 calculation</span></p></div>
+</div>
+<div class="check a" style="--d:3"><p><span class="ko" data-i>스크립트 --ca-si 1.5 · --water 1 로 바꿔 사슬 길이 · 물 수 확인</span><span class="en" data-i>Change to script --ca-si 1.5 · --water 1 to check chain length · water count</span></p><p><span class="ko" data-i>W16 조성 변수 후보 = Ca/Si · 층간 물 · 둘 다 표적 물성(탄성계수)에 민감</span><span class="en" data-i>W16 composition-variable candidates = Ca/Si · interlayer water · both sensitive to the target property (elastic modulus)</span></p></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>수치 = week12/expected_output/csh_model.json(구성 단위 수 모델 · 반복 단위 4 · H₂O/Si 2)</span><span class="en" data-i>Values = week12/expected_output/csh_model.json (building-unit-count model · 4 repeat units · H₂O/Si 2)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 22 차시 12-4 -->
+<section class="slide v3 dark">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>차시 12-4 · 12분 · 영상 1편</span><span class="en" data-i>Session 12-4 · 12 min · 1 video</span></p>
+<div class="bd hub">
+<div class="hubc a" style="--d:0"><span class="hubic" data-ico="brain-circuit"></span><p class="hubk"><span class="ko" data-i>차시</span><span class="en" data-i>Session</span></p><p class="hubn">4</p><p class="hubt"><span class="ko" data-i>ML 힘장 대체</span><span class="en" data-i>ML force-field replacement</span></p><p class="hubs"><span class="ko" data-i>MLIP 흐름 · 역할 분담 · 문헌 공백</span><span class="en" data-i>MLIP workflow · division of roles · literature gap</span></p></div>
+<div class="hubr">
+<div class="it dark a" style="--d:1"><div class="ih"><span class="icb" data-ico="package-check"></span><div><p class="k"><span class="ko" data-i>이 차시에서 만들 것</span><span class="en" data-i>What we build in this session</span></p><h4><span class="ko" data-i>내 계산의 자리 · 역할 분담표에서 고르기</span><span class="en" data-i>Where my calculation fits · choose from the role-division table</span></h4></div></div><p><span class="ko" data-i>DFT · ReaxFF · MLIP · 고전 힘장 중 무엇이 무엇을 맡는가</span><span class="en" data-i>Which of DFT · ReaxFF · MLIP · classical force field handles what</span></p></div>
+<div class="it dark a" style="--d:2"><div class="ih"><span class="icb" data-ico="map"></span><div><p class="k"><span class="ko" data-i>강좌 안의 위치</span><span class="en" data-i>Where this fits</span></p><h4><span class="ko" data-i>W13~W15 기계학습의 입구</span><span class="en" data-i>Entrance to W13~W15 machine learning</span></h4></div></div><p><span class="ko" data-i>적용 영역(학습 범위 밖 신뢰 불가) · 능동학습(DFT 참조 선택) = W01 18장 대리모델의 같은 원리</span><span class="en" data-i>Applicability domain (not reliable outside training range) · active learning (selecting DFT references) = same principle as the surrogate model on W01 slide 18</span></p></div>
+</div>
+</div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 23 FIG MLIP 흐름 -->
+<section class="slide v3" data-src="08주차#38,08주차#42">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>12-4 · 무엇</span><span class="en" data-i>12-4 · What</span></p>
+<div class="hrow"><span class="hico" data-ico="brain-circuit"></span><h2 class="h"><span class="ko" data-i>ML 퍼텐셜(MLIP) 흐름: DFT 라벨 → 학습 → QM 정확도 · 고전 수준 비용</span><span class="en" data-i>ML potential (MLIP) workflow: DFT labels → training → QM accuracy · classical-level cost</span></h2></div>
+<p class="sub"><span class="ko" data-i>조건 = 참조 데이터 범위 밖 구조에서는 신뢰 불가(적용 영역) · 능동학습으로 DFT 참조 계산 선택 · W01 18장과 같은 원리</span><span class="en" data-i>Condition = not reliable for structures outside the reference-data range (applicability domain) · active learning selects DFT reference calculations · same principle as W01 slide 18</span></p>
+<div class="bd">
+<div class="exf a" style="--d:1">
+<div class="exs"><span class="exi" data-ico="cpu"></span><div><h4><span class="ko" data-i>① DFT 참조 계산</span><span class="en" data-i>① DFT reference calculation</span></h4><p><span class="ko" data-i>에너지 · 힘 라벨 · 소량</span><span class="en" data-i>Energy · force labels · small amount</span></p></div></div><span class="exa"></span>
+<div class="exs"><span class="exi" data-ico="brain-circuit"></span><div><h4><span class="ko" data-i>② MLIP 학습</span><span class="en" data-i>② MLIP training</span></h4><p>NNP · GAP · MACE · NEP</p></div></div><span class="exa"></span>
+<div class="exs hot"><span class="exi" data-ico="zap"></span><div><h4><span class="ko" data-i>③ QM 정확도 · 고전 비용</span><span class="en" data-i>③ QM accuracy · classical cost</span></h4><p><span class="ko" data-i>DFT 대비 수천 배 빠름</span><span class="en" data-i>Thousands of times faster than DFT</span></p></div></div><span class="exa"></span>
+<div class="exs"><span class="exi" data-ico="layers-3"></span><div><h4><span class="ko" data-i>④ 큰 계 · 긴 시간</span><span class="en" data-i>④ Large systems · long times</span></h4><p><span class="ko" data-i>수화 · 계면 반응 · 11.5만 원자</span><span class="en" data-i>Hydration · interface reactions · 115,000 atoms</span></p></div></div>
+</div>
+<div class="grid c4">
+<div class="it a" style="--d:2"><p class="k"><span class="ko" data-i>힘 RMSE · C₃S 수화</span><span class="en" data-i>Force RMSE · C₃S hydration</span></p><div class="n md nosum">2662 → 218</div><p><span class="ko" data-i>meV/Å · ReaxFF ↔ 같은 구조 MLIP</span><span class="en" data-i>meV/Å · ReaxFF ↔ MLIP on the same structure</span></p></div>
+<div class="it a" style="--d:3"><p class="k"><span class="ko" data-i>β-C₂S 용해</span><span class="en" data-i>β-C₂S dissolution</span></p><div class="n md nosum"><span class="ko" data-i>≈ 2000 배</span><span class="en" data-i>≈ 2000×</span></div><p><span class="ko" data-i>AIMD 대비 속도</span><span class="en" data-i>Speed vs. AIMD</span></p></div>
+<div class="it a" style="--d:3"><p class="k"><span class="ko" data-i>토버모라이트 NEP</span><span class="en" data-i>Tobermorite NEP</span></p><div class="n md nosum"><span class="ko" data-i>302 구조</span><span class="en" data-i>302 structures</span></div><p><span class="ko" data-i>능동학습으로 고른 훈련 구조 수</span><span class="en" data-i>Number of training structures chosen by active learning</span></p></div>
+<div class="it dark a" style="--d:4"><p class="k"><span class="ko" data-i>ReaxFF 의 새 역할</span><span class="en" data-i>New role of ReaxFF</span></p><h4><span class="ko" data-i>데이터 생성기</span><span class="en" data-i>Data generator</span></h4><p><span class="ko" data-i>ReaxFF 구조로 MLIP 초기화 · 소량 DFT 미세조정 → 오차 10~40 % 감소</span><span class="en" data-i>Initialize MLIP with ReaxFF structures · small DFT fine-tuning → error reduced by 10~40 %</span></p></div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 08주차 덱 #38 · #42 · Baba · Yun, ReaxFF-Based Reactive MD of Cementitious Materials: A Review(검토본) · 상세 repo/week12/docs/reaxff_lineage.md §4</span><span class="en" data-i>Original week-08 deck #38 · #42 · Baba · Yun, ReaxFF-Based Reactive MD of Cementitious Materials: A Review (draft) · details repo/week12/docs/reaxff_lineage.md §4</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 24 FIG 역할 분담 -->
+<section class="slide v3" data-src="08주차#41,08주차#40">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>12-4 · 어떻게</span><span class="en" data-i>12-4 · How</span></p>
+<div class="hrow"><span class="hico" data-ico="table"></span><h2 class="h"><span class="ko" data-i>역할 분담: DFT 기준값 · ReaxFF 기작 · MLIP 대체 · 고전 힘장 물성</span><span class="en" data-i>Division of roles: DFT reference values · ReaxFF mechanism · MLIP replacement · classical force field properties</span></h2></div>
+<p class="sub"><span class="ko" data-i>ffield 출처 미기재 = 재현 불가</span><span class="en" data-i>Missing ffield source = not reproducible</span></p>
+<div class="bd">
+<table class="t a" style="--d:1"><thead><tr><th><span class="ko" data-i>방법</span><span class="en" data-i>Method</span></th><th><span class="ko" data-i>맡는 일</span><span class="en" data-i>Role</span></th><th><span class="ko" data-i>계 · 시간</span><span class="en" data-i>System · time</span></th><th><span class="ko" data-i>비용 · 한계</span><span class="en" data-i>Cost · limits</span></th></tr></thead><tbody>
+<tr><td>DFT · AIMD</td><td><span class="ko" data-i>기준 에너지 · 힘 · 장벽 · 검증 근거</span><span class="en" data-i>Reference energies · forces · barriers · basis for validation</span></td><td class="mono"><span class="ko" data-i>10~10³ 원자 · ps</span><span class="en" data-i>10~10³ atoms · ps</span></td><td><span class="ko" data-i>최고 비용</span><span class="en" data-i>Highest cost</span></td></tr>
+<tr class="hl"><td>ReaxFF</td><td><span class="ko" data-i>용해 · 수산화 · Ca 탈리 · 중합 · 핵생성 · 탄산화 기작</span><span class="en" data-i>Dissolution · hydroxylation · Ca detachment · polymerization · nucleation · carbonation mechanisms</span></td><td class="mono"><span class="ko" data-i>10³~10⁵ 원자 · ns</span><span class="en" data-i>10³~10⁵ atoms · ns</span></td><td><span class="ko" data-i>고전의 10~10³배 · 전이성 · 희귀사건</span><span class="en" data-i>10~10³× classical · transferability · rare events</span></td></tr>
+<tr><td>MLIP</td><td><span class="ko" data-i>표적 화학에서 ReaxFF 대체 · 대형 계(11.5만 원자)</span><span class="en" data-i>Replace ReaxFF in the target chemistry · large systems (115,000 atoms)</span></td><td class="mono"><span class="ko" data-i>ReaxFF 보다 10~100배 느림</span><span class="en" data-i>10~100× slower than ReaxFF</span></td><td><span class="ko" data-i>학습 범위 밖 불가</span><span class="en" data-i>Not possible outside training range</span></td></tr>
+<tr><td><span class="ko" data-i>고전 힘장</span><span class="en" data-i>Classical force field</span></td><td><span class="ko" data-i>ClayFF · CSH-FF · 형성된 상의 탄성 · 수송 · 계면</span><span class="en" data-i>ClayFF · CSH-FF · elasticity · transport · interface of formed phases</span></td><td class="mono"><span class="ko" data-i>10⁵~10⁶ 원자 · ns~μs</span><span class="en" data-i>10⁵~10⁶ atoms · ns~μs</span></td><td><span class="ko" data-i>반응 불가 · 고정 전하</span><span class="en" data-i>No reactions · fixed charges</span></td></tr></tbody></table>
+<div class="grid c2 tight">
+<div class="it a" style="--d:2"><div class="ih"><span class="icb" data-ico="triangle-alert"></span><div><h4><span class="ko" data-i>함정: 가속만으로 기작 증명 불가</span><span class="en" data-i>Pitfall: acceleration alone cannot prove a mechanism</span></h4></div></div><p><span class="ko" data-i>가속 = 순서 비교용(15장) · 기작 = 구조 지표 · 실험 대조 병행</span><span class="en" data-i>Acceleration = for order comparison (slide 15) · mechanism = structural indicators · pair with experimental comparison</span></p></div>
+<div class="it dark a" style="--d:3"><div class="ih"><span class="icb" data-ico="locate-fixed"></span><div><h4><span class="ko" data-i>내 계산 자리 고르기</span><span class="en" data-i>Choose where my calculation fits</span></h4></div></div><p><span class="ko" data-i>결합 변화 → ReaxFF · 완성된 상 물성 → 고전 힘장 · 계보 = docs</span><span class="en" data-i>Bond changes → ReaxFF · properties of the finished phase → classical force field · lineage = docs</span></p></div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 08주차 덱 #41 · #40 · Baba · Yun 리뷰 Fig. 5 · Fig. 12 · 표 8 · 상세 repo/week12/docs/reaxff_lineage.md §2 · §3</span><span class="en" data-i>Original week-08 deck #41 · #40 · Baba · Yun review Fig. 5 · Fig. 12 · Table 8 · details repo/week12/docs/reaxff_lineage.md §2 · §3</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 25 TWEAK ReaxFF ↔ 고전 -->
+<section class="slide v3" data-src="08주차#14,08주차#17">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>12-4 · 바꿔 보기</span><span class="en" data-i>12-4 · Try changing</span></p>
+<div class="hrow"><span class="hico" data-ico="git-compare"></span><h2 class="h"><span class="ko" data-i>고전 힘장 ↔ ReaxFF: 결합 · 전하 고정 ↔ 변함 · 비용 차이</span><span class="en" data-i>Classical force field ↔ ReaxFF: bonds · charges fixed ↔ changing · cost difference</span></h2></div>
+<p class="sub"><span class="ko" data-i>같은 0.5 ps 계산 4 s ↔ 38 s · 같은 계를 두 힘장으로 · 반응을 봐야 할 때만 ReaxFF · 구조 완성 후 고전 힘장으로 복귀</span><span class="en" data-i>Same 0.5 ps calculation 4 s ↔ 38 s · same system with two force fields · use ReaxFF only when reactions must be seen · return to classical force field after structure is complete</span></p>
+<div class="bd">
+<div class="tweak">
+<div class="pane before a" style="--d:1"><h3><span class="tic" data-ico="minus"></span><span class="ko" data-i>전 · 고전 힘장 ClayFF + SPC/E (W08)</span><span class="en" data-i>Before · classical force field ClayFF + SPC/E (W08)</span></h3>
+<table class="t"><tbody><tr><td><span class="ko" data-i>결합</span><span class="en" data-i>Bonds</span></td><td><span class="ko" data-i>목록 고정 · 생성 · 절단 없음</span><span class="en" data-i>List fixed · no formation · no cleavage</span></td></tr><tr><td><span class="ko" data-i>전하</span><span class="en" data-i>Charges</span></td><td><span class="ko" data-i>고정 (Ca +1.05 · O_w −0.8476)</span><span class="en" data-i>Fixed (Ca +1.05 · O_w −0.8476)</span></td></tr><tr><td>Δt</td><td class="mono">1 fs</td></tr><tr><td><span class="ko" data-i>실측</span><span class="en" data-i>Measured</span></td><td class="mono"><span class="ko" data-i>1,467원자 · 500스텝 · 4 s</span><span class="en" data-i>1,467 atoms · 500 steps · 4 s</span></td></tr></tbody></table>
+<p class="cap"><span class="ko" data-i>형성된 상의 탄성 · 수송 · 계면 · W09 · W10 의 도구</span><span class="en" data-i>Tool for elasticity · transport · interface of formed phases · W09 · W10</span></p></div>
+<div class="pane after a" style="--d:2"><h3><span class="tic" data-ico="plus"></span><span class="ko" data-i>후 · ReaxFF (오늘)</span><span class="en" data-i>After · ReaxFF (today)</span></h3>
+<table class="t"><tbody><tr><td><span class="ko" data-i>결합</span><span class="en" data-i>Bonds</span></td><td><span class="ko" data-i>결합 차수 연속 · 생성 · 절단 가능</span><span class="en" data-i>Continuous bond order · formation · cleavage possible</span></td></tr><tr><td><span class="ko" data-i>전하</span><span class="en" data-i>Charges</span></td><td><span class="ko" data-i>전하 평형 매 스텝 (Ca 1.30 → 1.27 · O_w −0.66 → −0.71)</span><span class="en" data-i>Charge equilibration every step (Ca 1.30 → 1.27 · O_w −0.66 → −0.71)</span></td></tr><tr><td>Δt</td><td class="mono">0.25 fs</td></tr><tr><td><span class="ko" data-i>실측</span><span class="en" data-i>Measured</span></td><td class="mono"><span class="ko" data-i>373원자 · 2,000스텝 · 38 s</span><span class="en" data-i>373 atoms · 2,000 steps · 38 s</span></td></tr></tbody></table>
+<p class="cap"><span class="ko" data-i>원자당 · 시간당 비용 ≈ 40배(이 두 실행 기준) · 리뷰 10~10³배 안</span><span class="en" data-i>Cost per atom · per time ≈ 40× (based on these two runs) · within the review's 10~10³×</span></p></div>
+</div>
+<div class="check a" style="--d:3"><p><span class="ko" data-i>비용 비 = (38/373) ÷ (4/1467) ≈ 37 · 같은 0.5 ps · 1코어 · 다른 계(참고값)</span><span class="en" data-i>Cost ratio = (38/373) ÷ (4/1467) ≈ 37 · same 0.5 ps · 1 core · different systems (reference value)</span></p><p><span class="ko" data-i>한 셀 안 두 힘장 혼용 금지(W04 25장 · W08 19장) · 영역을 나누거나 전체를 ReaxFF 로</span><span class="en" data-i>No mixing of two force fields in one cell (W04 slide 25 · W08 slide 19) · split regions or use ReaxFF for all</span></p></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 08주차 덱 #14 · #17 · 실측 = week08/expected_output/log.stack · week12/expected_output/log.reaxff(mdai · 1코어)</span><span class="en" data-i>Original week-08 deck #14 · #17 · measured = week08/expected_output/log.stack · week12/expected_output/log.reaxff (mdai · 1 core)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 26 FIG 문헌 분포 -->
+<section class="slide v3" data-src="08주차#39">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>12-4 · 확인</span><span class="en" data-i>12-4 · Check</span></p>
+<div class="hrow"><span class="hico" data-ico="network"></span><h2 class="h"><span class="ko" data-i>시멘트 문헌 분포: 반응 MD 소수 · ML 대리모델 · MLIP 공백</span><span class="en" data-i>Cement literature distribution: few reactive MD · ML surrogate · MLIP gap</span></h2></div>
+<p class="sub"><span class="ko" data-i>W02 지도 267편 중 시멘트 쪽만 · 반응 MD = 13편 · ML 대체 연구 = 주류 문헌에 아직 없음</span><span class="en" data-i>Only cement among 267 on the W02 map · reactive MD = 13 papers · ML replacement studies = not yet in mainstream literature</span></p>
+<div class="bd">
+<div class="bars a" style="--d:1">
+<div class="bar"><div class="l"><span class="ko" data-i>시멘트 · C-S-H<small>연 13~20편</small></span><span class="en" data-i>Cement · C-S-H<small>13~20 per year</small></span></div><div class="b bl" style="width:930px"></div><div class="v nosum"><span class="ko" data-i>93 편</span><span class="en" data-i>93 papers</span></div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>ReaxFF · 반응 MD<small>수화 · 산화 · 지오폴리머화</small></span><span class="en" data-i>ReaxFF · reactive MD<small>hydration · oxidation · geopolymerization</small></span></div><div class="b" style="width:130px"></div><div class="v nosum"><span class="ko" data-i>13 편</span><span class="en" data-i>13 papers</span></div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>MD → ML 대리모델<small>2023년 이후</small></span><span class="en" data-i>MD → ML surrogate<small>since 2023</small></span></div><div class="b mt" style="width:50px"></div><div class="v nosum"><span class="ko" data-i>5 편</span><span class="en" data-i>5 papers</span></div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>MLIP (시멘트)<small>주류 문헌</small></span><span class="en" data-i>MLIP (cement)<small>mainstream literature</small></span></div><div class="b mt" style="width:6px"></div><div class="v nosum">≈ 0</div></div>
+</div>
+<div class="foot a" style="--d:2"><span class="ko" data-i>공백 둘 = <b>MD → ML 대리모델 · MLIP 대체</b> · W13~W16 이 채우는 자리 · 데이터 = week02/data/md_construction_literature_2021_2026.csv</span><span class="en" data-i>Two gaps = <b>MD → ML surrogate · MLIP replacement</b> · where W13~W16 fill in · data = week02/data/md_construction_literature_2021_2026.csv</span></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 08주차 덱 #39 · 문헌지도 보고서(연구 플랫폼 저장소 · claude_science_export) · 2021~2026 학술지 267편 · 태그 중복 허용 · 집계값(측정 아님)</span><span class="en" data-i>Original week-08 deck #39 · literature-map report (research platform repository · claude_science_export) · 267 journal papers 2021~2026 · tag overlap allowed · tallied values (not measured)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 27 DEF 6 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>용어 정의</span><span class="en" data-i>Key terms</span></p>
+<div class="hrow"><span class="hico" data-ico="book-marked"></span><h2 class="h"><span class="ko" data-i>새 용어 6: 클링커 · 수화 · 결합 차수 · 전하 평형 · C-S-H · 토버모라이트</span><span class="en" data-i>6 new terms: clinker · hydration · bond order · charge equilibration · C-S-H · tobermorite</span></h2></div>
+<p class="sub"><span class="ko" data-i>영어 병기 · 한 줄 정의 · 다시 나오는 곳: W16 조성 변수 · W13~W15 적용 영역</span><span class="en" data-i>English given · one-line definition · reappears in: W16 composition variables · W13~W15 applicability domain</span></p>
+<div class="bd">
+<div class="defs icon w12-def6">
+<div class="defcard icon a" style="--d:1"><span class="lic" data-ico="brick-wall"></span><p class="term"><span class="ko" data-i>클링커<em>clinker</em></span><span class="en" data-i>Clinker<em>clinker</em></span></p><p class="def"><span class="ko" data-i>소성된 시멘트 원료 덩어리 · 4상 C₃S · C₂S · C₃A · C₄AF</span><span class="en" data-i>Fired cement raw-material lumps · 4 phases C₃S · C₂S · C₃A · C₄AF</span></p><p class="again"><span class="ko" data-i>4 · 7장</span><span class="en" data-i>Slides 4 · 7</span></p></div>
+<div class="defcard icon a" style="--d:1"><span class="lic" data-ico="droplet"></span><p class="term"><span class="ko" data-i>수화<em>hydration</em></span><span class="en" data-i>Hydration<em>hydration</em></span></p><p class="def"><span class="ko" data-i>클링커 + 물 → C-S-H · CH · 에트린자이트 · 새 상이 생기는 화학 반응</span><span class="en" data-i>Clinker + water → C-S-H · CH · ettringite · chemical reaction that creates new phases</span></p><p class="again"><span class="ko" data-i>5 · 7장</span><span class="en" data-i>Slides 5 · 7</span></p></div>
+<div class="defcard icon a" style="--d:2"><span class="lic" data-ico="spline"></span><p class="term"><span class="ko" data-i>결합 차수<em>bond order</em></span><span class="en" data-i>Bond order<em>bond order</em></span></p><p class="def"><span class="ko" data-i>거리의 연속 함수로 정한 결합의 세기 · 0 → 비결합 · 1 → 단일 결합</span><span class="en" data-i>Bond strength defined as a continuous function of distance · 0 → non-bonded · 1 → single bond</span></p><p class="again"><span class="ko" data-i>10장</span><span class="en" data-i>Slide 10</span></p></div>
+<div class="defcard icon a" style="--d:2"><span class="lic" data-ico="zap"></span><p class="term"><span class="ko" data-i>전하 평형<em>QEq · EEM</em></span><span class="en" data-i>Charge equilibration<em>QEq · EEM</em></span></p><p class="def"><span class="ko" data-i>전기음성도 · 경도로 매 스텝 전하를 다시 푸는 방법 · 고정 전하의 반대</span><span class="en" data-i>Method that re-solves charges every step from electronegativity · hardness · opposite of fixed charges</span></p><p class="again"><span class="ko" data-i>11장</span><span class="en" data-i>Slide 11</span></p></div>
+<div class="defcard icon a" style="--d:3"><span class="lic" data-ico="layers"></span><p class="term">C-S-H<em>calcium silicate hydrate</em></p><p class="def"><span class="ko" data-i>수화 생성물의 주 상 · 강도 담당 · 비정질 · Ca/Si ≈ 1.7</span><span class="en" data-i>Main phase of hydration products · responsible for strength · amorphous · Ca/Si ≈ 1.7</span></p><p class="again"><span class="ko" data-i>17 · 18장</span><span class="en" data-i>Slides 17 · 18</span></p></div>
+<div class="defcard icon a" style="--d:3"><span class="lic" data-ico="grid-3x3"></span><p class="term"><span class="ko" data-i>토버모라이트<em>tobermorite</em></span><span class="en" data-i>Tobermorite<em>tobermorite</em></span></p><p class="def"><span class="ko" data-i>C-S-H 원자 모델의 출발 결정 · 층상 · Ca/Si 0.83 · 사슬 결손으로 1.7 맞춤</span><span class="en" data-i>Starting crystal for atomic C-S-H models · layered · Ca/Si 0.83 · adjusted to 1.7 by chain defects</span></p><p class="again"><span class="ko" data-i>17 · 21장</span><span class="en" data-i>Slides 17 · 21</span></p></div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>정의 문구 = 저장소 GLOSSARY.md</span><span class="en" data-i>Definition wording = repository GLOSSARY.md</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 28 다음 주차로 -->
+<section class="slide v3 accent">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>다음 주차로 · W13 기계학습 기초</span><span class="en" data-i>Next week · W13 Machine learning basics</span></p>
+<div class="hrow"><span class="hico" data-ico="arrow-right"></span><h2 class="h"><span class="ko" data-i>오늘의 산출물 3: 수화 생성물 표 · ReaxFF 보고서 · C-S-H 비교 표 → W13</span><span class="en" data-i>Today's 3 deliverables: hydration-product table · ReaxFF report · C-S-H comparison table → W13</span></h2></div>
+<p class="sub"><span class="ko" data-i>클링커 4상 → 생성물 양이 강도 · 반응은 ReaxFF(결합 차수 · QEq · 비용) · 물성은 완성된 C-S-H 에 고전 힘장 · Ca/Si · 층간 물 = 설계 변수</span><span class="en" data-i>4 clinker phases → product amount is strength · reaction by ReaxFF (bond order · QEq · cost) · properties by classical force field on finished C-S-H · Ca/Si · interlayer water = design variables</span></p>
+<div class="bd">
+<div class="lines">
+<div class="ln a" style="--d:1"><span class="nn">01</span><div><h4><span class="ko" data-i>산출물</span><span class="en" data-i>Deliverables</span></h4><p><span class="file">out/hydration_products.json</span> · <span class="file">reaxff_summary.json</span> · <span class="file">csh_model.json</span> · P12-1 ~ P12-3</p></div></div>
+<div class="ln a" style="--d:2"><span class="nn">02</span><div><h4><span class="ko" data-i>다음 주 W13</span><span class="en" data-i>Next week W13</span></h4><p><span class="ko" data-i>기계학습 기초(도구 주차) · 분할 · 누수 · 과적합 · 지표 · 선형 → 트리 · 준비물 없음</span><span class="en" data-i>Machine learning basics (tool week) · split · leakage · overfitting · metrics · linear → tree · no prerequisites</span></p></div></div>
+<div class="ln a" style="--d:3"><span class="nn">03</span><div><h4><span class="ko" data-i>못 끝냈다면</span><span class="en" data-i>If not finished</span></h4><p><span class="file">week12/expected_output/</span> <span class="ko" data-i>의 결과 파일로 W13 진행 가능 · W13 = 이 파일 미사용</span><span class="en" data-i>'s result files let you proceed with W13 · W13 = does not use these files</span></p></div></div>
+<div class="ln a" style="--d:4"><span class="nn">04</span><div><h4><span class="ko" data-i>퀴즈 · 용어 · 보존 문서</span><span class="en" data-i>Quiz · terms · preserved documents</span></h4><p><span class="file">week12/quiz.md</span> <span class="ko" data-i>5문항 ·</span><span class="en" data-i>5 questions ·</span> <span class="file">GLOSSARY.md</span> <span class="ko" data-i>용어 6 ·</span><span class="en" data-i>6 terms ·</span> <span class="file">docs/reaxff_equations.md</span> · <span class="file">case_csh_precipitation.md</span> · <span class="file">reaxff_lineage.md</span></p></div></div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>M3 끝 · 다음 주부터 M4 기계학습 (W13 ~ W15)</span><span class="en" data-i>End of M3 · from next week M4 machine learning (W13 ~ W15)</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<script src="../../common/icons.js"></script>
+<script src="../../common/deck.js"></script>
+<script>
+function stepOf(root) { var s = parseInt(root.dataset.step || '0', 10); return isNaN(s) ? 0 : s; }
+function icoIn(n, x, y, s, col) { return '<svg x="' + x + '" y="' + y + '" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="' + col + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (IC[n] || '') + '</svg>'; }
+function ez(u) { u = Math.max(0, Math.min(1, u)); return 1 - Math.pow(1 - u, 3); }
+/* 결합 차수 BO′(r) · week12/data/ffield.reax.cement 결합 · off-diagonal 항 (원본 08주차 #15 노트) */
+var BOP = { 'Ca–O': { r0s: 1.9052, p1: -0.0515, p2: 8.9041 }, 'Si–O': { r0s: 1.7073, p1: -0.1130, p2: 8.4790, r0p: 1.2375, p3: -0.2572, p4: 28.8153 }, 'O–H': { r0s: 0.9215, p1: -0.0920, p2: 4.2790 } };
+function BO(pair, r) { var p = BOP[pair], s = Math.exp(p.p1 * Math.pow(r / p.r0s, p.p2)), pi = p.r0p ? Math.exp(p.p3 * Math.pow(r / p.r0p, p.p4)) : 0; return { s: s, pi: pi, t: s + pi }; }
+var COL = { 'Ca–O': '#C8610C', 'Si–O': '#4F7FB0', 'O–H': '#2E8B57' };
+
+/* ===== 표지: Ca–O 원자쌍 · 결합 차수 compact ===== */
+EMB["bocover"] = function (root, RAF) {
+  var W = 560, H = 560, t0 = CLK();
+  function f(now) {
+    var t = ((now - t0) / 1000) % 10, r = 2.3 + 1.1 * Math.sin(t / 10 * 2 * Math.PI), bo = BO('Ca–O', r).t, o = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cfig">';
+    o += __L('<text x="280" y="40" class="cfh" text-anchor="middle" font-size="22">Ca–O 결합 차수 BO′(r) · 연속 함수</text>','<text x="280" y="40" class="cfh" text-anchor="middle" font-size="22">Ca–O bond order BO′(r) · continuous function</text>');
+    var X0 = 60, X1 = 520, Y0 = 300, Y1 = 90, X = function (rr) { return X0 + (rr - 1.2) / (3.6 - 1.2) * (X1 - X0); }, Y = function (b) { return Y0 - b * (Y0 - Y1); };
+    o += '<line x1="' + X0 + '" y1="' + Y0 + '" x2="' + X1 + '" y2="' + Y0 + '" stroke="#6E655C" stroke-width="2"/><line x1="' + X0 + '" y1="' + Y0 + '" x2="' + X0 + '" y2="' + Y1 + '" stroke="#6E655C" stroke-width="2"/>';
+    var d = ''; for (var i = 0; i <= 60; i++) { var rr = 1.2 + i / 60 * 2.4; d += (i ? 'L' : 'M') + X(rr).toFixed(1) + ' ' + Y(Math.min(1, BO('Ca–O', rr).t)).toFixed(1); }
+    o += '<path d="' + d + '" fill="none" stroke="#C8610C" stroke-width="4"/><circle cx="' + X(r).toFixed(1) + '" cy="' + Y(Math.min(1, bo)).toFixed(1) + '" r="10" fill="#C8610C"/>';
+    o += '<g class="cfmu" text-anchor="middle"><text x="' + X(1.9) + '" y="324">1.9</text><text x="' + X(2.8) + '" y="324">2.8 Å</text><text x="' + X(3.4) + '" y="324">3.4</text></g><text x="40" y="96" class="cfmu">1</text><text x="40" y="304" class="cfmu">0</text>';
+    var cx = 280, gap = r * 55; o += '<circle cx="' + (cx - gap / 2).toFixed(1) + '" cy="430" r="30" fill="#6E655C"/><text x="' + (cx - gap / 2).toFixed(1) + '" y="437" class="cfw" text-anchor="middle">Ca</text><circle cx="' + (cx + gap / 2).toFixed(1) + '" cy="430" r="24" fill="#D9534F"/><text x="' + (cx + gap / 2).toFixed(1) + '" y="437" class="cfw" text-anchor="middle">O</text>';
+    o += '<line x1="' + (cx - gap / 2 + 30).toFixed(1) + '" y1="430" x2="' + (cx + gap / 2 - 24).toFixed(1) + '" y2="430" stroke="#E37F1A" stroke-width="' + (2 + 8 * bo).toFixed(1) + '" opacity="' + (0.2 + 0.8 * bo).toFixed(2) + '"/>';
+    o += '<text x="280" y="505" class="cfh" text-anchor="middle" font-size="24">r = ' + r.toFixed(2) + ' Å · BO′ = ' + bo.toFixed(2) + '</text><text x="280" y="538" class="cfmu" text-anchor="middle">' + (bo > 0.6 ? __L('결합 존재','Bond present') : (bo > 0.15 ? __L('전이 구간 · 끊기는 중','Transition · breaking') : __L('비결합 · 꼬리','Non-bonded · tail'))) + '</text></svg>';
+    root.innerHTML = o; RAF(f);
+  }
+  RAF(f);
+};
+
+/* ===== 4장: 클링커 4상 → 수화 생성물 (조성 A · clinker_phases.py 값) ===== */
+EMB["hydro"] = function (root, RAF) {
+  var W = 1588, H = 560, t0 = CLK();
+  var ph = [[__L('C₃S 알라이트','C₃S alite'), 55, '#4F7FB0'], [__L('C₂S 벨라이트','C₂S belite'), 18, '#2E8B57'], [__L('C₃A 알루미네이트','C₃A aluminate'), 10, '#E37F1A'], [__L('C₄AF 페라이트','C₄AF ferrite'), 8, '#6E655C']];
+  /* 생성물 기여(g · 조성 A) · C-S-H: C₃S 41.25 + C₂S 17.89 · CH: C₃S 26.78 + C₂S 3.87 − C₄AF 2.44 · AFt 46.45 · 수산화물 13.40 · 결합수: 13.02 + 3.77 + 17.34 + 2.97 */
+  var pr = [['C-S-H', [41.25, 17.89, 0, 0], '#C8610C'], [__L('CH 포틀란다이트','CH portlandite'), [26.78, 3.87, 0, -2.44], '#4F7FB0'], [__L('에트린자이트','Ettringite'), [0, 0, 46.45, 0], '#E37F1A'], ['C₃AH₆ + C₃FH₆', [0, 0, 0, 13.40], '#6E655C'], [__L('소요 결합수','Bound water required'), [13.02, 3.77, 17.34, 2.97], '#2E8B57']];
+  var cards = [['① C₃S → C-S-H + 3 CH', __L('2C₃S + 6H → C₃S₂H₃ + 3CH · 빠름 · 초기 강도 · CH 생성량 최대','2C₃S + 6H → C₃S₂H₃ + 3CH · fast · early strength · largest CH production')], ['② C₂S → C-S-H + CH', __L('2C₂S + 4H → C₃S₂H₃ + CH · 느림 · 장기 강도 · 발열 적음','2C₂S + 4H → C₃S₂H₃ + CH · slow · long-term strength · low heat')], [__L('③ C₃A + 석고 → 에트린자이트','③ C₃A + gypsum → ettringite'), __L('C₃A + 3CS̄H₂ + 26H → C₆AS̄₃H₃₂ · 급결 조절 · 물 26 몰 · 석고 19.1 g','C₃A + 3CS̄H₂ + 26H → C₆AS̄₃H₃₂ · flash-set control · 26 mol water · gypsum 19.1 g')], [__L('④ C₄AF → 수산화물','④ C₄AF → hydroxides'), __L('C₄AF + 2CH + 10H → C₃AH₆ + C₃FH₆ · CH 를 소비 · 강도 기여 작음','C₄AF + 2CH + 10H → C₃AH₆ + C₃FH₆ · consumes CH · small strength contribution')]];
+  function f(now) {
+    var st = stepOf(root), t = st ? (st - 1) * 3 + 2.9 : ((now - t0) / 1000) % 12, k = Math.floor(t / 3), u = ez((t % 3) / 3), o = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cfig">';
+    var prog = []; for (var i = 0; i < 4; i++) prog.push(i < k ? 1 : (i === k ? u : 0));
+    o += __L('<text x="40" y="36" class="cfh">클링커 100 g · 4상 wt%</text>','<text x="40" y="36" class="cfh">Clinker 100 g · 4-phase wt%</text>');
+    ph.forEach(function (p, i) { var y = 70 + i * 100, w = p[1] * 9 * (1 - prog[i]); o += '<text x="40" y="' + (y + 28) + '" class="cfs">' + p[0] + '</text><rect x="260" y="' + y + '" width="' + (p[1] * 9).toFixed(0) + '" height="40" rx="8" fill="' + p[2] + '" opacity=".18"/><rect x="260" y="' + y + '" width="' + w.toFixed(1) + '" height="40" rx="8" fill="' + p[2] + '"/><text x="' + (270 + p[1] * 9) + '" y="' + (y + 28) + '" class="cfm">' + (p[1] * (1 - prog[i])).toFixed(0) + ' g</text>'; if (i === k) o += '<rect x="30" y="' + (y - 10) + '" width="780" height="60" rx="12" fill="none" stroke="#F99D1C" stroke-width="3"/>'; });
+    o += __L('<text x="40" y="500" class="cfmu">나머지 9 g 불활성 가정 · 완전 수화 · 석고는 밖에서 공급(19.1 g)</text>','<text x="40" y="500" class="cfmu">Remaining 9 g assumed inert · full hydration · gypsum supplied externally (19.1 g)</text>');
+    o += '<line x1="860" y1="60" x2="860" y2="520" stroke="#E2D8CA" stroke-width="2"/>';
+    o += __L('<text x="900" y="36" class="cfh">생성 · 소요 (g)</text>','<text x="900" y="36" class="cfh">Produced · required (g)</text>');
+    pr.forEach(function (p, i) { var y = 70 + i * 92, tot = 0; p[1].forEach(function (c, j) { tot += c * prog[j]; }); var full = 0; p[1].forEach(function (c) { full += Math.max(0, c); }); var w = Math.max(0, tot) * 6.6; o += '<text x="900" y="' + (y + 26) + '" class="cfs">' + p[0] + '</text><rect x="1100" y="' + y + '" width="' + (full * 6.6).toFixed(0) + '" height="38" rx="8" fill="' + p[2] + '" opacity=".12"/><rect x="1100" y="' + y + '" width="' + w.toFixed(1) + '" height="38" rx="8" fill="' + p[2] + '"/><text x="' + (1110 + full * 6.6).toFixed(0) + '" y="' + (y + 26) + '" class="cfm">' + tot.toFixed(1) + '</text>'; });
+    o += '<rect x="900" y="494" width="660" height="40" rx="8" fill="#FFF1E0"/><text x="1230" y="521" class="cfh" text-anchor="middle" font-size="20">' + cards[k][0] + '</text></svg>';
+    root.innerHTML = o;
+    var side = root.parentNode.querySelector && document.getElementById('hydro-note'); if (side) side.textContent = cards[k][1];
+    RAF(f);
+  }
+  RAF(f);
+};
+
+/* ===== 5장: 수화도 α(t) · 5단계 (교과서 개략 곡선 · 측정값 아님) ===== */
+EMB["alpha"] = function (root, RAF) {
+  var W = 1588, H = 560, t0 = CLK();
+  var X0 = 90, X1 = 1180, Y0 = 440, Y1 = 60; var lg = function (m) { return Math.log10(m); }, LMIN = lg(1), LMAX = lg(60 * 24 * 365 * 10);
+  var X = function (m) { return X0 + (lg(m) - LMIN) / (LMAX - LMIN) * (X1 - X0); }, Y = function (a) { return Y0 - a * (Y0 - Y1); };
+  function alpha(phase, m) { var h = m / 60; var par = { c3a: [0.55, 4, 0.6], c3s: [0.95, 14, 0.75], c4af: [0.75, 60, 0.6], c2s: [0.85, 900, 0.55] }[phase]; var a = par[0] * (1 - Math.exp(-Math.pow(h / par[1], par[2]))); if (phase === 'c3a') a = Math.max(a, 0.12 * Math.min(1, m / 10)); return a; }
+  var stages = [[__L('I 초기','I Initial'), 1, 15, __L('이온 용해 · 급격 발열','Ion dissolution · sharp heat release')], [__L('II 유도기','II Induction'), 15, 180, __L('용해 속도 급감 · 초결','Dissolution rate drops · initial set')], [__L('III 가속기','III Acceleration'), 180, 720, __L('C₃S 주 피크 · C-S-H · CH 급증','C₃S main peak · C-S-H · CH surge')], [__L('IV 감속기','IV Deceleration'), 720, 2880, __L('황산염 고갈 · 확산 시작','Sulfate depletion · diffusion begins')], [__L('V 확산 지배','V Diffusion-controlled'), 2880, 60 * 24 * 365 * 10, __L('C₂S 장기 · 수십 년','C₂S long-term · decades')]];
+  var ph = [['c3a', 'C₃A', '#E37F1A'], ['c3s', 'C₃S', '#4F7FB0'], ['c4af', 'C₄AF', '#6E655C'], ['c2s', 'C₂S', '#2E8B57']];
+  function f(now) {
+    var st = stepOf(root), t = st ? (st - 1) * 2.4 + 2.3 : ((now - t0) / 1000) % 12, k = Math.min(4, Math.floor(t / 2.4)), u = (t % 2.4) / 2.4, tmax = stages[k][1] + (stages[k][2] - stages[k][1]) * ez(u);
+    var o = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cfig">';
+    stages.forEach(function (s, i) { o += '<rect x="' + X(s[1]).toFixed(1) + '" y="' + Y1 + '" width="' + (X(s[2]) - X(s[1])).toFixed(1) + '" height="' + (Y0 - Y1) + '" fill="' + (i === k ? '#FFF1E0' : (i % 2 ? '#F6F0E7' : '#FFFFFF')) + '"/><text x="' + ((X(s[1]) + X(s[2])) / 2).toFixed(1) + '" y="' + (Y1 + 24) + '" class="' + (i === k ? 'cfh' : 'cfmu') + '" text-anchor="middle" font-size="18">' + s[0] + '</text>'; });
+    o += '<line x1="' + X0 + '" y1="' + Y0 + '" x2="' + X1 + '" y2="' + Y0 + '" stroke="#6E655C" stroke-width="3"/><line x1="' + X0 + '" y1="' + Y0 + '" x2="' + X0 + '" y2="' + Y1 + '" stroke="#6E655C" stroke-width="3"/>';
+    [[1, __L('1분','1 min')], [15, __L('15분','15 min')], [180, __L('3시간','3 h')], [720, __L('12시간','12 h')], [2880, __L('2일','2 d')], [43200, __L('30일','30 d')], [525600, __L('1년','1 yr')], [5256000, __L('10년','10 yr')]].forEach(function (tk) { o += '<text x="' + X(tk[0]).toFixed(1) + '" y="' + (Y0 + 30) + '" class="cfmu" text-anchor="middle">' + tk[1] + '</text>'; });
+    o += '<text x="60" y="' + (Y1 + 6) + '" class="cfmu" text-anchor="end">1.0</text><text x="60" y="' + (Y0 + 6) + __L('" class="cfmu" text-anchor="end">0</text><text x="40" y="250" class="cfs" text-anchor="middle" transform="rotate(-90 40 250)">수화도 α</text>','" class="cfmu" text-anchor="end">0</text><text x="40" y="250" class="cfs" text-anchor="middle" transform="rotate(-90 40 250)">Degree of hydration α</text>');
+    ph.forEach(function (p) { var d = ''; for (var i = 0; i <= 160; i++) { var m = Math.pow(10, LMIN + (lg(tmax) - LMIN) * i / 160); d += (i ? 'L' : 'M') + X(m).toFixed(1) + ' ' + Y(alpha(p[0], m)).toFixed(1); } o += '<path d="' + d + '" fill="none" stroke="' + p[2] + '" stroke-width="4"/><text x="' + (X(tmax) + 12).toFixed(1) + '" y="' + (Y(alpha(p[0], tmax)) + 6).toFixed(1) + '" class="cfh" fill="' + p[2] + '" font-size="19">' + p[1] + '</text>'; });
+    o += '<rect x="1230" y="60" width="330" height="380" rx="16" fill="#F6F0E7"/><text x="1250" y="100" class="cfh" font-size="22">' + stages[k][0] + '</text><text x="1250" y="136" class="cfs">' + stages[k][3] + '</text>';
+    o += __L('<text x="1250" y="190" class="cfmu">순서(초기) C₃A &gt; C₃S &gt; C₄AF &gt; C₂S</text><text x="1250" y="220" class="cfmu">장기에는 C₂S 가 올라온다</text>','<text x="1250" y="190" class="cfmu">Order (early) C₃A &gt; C₃S &gt; C₄AF &gt; C₂S</text><text x="1250" y="220" class="cfmu">C₂S rises in the long term</text>');
+    o += '<rect x="1250" y="250" width="290" height="80" rx="10" fill="' + (k === 0 ? '#FDE3BF' : '#FFFFFF') + __L('" stroke="#F99D1C" stroke-width="2"/><text x="1395" y="282" class="cfh" text-anchor="middle" font-size="18">ReaxFF 가 직접 보는 구간</text><text x="1395" y="312" class="cfs" text-anchor="middle">I 의 수 ns · 표면 용해 · 첫 결합</text>','" stroke="#F99D1C" stroke-width="2"/><text x="1395" y="282" class="cfh" text-anchor="middle" font-size="18">Range ReaxFF sees directly</text><text x="1395" y="312" class="cfs" text-anchor="middle">A few ns of I · surface dissolution · first bonds</text>');
+    o += __L('<text x="1250" y="370" class="cfmu">III 이후는 시간 규모상 MD 불가</text><text x="1250" y="400" class="cfmu">→ 상위 모델(속도식 · 균질화)</text>','<text x="1250" y="370" class="cfmu">After III, MD is impossible by time scale</text><text x="1250" y="400" class="cfmu">→ higher-level models (rate equations · homogenization)</text>');
+    o += __L('<text x="640" y="520" class="cfmu" text-anchor="middle">교과서 개략도(Taylor 1997 · Mindess 2003 · Scrivener 2015) · 측정값 아님 · 조성 · 분말도 · w/c · 온도에 따라 변동</text></svg>','<text x="640" y="520" class="cfmu" text-anchor="middle">Textbook schematic (Taylor 1997 · Mindess 2003 · Scrivener 2015) · not measured · varies with composition · fineness · w/c · temperature</text></svg>');
+    root.innerHTML = o; RAF(f);
+  }
+  RAF(f);
+};
+
+/* ===== 10장: 원자쌍 결합 차수 애니 (3단계) ===== */
+EMB["bopair"] = function (root, RAF) {
+  var W = 1588, H = 440, t0 = CLK();
+  var X0 = 80, X1 = 900, Y0 = 336, Y1 = 50, X = function (r) { return X0 + (r - 0.6) / (3.6 - 0.6) * (X1 - X0); }, Y = function (b) { return Y0 - Math.min(2.0, b) / 2.0 * (Y0 - Y1); };
+  function f(now) {
+    var st = stepOf(root), t = st ? [1.0, 5.0, 9.5][st - 1] : ((now - t0) / 1000) % 12, r = st ? [1.90, 2.65, 3.30][st - 1] : 1.6 + 1.9 * (0.5 - 0.5 * Math.cos(t / 12 * 2 * Math.PI)), b = BO('Ca–O', r), k = b.t > 0.6 ? 0 : (b.t > 0.15 ? 1 : 2);
+    var o = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cfig"><rect x="0" y="0" width="' + W + '" height="' + H + '" rx="18" fill="#FFFFFF" stroke="#E2D8CA" stroke-width="2"/>';
+    o += '<line x1="' + X0 + '" y1="' + Y0 + '" x2="' + X1 + '" y2="' + Y0 + '" stroke="#6E655C" stroke-width="2"/><line x1="' + X0 + '" y1="' + Y0 + '" x2="' + X0 + '" y2="' + Y1 + __L('" stroke="#6E655C" stroke-width="2"/><text x="490" y="408" class="cfs" text-anchor="middle">원자간 거리 r (Å)</text><text x="','" stroke="#6E655C" stroke-width="2"/><text x="490" y="408" class="cfs" text-anchor="middle">Interatomic distance r (Å)</text><text x="') + (X0 + 12) + '" y="' + (Y1 - 16) + __L('" class="cfmu">결합 차수</text>','" class="cfmu">Bond order</text>');
+    [1.0, 1.5, 2.0, 2.5, 3.0, 3.5].forEach(function (rr) { o += '<text x="' + X(rr).toFixed(1) + '" y="' + (Y0 + 26) + '" class="cfmu" text-anchor="middle">' + rr.toFixed(1) + '</text>'; });
+    [0.5, 1.0, 1.5, 2.0].forEach(function (bb) { o += '<line x1="' + X0 + '" y1="' + Y(bb) + '" x2="' + X1 + '" y2="' + Y(bb) + '" stroke="#E2D8CA" stroke-dasharray="6 6"/><text x="' + (X0 - 10) + '" y="' + (Y(bb) + 6) + '" class="cfmu" text-anchor="end">' + bb + '</text>'; });
+    Object.keys(BOP).forEach(function (pair) { var d = ''; for (var i = 0; i <= 90; i++) { var rr = 0.6 + i / 90 * 3.0; d += (i ? 'L' : 'M') + X(rr).toFixed(1) + ' ' + Y(BO(pair, rr).t).toFixed(1); } o += '<path d="' + d + '" fill="none" stroke="' + COL[pair] + '" stroke-width="' + (pair === 'Ca–O' ? 5 : 2.5) + '" opacity="' + (pair === 'Ca–O' ? 1 : 0.55) + '"/>'; });
+    o += '<text x="' + X(1.25) + '" y="' + Y(0.42) + '" class="cfm" fill="#2E8B57">O–H</text><text x="' + X(0.75) + '" y="' + (Y(1.9) - 14) + '" class="cfm" fill="#4F7FB0">Si–O (σ + π)</text><text x="' + X(2.5) + '" y="' + Y(0.9) + '" class="cfm" fill="#C8610C">Ca–O</text>';
+    o += '<line x1="' + X(2.8) + '" y1="' + Y1 + '" x2="' + X(2.8) + '" y2="' + Y0 + '" stroke="#D9534F" stroke-width="2" stroke-dasharray="8 6"/><text x="' + (X(2.8) + 8) + '" y="' + (Y1 + 20) + __L('" class="cfmu" fill="#D9534F">Ca–O_w 판정 2.8 Å</text>','" class="cfmu" fill="#D9534F">Ca–O_w criterion 2.8 Å</text>');
+    o += '<circle cx="' + X(r).toFixed(1) + '" cy="' + Y(b.t).toFixed(1) + '" r="11" fill="#C8610C"/>';
+    /* 오른쪽: 원자쌍 + 숫자 */
+    var cx = 1240, gap = r * 60;
+    o += '<rect x="960" y="30" width="600" height="380" rx="16" fill="#F6F0E7"/><text x="1240" y="68" class="cfh" text-anchor="middle" font-size="22">' + [__L('① 결합 존재 · 결합 차수 ≈ 1','① Bond present · bond order ≈ 1'), __L('② 전이 구간 · 끊기는 중','② Transition · breaking'), __L('③ 절단 · 결합 차수 → 0 · 결합 에너지 → 0','③ Cleaved · bond order → 0 · bond energy → 0')][k] + '</text>';
+    o += '<circle cx="' + (cx - gap / 2).toFixed(1) + '" cy="170" r="36" fill="#6E655C"/><text x="' + (cx - gap / 2).toFixed(1) + '" y="178" class="cfw" text-anchor="middle" font-size="22">Ca</text><circle cx="' + (cx + gap / 2).toFixed(1) + '" cy="170" r="28" fill="#D9534F"/><text x="' + (cx + gap / 2).toFixed(1) + '" y="178" class="cfw" text-anchor="middle" font-size="22">O</text>';
+    o += '<line x1="' + (cx - gap / 2 + 36).toFixed(1) + '" y1="170" x2="' + (cx + gap / 2 - 28).toFixed(1) + '" y2="170" stroke="#E37F1A" stroke-width="' + (2 + 10 * Math.min(1, b.t)).toFixed(1) + '" opacity="' + (0.15 + 0.85 * Math.min(1, b.t)).toFixed(2) + '"/>';
+    o += '<text x="1240" y="258" class="cfh" text-anchor="middle" font-size="30">r = ' + r.toFixed(2) + __L(' Å · 결합 차수 = ',' Å · bond order = ') + b.t.toFixed(3) + '</text>';
+    o += __L('<text x="1240" y="300" class="cfs" text-anchor="middle">단일 결합 성분 ','<text x="1240" y="300" class="cfs" text-anchor="middle">Single-bond component ') + b.s.toFixed(3) + __L(' · 이중 결합 성분 없음 · 결합 에너지 ',' · no double-bond component · bond energy ') + (b.t > 0.05 ? __L('유지','retained') : __L('소멸(불연속 없음)','vanishes (no discontinuity)')) + '</text>';
+    o += '<rect x="1000" y="330" width="' + (480 * Math.min(1, b.t)).toFixed(1) + __L('" height="22" rx="6" fill="#E37F1A"/><rect x="1000" y="330" width="480" height="22" rx="6" fill="none" stroke="#E2D8CA"/><text x="1240" y="385" class="cfmu" text-anchor="middle">결합 목록 없음 · 거리가 결정 · 고전 힘장은 r₀ 주변 2차식만</text></svg>','" height="22" rx="6" fill="#E37F1A"/><rect x="1000" y="330" width="480" height="22" rx="6" fill="none" stroke="#E2D8CA"/><text x="1240" y="385" class="cfmu" text-anchor="middle">No bond list · distance decides · classical force field is only 2nd-order terms around r₀</text></svg>');
+    root.innerHTML = o; RAF(f);
+  }
+  RAF(f);
+};
+
+/* ===== 11장: QEq 전하 9프레임 (week12/expected_output/reaxff_summary.json charges) ===== */
+EMB["qeq"] = function (root, RAF) {
+  var W = 1588, H = 440, t0 = CLK();
+  var steps = [0, 250, 500, 750, 1000, 1250, 1500, 1750, 2000];
+  var Q = { 'Ca (슬래브)': [1.2989, 1.213, 1.2704, 1.2272, 1.2607, 1.2425, 1.2675, 1.2568, 1.2652], 'O (슬래브 OH)': [-0.9187, -0.8929, -0.9064, -0.8952, -0.904, -0.9008, -0.906, -0.904, -0.9069], 'H (슬래브 OH)': [0.285, 0.3081, 0.2946, 0.3074, 0.304, 0.3117, 0.3082, 0.3133, 0.313], 'O (물)': [-0.6619, -0.7, -0.7078, -0.7075, -0.7017, -0.704, -0.7033, -0.7016, -0.7075], 'H (물)': [0.3239, 0.3402, 0.3433, 0.3421, 0.3372, 0.3375, 0.3355, 0.3338, 0.3363] };
+  var FIX = { 'Ca (슬래브)': [1.05, 'ClayFF Ca +1.05'], 'O (물)': [-0.8476, 'SPC/E O −0.8476'], 'H (물)': [0.4238, 'SPC/E H +0.4238'] };
+  var KLAB = { 'Ca (슬래브)': __L('Ca (슬래브)','Ca (slab)'), 'O (슬래브 OH)': __L('O (슬래브 OH)','O (slab OH)'), 'H (슬래브 OH)': __L('H (슬래브 OH)','H (slab OH)'), 'O (물)': __L('O (물)','O (water)'), 'H (물)': __L('H (물)','H (water)') };
+  var keys = Object.keys(Q), cols = ['#6E655C', '#D9534F', '#2E8B57', '#4F7FB0', '#E37F1A'];
+  function f(now) {
+    var t = ((now - t0) / 1000) % 10, fi = Math.min(8, Math.floor(t / 10 * 9)), o = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cfig"><rect x="0" y="0" width="' + W + '" height="' + H + '" rx="18" fill="#FFFFFF" stroke="#E2D8CA" stroke-width="2"/>';
+    var X0 = 80, X1 = 1000, Y0 = 380, Y1 = 60, X = function (s) { return X0 + s / 2000 * (X1 - X0); }, Y = function (q) { return Y0 - (q + 1.0) / 2.4 * (Y0 - Y1); };
+    o += '<line x1="' + X0 + '" y1="' + Y(0) + '" x2="' + X1 + '" y2="' + Y(0) + '" stroke="#6E655C" stroke-width="2"/><line x1="' + X0 + '" y1="' + Y0 + '" x2="' + X0 + '" y2="' + Y1 + '" stroke="#6E655C" stroke-width="2"/>';
+    [-1, -0.5, 0, 0.5, 1].forEach(function (q) { o += '<text x="' + (X0 - 10) + '" y="' + (Y(q) + 6) + '" class="cfmu" text-anchor="end">' + (q > 0 ? '+' : '') + q.toFixed(1) + '</text>'; });
+    steps.forEach(function (s) { o += '<text x="' + X(s) + '" y="' + (Y0 + 28) + '" class="cfmu" text-anchor="middle">' + s + '</text>'; });
+    o += '<text x="540" y="' + (Y0 + 56) + __L('" class="cfs" text-anchor="middle">스텝 (Δt 0.25 fs · 2,000스텝 = 0.5 ps) · 종류별 평균 전하 e</text>','" class="cfs" text-anchor="middle">Step (Δt 0.25 fs · 2,000 steps = 0.5 ps) · mean charge by species e</text>');
+    keys.forEach(function (k, i) { var d = ''; for (var j = 0; j <= fi; j++) d += (j ? 'L' : 'M') + X(steps[j]).toFixed(1) + ' ' + Y(Q[k][j]).toFixed(1); o += '<path d="' + d + '" fill="none" stroke="' + cols[i] + '" stroke-width="4"/>'; for (j = 0; j <= fi; j++) o += '<circle cx="' + X(steps[j]).toFixed(1) + '" cy="' + Y(Q[k][j]).toFixed(1) + '" r="5" fill="' + cols[i] + '"/>'; if (FIX[k]) o += '<line x1="' + X0 + '" y1="' + Y(FIX[k][0]) + '" x2="' + X1 + '" y2="' + Y(FIX[k][0]) + '" stroke="' + cols[i] + '" stroke-width="2" stroke-dasharray="8 6" opacity=".6"/><text x="' + (X1 - 6) + '" y="' + (Y(FIX[k][0]) - 6) + '" class="cfmu" text-anchor="end" fill="' + cols[i] + __L('">고정 ','">Fixed ') + FIX[k][1] + '</text>'; });
+    o += __L('<rect x="1050" y="40" width="510" height="360" rx="16" fill="#F6F0E7"/><text x="1070" y="76" class="cfh" font-size="21">스텝 ','<rect x="1050" y="40" width="510" height="360" rx="16" fill="#F6F0E7"/><text x="1070" y="76" class="cfh" font-size="21">Step ') + steps[fi] + __L(' · 평균 전하 (전하 평형)</text>',' · mean charge (charge equilibration)</text>');
+    keys.forEach(function (k, i) { var y = 118 + i * 46; o += '<circle cx="1084" cy="' + (y - 7) + '" r="8" fill="' + cols[i] + '"/><text x="1104" y="' + y + '" class="cfs">' + (KLAB[k] || k) + '</text><text x="1540" y="' + y + '" class="cfm" text-anchor="end">' + (Q[k][fi] > 0 ? '+' : '') + Q[k][fi].toFixed(3) + '</text>'; });
+    o += __L('<text x="1070" y="356" class="cfmu">점선 = 고전 힘장 고정 전하 · 실선은 스텝마다 움직인다</text><text x="1070" y="384" class="cfmu">한계: 전하 재분배만 · 전자 이동 · pH 미표현</text></svg>','<text x="1070" y="356" class="cfmu">Dashed = classical-force-field fixed charge · solid moves every step</text><text x="1070" y="384" class="cfmu">Limit: charge redistribution only · electron transfer · pH not represented</text></svg>');
+    root.innerHTML = o; RAF(f);
+  }
+  RAF(f);
+};
+
+/* ===== 17장: C-S-H 층상 모델 쌓기 (4단계 · csh_layer_model.py 값) ===== */
+EMB["cshstack"] = function (root, RAF) {
+  var W = 1588, H = 560, t0 = CLK();
+  function tetra(x, y, up, col, op) { return '<path d="M' + (x - 22) + ' ' + y + ' L' + (x + 22) + ' ' + y + ' L' + x + ' ' + (up ? y - 36 : y + 36) + ' Z" fill="' + col + '" opacity="' + op + '" stroke="#FFFDF9" stroke-width="2"/>'; }
+  function f(now) {
+    var st = stepOf(root), t = st ? (st - 1) * 3 + 2.9 : ((now - t0) / 1000) % 12, k = Math.floor(t / 3), u = ez((t % 3) / 3), o = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cfig"><rect x="0" y="0" width="' + W + '" height="' + H + '" rx="18" fill="#FFFFFF" stroke="#E2D8CA" stroke-width="2"/>';
+    var L = 60, R = 1000, mid = 290;
+    /* 두 층(위 · 아래)을 보여 층간을 드러낸다 */
+    [mid - 150, mid + 150].forEach(function (cy, li) {
+      var op = li === 0 ? 0.55 : 1;
+      /* ① Ca–O 주 층 */
+      var a1 = k > 0 ? 1 : u; o += '<rect x="' + L + '" y="' + (cy - 18) + '" width="' + ((R - L) * a1).toFixed(0) + '" height="36" rx="8" fill="#6E655C" opacity="' + (0.25 * op) + '"/>';
+      for (var i = 0; i < 7; i++) { if (i / 7 < a1) o += '<circle cx="' + (L + 70 + i * 140) + '" cy="' + cy + '" r="16" fill="#6E655C" opacity="' + op + '"/>'; }
+      /* ② 실리케이트 사슬 (위 · 아래) · 쌍 사면체 2 + 가교 1 반복 */
+      if (k >= 1) { var a2 = k > 1 ? 1 : u, rem = k >= 3 ? u : 0; for (var r = 0; r < 4; r++) { var bx = L + 40 + r * 240; if ((r + 0.5) / 4 > a2) continue; [1, -1].forEach(function (s) { var yy = cy + s * 44; o += tetra(bx + 30, yy, s < 0, '#4F7FB0', op) + tetra(bx + 90, yy, s < 0, '#4F7FB0', op) + tetra(bx + 150, yy + (s < 0 ? -30 : 30), s < 0, '#E37F1A', op * (1 - rem)); }); } }
+    });
+    /* ③ 층간 물 · Ca */
+    if (k >= 2) { var a3 = k > 2 ? 1 : u, extra = k >= 3 ? u : 0; var nW = Math.round(12 * a3 * (1 - 0.3 * extra)), nCa = Math.round(5 * a3 + 9 * extra); for (var w = 0; w < nW; w++) { var wx = L + 90 + w * 76, wy = mid + ((w % 2) ? -26 : 26); o += '<circle cx="' + wx + '" cy="' + wy + '" r="10" fill="#7FB3D9"/>'; } for (var c = 0; c < nCa; c++) { var cx = L + 130 + (c * 61) % (R - L - 160), cyy = mid + (c % 2 ? 0 : 2); o += '<circle cx="' + cx + '" cy="' + cyy + '" r="12" fill="#C8610C"/>'; } }
+    o += '<text x="' + L + __L('" y="36" class="cfh" font-size="20">결정 셀 안의 층 2개 · 층간격 14 Å(토버모라이트)</text>','" y="36" class="cfh" font-size="20">2 layers in the crystal cell · layer spacing 14 Å (tobermorite)</text>');
+    if (k >= 3) o += '<text x="' + (R - 10) + __L('" y="36" class="cfh" text-anchor="end" fill="#C8610C" font-size="20">가교 사면체 제거 ','" y="36" class="cfh" text-anchor="end" fill="#C8610C" font-size="20">Bridging tetrahedra removed ') + Math.round(8 * u) + __L(' / 8 · 층간 Ca +',' / 8 · interlayer Ca +') + Math.round(9 * u) + '</text>';
+    /* 오른쪽 카드 */
+    var card = [[__L('① Ca–O 주 층','① Ca–O main layer'), __L('Ca 7 (반복 단위 4) · 산소와 함께 판 구성 · 모든 C-S-H 모델의 뼈대','Ca 7 (4 repeat units) · plate formed with oxygen · backbone of every C-S-H model')], [__L('② 실리케이트 사슬','② Silicate chains'), __L('드라이어케텐: 쌍 사면체 2(파랑) + 가교 사면체 1(주황) 반복 · 위아래 2줄 · Si 24','Dreierketten: repeating 2 paired tetrahedra (blue) + 1 bridging tetrahedron (orange) · 2 rows top and bottom · Si 24')], [__L('③ 층간 물 · Ca','③ Interlayer water · Ca'), __L('물 24 (H₂O/Si 2) · 층간 Ca 5 · 층간격 14 Å · 역학 거동의 핵심 변수','Water 24 (H₂O/Si 2) · interlayer Ca 5 · layer spacing 14 Å · key variables of mechanical behavior')], ['④ Ca/Si 0.83 → 1.7', __L('가교 사면체 8 → 0 (사슬 12 → 2.1 이량체) · 층간 Ca 5 → 14 · 물 24 → 17 · C-S-H 평균 조성','Bridging tetrahedra 8 → 0 (chain 12 → 2.1 dimer) · interlayer Ca 5 → 14 · water 24 → 17 · C-S-H average composition')]][k];
+    var cs = k < 3 ? 0.833 : 0.833 + (1.706 - 0.833) * u, si = k < 3 ? 24 : Math.round(24 - 8 * u);
+    o += '<rect x="1060" y="60" width="500" height="440" rx="16" fill="#F6F0E7"/><text x="1084" y="104" class="cfh" font-size="22">' + card[0] + '</text>';
+    var words = card[1].split(' · '), yy = 146; words.forEach(function (ww) { o += '<text x="1084" y="' + yy + '" class="cfs">' + ww + '</text>'; yy += 34; });
+    o += __L('<g class="cfmu"><circle cx="1094" cy="284" r="9" fill="#6E655C"/><text x="1110" y="290">주 층 Ca</text><circle cx="1214" cy="284" r="9" fill="#C8610C"/><text x="1230" y="290">층간 Ca</text><circle cx="1334" cy="284" r="9" fill="#7FB3D9"/><text x="1350" y="290">층간 물</text>','<g class="cfmu"><circle cx="1094" cy="284" r="9" fill="#6E655C"/><text x="1110" y="290">Main-layer Ca</text><circle cx="1214" cy="284" r="9" fill="#C8610C"/><text x="1230" y="290">Interlayer Ca</text><circle cx="1334" cy="284" r="9" fill="#7FB3D9"/><text x="1350" y="290">Interlayer water</text>') + __L('<path d="M1092 318 L1116 318 L1104 300 Z" fill="#4F7FB0"/><text x="1124" y="316">쌍 사면체</text><path d="M1232 318 L1256 318 L1244 300 Z" fill="#E37F1A"/><text x="1264" y="316">가교 사면체</text></g>','<path d="M1092 318 L1116 318 L1104 300 Z" fill="#4F7FB0"/><text x="1124" y="316">Paired tetrahedron</text><path d="M1232 318 L1256 318 L1244 300 Z" fill="#E37F1A"/><text x="1264" y="316">Bridging tetrahedron</text></g>');
+    o += '<rect x="1084" y="330" width="452" height="140" rx="12" fill="#FFFFFF" stroke="#E2D8CA"/><text x="1104" y="366" class="cfmu">Ca/Si</text><text x="1310" y="372" class="cfh" text-anchor="middle" font-size="40" fill="#C8610C">' + cs.toFixed(2) + __L('</text><text x="1104" y="420" class="cfmu">Si 사면체 ','</text><text x="1104" y="420" class="cfmu">Si tetrahedra ') + si + __L(' · 가교 ',' · bridging ') + (k < 3 ? 8 : Math.round(8 - 8 * u)) + __L(' · 층간 Ca ',' · interlayer Ca ') + (k < 2 ? 0 : (k < 3 ? Math.round(5 * u) : Math.round(5 + 9 * u))) + __L('</text><text x="1104" y="452" class="cfmu">구성 단위 수 모델 · 결정 좌표 아님</text>','</text><text x="1104" y="452" class="cfmu">Building-unit-count model · not crystal coordinates</text>');
+    o += '</svg>'; root.innerHTML = o; RAF(f);
+  }
+  RAF(f);
+};
+
+/* ===== 7장 조작형: 수화 화학량론 계산기 (clinker_phases.py 와 같은 식) ===== */
+(function () {
+  var root = document.getElementById('sim-hyd'); if (!root) return;
+  var svg = root.querySelector('svg'), M = { C: 56.077, S: 60.084, A: 101.961, F: 159.688, SO3: 80.063, H: 18.015 };
+  function mm(o) { var s = 0; for (var k in o) s += M[k] * o[k]; return s; }
+  var MM = { C3S: mm({ C: 3, S: 1 }), C2S: mm({ C: 2, S: 1 }), C3A: mm({ C: 3, A: 1 }), C4AF: mm({ C: 4, A: 1, F: 1 }), CSH2: mm({ C: 1, SO3: 1, H: 2 }), CSH: mm({ C: 3, S: 2, H: 3 }), CH: mm({ C: 1, H: 1 }), AFt: mm({ C: 6, A: 1, SO3: 3, H: 32 }), C3AH6: mm({ C: 3, A: 1, H: 6 }), C3FH6: mm({ C: 3, F: 1, H: 6 }), H: M.H };
+  var st = { c3s: 55, c2s: 18, c3a: 10, c4af: 8 };
+  function calc() {
+    var n = { c3s: st.c3s / MM.C3S, c2s: st.c2s / MM.C2S, c3a: st.c3a / MM.C3A, c4af: st.c4af / MM.C4AF };
+    var csh = (n.c3s + n.c2s) / 2 * MM.CSH, chm = 1.5 * n.c3s + 0.5 * n.c2s, chu = 2 * n.c4af, ch = (chm - chu) * MM.CH, aft = n.c3a * MM.AFt, hyd = n.c4af * (MM.C3AH6 + MM.C3FH6), gyp = 3 * n.c3a * MM.CSH2, water = (3 * n.c3s + 2 * n.c2s + 26 * n.c3a + 10 * n.c4af) * MM.H;
+    return { csh: csh, ch: ch, aft: aft, hyd: hyd, gyp: gyp, water: water };
+  }
+  function draw() {
+    var r = calc(), sum = st.c3s + st.c2s + st.c3a + st.c4af, o = '', rows = [['C-S-H (C₃S₂H₃)', r.csh, '#C8610C'], [__L('CH 순생성','CH net production'), r.ch, '#4F7FB0'], [__L('에트린자이트','Ettringite'), r.aft, '#E37F1A'], ['C₃AH₆ + C₃FH₆', r.hyd, '#6E655C'], [__L('소요 석고','Gypsum required'), r.gyp, '#9AA5B1'], [__L('결합수 H₂O','Bound water H₂O'), r.water, '#2E8B57']];
+    rows.forEach(function (row, i) { var y = 20 + i * 50, w = Math.max(0, row[1]) * 8; o += '<text x="20" y="' + (y + 26) + '" class="cfs">' + row[0] + '</text><rect x="260" y="' + y + '" width="' + Math.min(820, w).toFixed(1) + '" height="36" rx="8" fill="' + row[2] + '"/><text x="' + (270 + Math.min(820, w)).toFixed(1) + '" y="' + (y + 26) + '" class="cfm">' + row[1].toFixed(1) + ' g</text>'; });
+    svg.innerHTML = o;
+    root.querySelector('[data-o=ratio]').textContent = (r.water / 100).toFixed(3); root.querySelector('[data-o=gyp]').textContent = r.gyp.toFixed(1) + ' g'; root.querySelector('[data-o=ch]').textContent = r.ch.toFixed(1) + ' g'; root.querySelector('[data-o=sum]').textContent = sum + ' % (' + (100 - sum) + __L(' % 불활성)',' % inert)');
+  }
+  root.querySelectorAll('input[type=range]').forEach(function (inp) { inp.addEventListener('input', function () { st[inp.dataset.k] = +inp.value; root.querySelector('[data-o=' + inp.dataset.k + ']').textContent = inp.value; draw(); }); });
+  function set(o) { for (var k in o) { st[k] = o[k]; root.querySelector('input[data-k=' + k + ']').value = o[k]; root.querySelector('[data-o=' + k + ']').textContent = o[k]; } draw(); }
+  root.querySelector('[data-act=A]').onclick = function () { set({ c3s: 55, c2s: 18, c3a: 10, c4af: 8 }); };
+  root.querySelector('[data-act=B]').onclick = function () { set({ c3s: 30, c2s: 45, c3a: 4, c4af: 12 }); };
+  draw();
+})();
+</script>
+</body>
+</html>

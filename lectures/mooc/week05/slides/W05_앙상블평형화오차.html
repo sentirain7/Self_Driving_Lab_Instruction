@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="ko" data-v="3">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>W05 앙상블 · 평형화 · 오차 · 조절기 · 평형 판정 · 블록 평균 · 실패 진단</title>
+<link rel="stylesheet" href="../../common/deck.css">
+</head>
+<body>
+
+<!-- 1 표지 -->
+<section class="slide v3 cover">
+<div class="stop">
+<div class="ribbon"></div>
+<div class="cover-txt">
+<p class="eb a" style="--d:0"><span class="ko" data-i>건설소재 역설계 도구 개발을 위한 AI와 분자동역학 활용 · WEEK 05 · 모듈 M1 MD 기초 · 차시 5-1 ~ 5-3 · 50분</span><span class="en" data-i>AI and Molecular Dynamics for Inverse Design of Construction Materials · WEEK 05 · Module M1 MD basics · Sessions 5-1 ~ 5-3 · 50 min</span></p>
+<h1 class="cover-h a" style="--d:1"><span class="ko" data-i>앙상블 · 평형화 · 오차</span><span class="en" data-i>Ensembles · equilibration · error</span></h1>
+<p class="cover-sub a" style="--d:2"><span class="ko" data-i>NVE · NVT · NPT · 조절기 · 평형 판정 · 블록 평균과 유효 표본 수 · 실패 진단</span><span class="en" data-i>NVE · NVT · NPT · thermostats · equilibrium test · block averaging and effective sample size · failure diagnosis</span></p>
+<p class="who a" style="--d:3"><span class="ko" data-i><b>윤태영</b> 연구위원 · 한국건설기술연구원 도로교통연구본부 · 과학기술연합대학원대학교(UST) 교수</span><span class="en" data-i><b>Taeyoung Yun</b> Senior Research Fellow · Department of Highway & Transportation Research, Korea Institute of Civil Engineering and Building Technology (KICT) · Professor, University of Science and Technology (UST)</span></p>
+<div class="rel a" style="--d:4;justify-content:flex-start"><span><span class="ko" data-i>준비물 · 터미널(mdai) · Claude Code</span><span class="en" data-i>Needed · terminal (mdai) · Claude Code</span></span><span><span class="ko" data-i>선수 지식 · 온도 정의식 · 시간 평균</span><span class="en" data-i>Prerequisites · temperature definition · time average</span></span><span>W03 lj_energy.csv</span></div>
+</div>
+<div class="cover-fig"><div class="emb" data-emb="ens3c" data-dur="12"></div></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 2 오늘 만들 것 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>오늘 만들 것 · 3차시 · 50분</span><span class="en" data-i>What we build today · 3 sessions · 50 min</span></p>
+<div class="hrow"><span class="hico" data-ico="package-check"></span><h2 class="h"><span class="ko" data-i>오늘의 완성물 2개: 조절기 3종 온도 요동 표 · 평형 판정 · 블록 평균 보고서</span><span class="en" data-i>2 deliverables today: table of 3 thermostat temperature fluctuations · equilibrium test · block-average report</span></h2></div>
+<p class="sub"><span class="ko" data-i>재료 = W03 의 온도 시계열 1,001점(없으면 <b>data/T_series_week03.csv</b>) · 노트북 ▶ 2번 · 프롬프트 2개</span><span class="en" data-i>Material = W03 temperature series, 1,001 points (else <b>data/T_series_week03.csv</b>) · notebook ▶ #2 · 2 prompts</span></p>
+<div class="bd today w05-today">
+<div class="goal">
+<div class="it white a" style="--d:1">
+<div class="ih"><span class="icb" data-ico="thermometer"></span><div><p class="k"><span class="ko" data-i>완성물 ①</span><span class="en" data-i>Deliverable ①</span></p><h4><span class="ko" data-i>조절기 3종 온도 요동 · thermostat_sigma.csv</span><span class="en" data-i>Temperature fluctuation of 3 thermostats · thermostat_sigma.csv</span></h4></div></div>
+<div class="bars">
+<div class="bar"><div class="l"><span class="ko" data-i>즉시 맞춤<small>rescale</small></span><span class="en" data-i>Instant fit<small>rescale</small></span></div><div class="b mt" style="width:6px"></div><div class="v nosum">0 K</div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>빠른 당김<small>Berendsen · 100 fs</small></span><span class="en" data-i>Fast pull<small>Berendsen · 100 fs</small></span></div><div class="b bl" style="width:132px"></div><div class="v nosum">8.8 K</div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>마찰 + 무작위힘<small>Langevin</small></span><span class="en" data-i>Friction + random force<small>Langevin</small></span></div><div class="b" style="width:442px"></div><div class="v nosum">29.5 K</div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>자연 요동 기대<small>정규 앙상블</small></span><span class="en" data-i>Natural fluctuation expected<small>canonical ensemble</small></span></div><div class="b gr" style="width:459px"></div><div class="v nosum">30.6 K</div></div>
+</div>
+<p><span class="ko" data-i>요동 = 기대값일 때만 통계 성립</span><span class="en" data-i>Statistics hold only if fluctuation = expected value</span></p>
+</div>
+<div class="it dark a" style="--d:2">
+<div class="ih"><span class="icb" data-ico="file-json"></span><div><p class="k"><span class="ko" data-i>완성물 ②</span><span class="en" data-i>Deliverable ②</span></p><h4>block_stats.json</h4></div></div>
+<p class="mono-line">{ "t_eq_step": 60, "mean_T": 212.2, "se_block": 2.30, "tau_c": 27.3, <b>"n_eff": 17.2</b> }</p>
+<p><span class="ko" data-i>1,001점 = 독립 표본 17개 · 보고값 212 ± 2 K</span><span class="en" data-i>1,001 points = 17 independent samples · reported value 212 ± 2 K</span></p>
+</div>
+</div>
+<div class="plan">
+<div class="lines">
+<div class="ln a" style="--d:1"><span class="nn">5-1</span><div><h4><span class="ko" data-i>앙상블과 조절기</span><span class="en" data-i>Ensembles and thermostats</span></h4><p><span class="ko" data-i>상자 3개 · 조절기 4종 · 조절 세기 · 압력</span><span class="en" data-i>3 boxes · 4 thermostats · coupling strength · pressure</span></p></div><span class="min"><span class="ko" data-i>18분</span><span class="en" data-i>18 min</span></span></div>
+<div class="ln a" style="--d:2"><span class="nn">5-2</span><div><h4><span class="ko" data-i>평형화와 통계 오차</span><span class="en" data-i>Equilibration and statistical error</span></h4><p><span class="ko" data-i>평형 판정 · 자기상관 · 블록 평균 · P5-1</span><span class="en" data-i>Equilibrium test · autocorrelation · block averaging · P5-1</span></p></div><span class="min"><span class="ko" data-i>15.5분</span><span class="en" data-i>15.5 min</span></span></div>
+<div class="ln a" style="--d:3"><span class="nn">5-3</span><div><h4><span class="ko" data-i>실패 진단과 실무 순서</span><span class="en" data-i>Failure diagnosis and practical workflow</span></h4><p><span class="ko" data-i>로그 4유형 · 시드 · 판정 없는 보고 · P5-2</span><span class="en" data-i>4 log types · seeds · no report without a test · P5-2</span></p></div><span class="min"><span class="ko" data-i>16.5분</span><span class="en" data-i>16.5 min</span></span></div>
+</div>
+<div class="foot a" style="--d:4"><span class="ko" data-i>준비물: <b>mdai · Claude Code</b> · 선수 지식 = 온도(W03) · 물성 = 시간 평균(W03) · 주기경계(W04)</span><span class="en" data-i>Needed: <b>mdai · Claude Code</b> · prerequisites = temperature (W03) · property = time average (W03) · periodic boundary (W04)</span></div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>계획서 50분 · 원본 03주차 3-3 · 3-4 · 수치 = week05/expected_output/thermostat_sigma.csv · block_stats.json</span><span class="en" data-i>Plan 50 min · original week-03 3-3 · 3-4 · values = week05/expected_output/thermostat_sigma.csv · block_stats.json</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 3 차시 5-1 -->
+<section class="slide v3 dark">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>차시 5-1 · 18분 · 영상 1편</span><span class="en" data-i>Session 5-1 · 18 min · 1 video</span></p>
+<div class="bd hub">
+<div class="hubc a" style="--d:0"><span class="hubic" data-ico="thermometer"></span><p class="hubk"><span class="ko" data-i>차시</span><span class="en" data-i>Session</span></p><p class="hubn">1</p><p class="hubt"><span class="ko" data-i>앙상블과 조절기</span><span class="en" data-i>Ensembles and thermostats</span></p><p class="hubs"><span class="ko" data-i>무엇을 고정하고, 어떻게 고정하는가</span><span class="en" data-i>What is fixed, and how</span></p></div>
+<div class="hubr">
+<div class="it dark a" style="--d:1"><div class="ih"><span class="icb" data-ico="package-check"></span><div><p class="k"><span class="ko" data-i>이 차시에서 만들 것</span><span class="en" data-i>What we build in this session</span></p><h4><span class="ko" data-i>조절기별 온도 요동 비교 그림</span><span class="en" data-i>Temperature-fluctuation comparison by thermostat</span></h4></div></div><p><span class="ko" data-i>같은 상자에 조절기 4종을 걸어 온도 요동 나란히 비교</span><span class="en" data-i>Put 4 thermostats on the same box and compare temperature fluctuations side by side</span></p></div>
+<div class="it dark a" style="--d:2"><div class="ih"><span class="icb" data-ico="map"></span><div><p class="k"><span class="ko" data-i>강좌 안의 위치</span><span class="en" data-i>Where this fits</span></p><h4><span class="ko" data-i>W03 한 스텝 순서 ⑥ 「속도 재조정」의 내용</span><span class="en" data-i>Content of W03 step order ⑥ "velocity rescaling"</span></h4></div></div><p><span class="ko" data-i>목적 → 앙상블 → 조절기 종류 · 조절 세기 → 2차시 평형 판정</span><span class="en" data-i>Purpose → ensemble → thermostat type · coupling strength → 2nd session: equilibrium test</span></p></div>
+</div>
+</div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 4 ANIM 상자 3개 -->
+<section class="slide v3" data-src="03주차#21,01주차#17">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>5-1 · 무엇</span><span class="en" data-i>5-1 · What</span></p>
+<div class="hrow"><span class="hico" data-ico="boxes"></span><h2 class="h"><span class="ko" data-i>앙상블 3종 = 고정량 3종: 밀폐 병 · 항온 수조 · 피스톤 실린더</span><span class="en" data-i>3 ensembles = 3 fixed quantities: sealed bottle · water bath · piston cylinder</span></h2></div>
+<p class="sub"><span class="ko" data-i>NVE = 밀폐 병(에너지 고정 · 적분 점검) · NVT = 항온 수조(온도 고정 · 수송 물성) · NPT = 피스톤 실린더(압력 고정 · 평형 밀도) · 아래 띠 중 <b>고정량 = 수평</b></span><span class="en" data-i>NVE = sealed bottle (E fixed · integration check) · NVT = water bath (T fixed · transport properties) · NPT = piston cylinder (P fixed · equilibrium density) · in the band below, <b>fixed quantity = flat</b></span></p>
+<div class="bd"><div class="emb" data-emb="ens3" data-dur="12" data-steps="3" data-labels="① NVE · 밀폐 병|② NVT · 항온 수조|③ NPT · 피스톤 실린더" data-labels-en="① NVE · sealed bottle|② NVT · water bath|③ NPT · piston cylinder"></div></div>
+<div class="stepslot"></div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 03주차 덱 #21 · 01주차 덱 #17 · 2D LJ 환산단위 · Berendsen τ<sub>T</sub> 0.5 τ · 실무 순서 = NPT 로 부피 → 그 부피에서 NVT 로 물성</span><span class="en" data-i>Original week-03 deck #21 · week-01 deck #17 · 2D LJ reduced units · Berendsen τ<sub>T</sub> 0.5 τ · practical order = NPT for volume → NVT at that volume for properties</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 5 SIM NVE ⇄ NVT -->
+<section class="slide v3" data-src="03주차#25">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>5-1 · 확인 · 조작형</span><span class="en" data-i>5-1 · Check · interactive</span></p>
+<div class="hrow"><span class="hico" data-ico="sliders-horizontal"></span><h2 class="h"><span class="ko" data-i>2D 상자 NVE ⇄ NVT: 에너지 수평 ↔ 온도 고정 · 에너지 표류</span><span class="en" data-i>2D box NVE ⇄ NVT: flat energy ↔ fixed temperature · energy drift</span></h2></div>
+<p class="sub"><span class="ko" data-i>NVE 의 E 수평 = 적분 정상 · NVT 로 바꾸면 ⑥ 속도 재조정이 켜져 온도는 목표에 붙고 E 는 열욕과 교환 → 표류(정상)</span><span class="en" data-i>NVE: flat E = integration OK · switch to NVT → step ⑥ velocity rescaling turns on, T locks to target, E exchanges with bath → drift (normal)</span></p>
+<div class="bd">
+<div class="sim" id="sim-ens">
+<div class="ctl">
+<label><span class="ko" data-i><b>원자 수 N <output data-o="N">4</output></b></span><span class="en" data-i><b>Atoms N <output data-o="N">4</output></b></span><input type="range" min="2" max="8" value="4" step="1" data-k="N"></label>
+<label><span class="ko" data-i><b>셀 한 변 L (σ) <output data-o="L">5</output></b></span><span class="en" data-i><b>Cell side L (σ) <output data-o="L">5</output></b></span><input type="range" min="5" max="14" value="5" step="0.5" data-k="L"></label>
+<label><span class="ko" data-i><b>초기 · 목표 온도 T₀ <output data-o="T0">0.6</output></b></span><span class="en" data-i><b>Initial · target temperature T₀ <output data-o="T0">0.6</output></b></span><input type="range" min="0.1" max="2" value="0.6" step="0.1" data-k="T0"></label>
+<button type="button" data-act="ens"><span class="ko" data-i>NVE ⇄ NVT 전환</span><span class="en" data-i>Switch NVE ⇄ NVT</span></button>
+<button type="button" class="alt" data-act="reset"><span class="ko" data-i>재시작 (NVE · N 4 · L 5 · T₀ 0.6)</span><span class="en" data-i>Restart (NVE · N 4 · L 5 · T₀ 0.6)</span></button>
+</div>
+<div class="view"><svg viewBox="0 0 1200 470" aria-label="2D LJ 셀과 T · E · P 파형"></svg>
+<div class="kpi"><div><span class="ko" data-i>앙상블 <b data-o="ens">NVE</b></span><span class="en" data-i>Ensemble <b data-o="ens">NVE</b></span></div><div>T <b data-o="T"> · </b></div><div>E = K + U <b data-o="E"> · </b></div><div>P <b data-o="P"> · </b></div><div>λ (NVT) <b data-o="lam"> · </b></div></div></div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 03주차 덱 #25 · Δt 0.005 τ · r_c 2.5σ · Berendsen τ_T 0.5 τ · 같은 계산: week05/live/ensemble_2d.ipynb</span><span class="en" data-i>Original week-03 deck #25 · Δt 0.005 τ · r_c 2.5σ · Berendsen τ_T 0.5 τ · same calculation: week05/live/ensemble_2d.ipynb</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 6 FIG 조절기 인수 -->
+<section class="slide v3" data-src="03주차#22">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>5-1 · 어떻게</span><span class="en" data-i>5-1 · How</span></p>
+<div class="hrow"><span class="hico" data-ico="settings"></span><h2 class="h"><span class="ko" data-i>조절기 인수 2개: 온도 조절 간격 · 압력 조절 간격</span><span class="en" data-i>2 thermostat arguments: temperature coupling interval · pressure coupling interval</span></h2></div>
+<p class="sub"><span class="ko" data-i>온도는 100 스텝에 한 번 꼴로 맞춤 · 압력은 그보다 10배 느리게 · 조절기 = 실제 열욕이 아닌 <b>계산 장치</b></span><span class="en" data-i>Temperature adjusted about once per 100 steps · pressure 10x slower · thermostat = a <b>computational device</b>, not a real heat bath</span></p>
+<div class="bd">
+<div class="row">
+<div class="col" style="flex:1">
+<pre class="code"><span class="k">fix</span> 1 all nvt temp 298 298 <span class="o">100</span>
+<span class="k">fix</span> 2 all npt temp 298 298 <span class="o">100</span> &amp;
+          iso 1.0 1.0 <span class="o">1000</span></pre>
+<table class="t"><thead><tr><th><span class="ko" data-i>인수</span><span class="en" data-i>Argument</span></th><th><span class="ko" data-i>뜻</span><span class="en" data-i>Meaning</span></th></tr></thead><tbody>
+<tr><td class="mono">temp 298 298</td><td><span class="ko" data-i>시작 · 끝 목표 온도 (K)</span><span class="en" data-i>Start · end target temperature (K)</span></td></tr>
+<tr class="hl"><td class="mono">100</td><td><span class="ko" data-i>온도 조절 간격 T_damp (fs) · 시간 간격의 약 100배</span><span class="en" data-i>Temperature coupling interval T_damp (fs) · approx. 100x the timestep</span></td></tr>
+<tr><td class="mono">iso 1.0 1.0</td><td><span class="ko" data-i>등방 압력 시작 · 끝 (atm)</span><span class="en" data-i>Isotropic pressure start · end (atm)</span></td></tr>
+<tr class="hl"><td class="mono">1000</td><td><span class="ko" data-i>압력 조절 간격 P_damp (fs) · 온도 쪽의 약 10배</span><span class="en" data-i>Pressure coupling interval P_damp (fs) · approx. 10x the temperature one</span></td></tr></tbody></table>
+</div>
+<div class="col" style="width:640px;flex:none">
+<div class="it a" style="--d:1"><div class="ih"><span class="icb" data-ico="gauge"></span><div><h4><span class="ko" data-i>온도 간격 짧음 → 왜곡 · 김 → 미수렴</span><span class="en" data-i>Short T interval → distortion · long → no convergence</span></h4></div></div><p><span class="ko" data-i>매 스텝 강한 당김 → 동역학 왜곡 · 너무 약함 → 온도 미수렴 (8장)</span><span class="en" data-i>Strong pull every step → distorted dynamics · too weak → temperature not converged (slide 8)</span></p></div>
+<div class="it a" style="--d:2"><div class="ih"><span class="icb" data-ico="box"></span><div><h4><span class="ko" data-i>압력 간격: 부피 출렁임 → 늘림</span><span class="en" data-i>Pressure interval: volume oscillates → lengthen</span></h4></div></div><p><span class="ko" data-i>압력 순간값 요동 큼 → 셀 출렁임 시 감쇠 시간 증가</span><span class="en" data-i>Large instantaneous pressure fluctuation → raise damping time when cell oscillates</span></p></div>
+<div class="it dark a" style="--d:3"><div class="ih"><span class="icb" data-ico="triangle-alert"></span><div><h4><span class="ko" data-i>수송 물성은 NVE 또는 약한 조절에서</span><span class="en" data-i>Transport properties: NVE or weak coupling</span></h4></div></div><p><span class="ko" data-i>점도 · 확산 = 조절기의 동역학 간섭 시 값 변화 (W09)</span><span class="en" data-i>Viscosity · diffusion = values change when thermostat disturbs dynamics (W09)</span></p></div>
+</div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 03주차 덱 #22 · LAMMPS 명령은 W06 에서 직접 작성</span><span class="en" data-i>Original week-03 deck #22 · write LAMMPS commands yourself in W06</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 7 ANIM 조절기 4종 -->
+<section class="slide v3" data-src="03주차#23">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>5-1 · 어떻게</span><span class="en" data-i>5-1 · How</span></p>
+<div class="hrow"><span class="hico" data-ico="activity"></span><h2 class="h"><span class="ko" data-i>조절기 4종: 평형화 = 강하게 · 생산 = 자연스럽게</span><span class="en" data-i>4 thermostats: equilibrate strongly · produce naturally</span></h2></div>
+<p class="sub"><span class="ko" data-i>평형화 = 강한 조절기(즉시 맞춤 · 빠른 당김)로 빨리 · 생산 = 자연 요동 조절기(Nosé–Hoover) 또는 NVE · 요동 = 기대값일 때만 통계 성립</span><span class="en" data-i>Equilibration = strong thermostat (instant fit · fast pull) for speed · production = natural-fluctuation thermostat (Nosé–Hoover) or NVE · statistics hold only if fluctuation = expected value</span></p>
+<div class="bd"><div class="emb" data-emb="thermo4" data-dur="14" data-steps="4" data-labels="① 즉시 맞춤|② 빠른 당김|③ 자연 요동|④ 마찰 + 무작위힘" data-labels-en="① Instant fit|② Fast pull|③ Natural fluctuation|④ Friction + random force"></div></div>
+<div class="stepslot"></div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 03주차 덱 #23 · 2D LJ N 8 · L 7σ · T 1.5 → 0.6 · LAMMPS fix nvt(Nosé–Hoover) · temp/berendsen · langevin · 실제 64원자 수치 = 2장</span><span class="en" data-i>Original week-03 deck #23 · 2D LJ N 8 · L 7σ · T 1.5 → 0.6 · LAMMPS fix nvt (Nosé–Hoover) · temp/berendsen · langevin · actual 64-atom values = slide 2</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 8 TWEAK τT -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>5-1 · 바꿔 보기</span><span class="en" data-i>5-1 · Try it</span></p>
+<div class="hrow"><span class="hico" data-ico="git-compare"></span><h2 class="h"><span class="ko" data-i>조절기 세기 비교: 세게 걸면 흔들림 소멸 · 생산 계산은 약하게</span><span class="en" data-i>Thermostat strength: strong coupling kills fluctuation · production runs weak</span></h2></div>
+<p class="sub"><span class="ko" data-i>조절 간격 = 시간 간격 1배 → 한 스텝에 목표 온도(흔들림 0) · 100배 → 매 스텝 조금씩 · 흔들림 일부 복원 · 자연 요동 기대값에는 못 미침</span><span class="en" data-i>Coupling interval = 1x timestep → target temperature in one step (fluctuation 0) · 100x → small correction each step · part of fluctuation restored · still below natural expected value</span></p>
+<div class="bd">
+<div class="tweak">
+<div class="pane before a" style="--d:1"><h3><span class="tic" data-ico="minus"></span><span class="ko" data-i>전 · 조절 간격 = 시간 간격 (사실상 즉시 맞춤)</span><span class="en" data-i>Before · coupling interval = timestep (effectively instant fit)</span></h3>
+<div class="figw white w05-tw" id="w05-tw1"></div>
+<div class="n md nosum" id="w05-tw1n"><span class="ko" data-i>흔들림 폭 비율 ·</span><span class="en" data-i>Fluctuation width ratio ·</span></div>
+<p class="cap"><span class="ko" data-i>한 스텝에 T₀ 도달 · 요동 0 · 평형화 전용 · 동역학 신뢰 불가</span><span class="en" data-i>T₀ reached in one step · fluctuation 0 · equilibration only · dynamics unreliable</span></p></div>
+<div class="pane after a" style="--d:2"><h3><span class="tic" data-ico="plus"></span><span class="ko" data-i>후 · 조절 간격 = 시간 간격 × 100</span><span class="en" data-i>After · coupling interval = timestep × 100</span></h3>
+<div class="figw white w05-tw" id="w05-tw2"></div>
+<div class="n md nosum" id="w05-tw2n"><span class="ko" data-i>흔들림 폭 비율 ·</span><span class="en" data-i>Fluctuation width ratio ·</span></div>
+<p class="cap"><span class="ko" data-i>요동 잔존 · 기대 0.378 미만 → 생산 구간은 자연 요동 조절기</span><span class="en" data-i>Fluctuation remains · below expected 0.378 → use a natural-fluctuation thermostat for production</span></p></div>
+</div>
+<div class="check a" style="--d:3"><p><span class="ko" data-i>5장 조작형에서 NVT 로 바꾼 뒤 T 띠의 요동 폭을 눈으로 비교</span><span class="en" data-i>In the slide 5 interactive, switch to NVT and compare the T-band fluctuation width by eye</span></p><p><span class="ko" data-i>내 LAMMPS 입력의 온도 조절 간격이 시간 간격의 몇 배인지 확인 (W06)</span><span class="en" data-i>Check how many times the timestep your LAMMPS input's temperature coupling interval is (W06)</span></p></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>Berendsen 외 (1984) 식 (10) · 원본 03주차 덱 #23 · 같은 계산: week05/live/berendsen_tau.ipynb · 식과 기호표 = repo/week05/docs/ensemble_notes.md</span><span class="en" data-i>Berendsen et al. (1984) eq. (10) · original week-03 deck #23 · same calculation: week05/live/berendsen_tau.ipynb · equations and symbol table = repo/week05/docs/ensemble_notes.md</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 9 FIG 압력 -->
+<section class="slide v3" data-src="03주차#24">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>5-1 · 확인</span><span class="en" data-i>5-1 · Check</span></p>
+<div class="hrow"><span class="hico" data-ico="scale"></span><h2 class="h"><span class="ko" data-i>압력 순간값은 크게 흔들림 · 평형 판정은 부피 추세로</span><span class="en" data-i>Instantaneous pressure fluctuates strongly · test equilibrium by volume trend</span></h2></div>
+<p class="sub"><span class="ko" data-i>압력 = 벽을 두드리는 운동량 + 원자 사이 힘이 벽에 전달되는 몫(비리얼항 · virial) · 두 번째 몫이 요동의 주범</span><span class="en" data-i>Pressure = momentum hitting the wall + share of interatomic force transmitted to the wall (virial term) · the second share causes most of the fluctuation</span></p>
+<div class="bd">
+<div class="row">
+<div class="figw white fill"><svg viewBox="0 0 900 500" class="cfig">
+<rect x="60" y="60" width="380" height="380" fill="#FFFDF9" stroke="#F99D1C" stroke-width="3" stroke-dasharray="10 8"/>
+<g fill="#4F7FB0"><circle cx="140" cy="150" r="16"/><circle cx="300" cy="120" r="16"/><circle cx="220" cy="260" r="16"/><circle cx="360" cy="330" r="16"/><circle cx="130" cy="360" r="16"/></g>
+<g stroke="#2E8B57" stroke-width="4" stroke-linecap="round"><line x1="140" y1="150" x2="90" y2="110"/><line x1="300" y1="120" x2="340" y2="80"/><line x1="130" y1="360" x2="80" y2="400"/><line x1="360" y1="330" x2="410" y2="360"/></g>
+<line class="flow" x1="220" y1="260" x2="300" y2="120" stroke="#D9534F" stroke-width="4" stroke-dasharray="10 8"/><line class="flow" x1="220" y1="260" x2="360" y2="330" stroke="#D9534F" stroke-width="4" stroke-dasharray="10 8"/>
+<text x="250" y="470" text-anchor="middle" class="cfs"><tspan class="ko" data-i>초록 = 벽을 향한 운동량 · 빨강 점선 = 원자 사이 힘</tspan><tspan class="en" data-i>Green = momentum toward wall · red dashed = interatomic force</tspan></text>
+<g transform="translate(500,70)">
+<text x="0" y="30" class="cfh" font-size="26"><tspan class="ko" data-i>압력 =</tspan><tspan class="en" data-i>Pressure =</tspan> <tspan fill="#2E8B57"><tspan class="ko" data-i>두드림</tspan><tspan class="en" data-i>Impact</tspan></tspan> + <tspan fill="#D9534F"><tspan class="ko" data-i>원자 사이 힘</tspan><tspan class="en" data-i>Interatomic force</tspan></tspan></text>
+<rect x="0" y="60" width="380" height="80" rx="12" fill="#E8F3EC"/><text x="20" y="92" class="cfh" fill="#2E8B57" font-size="22"><tspan class="ko" data-i>두드림 · 운동항</tspan><tspan class="en" data-i>Impact · kinetic term</tspan></text><text x="20" y="124" class="cfs"><tspan class="ko" data-i>온도와 같은 작은 요동</tspan><tspan class="en" data-i>Small fluctuation, like temperature</tspan></text>
+<rect x="0" y="156" width="380" height="80" rx="12" fill="#FBE3E1"/><text x="20" y="188" class="cfh" fill="#A83A32" font-size="22"><tspan class="ko" data-i>원자 사이 힘 · 비리얼항</tspan><tspan class="en" data-i>Interatomic force · virial term</tspan></text><text x="20" y="220" class="cfs"><tspan class="ko" data-i>순간값 요동 매우 큼</tspan><tspan class="en" data-i>Instantaneous value fluctuates very strongly</tspan></text>
+<rect x="0" y="260" width="380" height="150" rx="12" fill="#231F20"/><text x="20" y="300" class="cfw" font-size="22"><tspan class="ko" data-i>압력 순간값으로 판단 금지</tspan><tspan class="en" data-i>Never judge by instantaneous pressure</tspan></text><text x="20" y="336" class="cfw" font-size="19" opacity=".85"><tspan class="ko" data-i>평형 판정 = 부피 · 밀도의 추세</tspan><tspan class="en" data-i>Equilibrium test = trend of volume · density</tspan></text><text x="20" y="368" class="cfw" font-size="19" opacity=".85"><tspan class="ko" data-i>(2차시 · 12장)</tspan><tspan class="en" data-i>(2nd session · slide 12)</tspan></text>
+</g></svg></div>
+<div class="col" style="width:620px;flex:none">
+<table class="t"><thead><tr><th><span class="ko" data-i>셀 자유도</span><span class="en" data-i>Cell degrees of freedom</span></th><th><span class="ko" data-i>조절</span><span class="en" data-i>Control</span></th><th><span class="ko" data-i>용도</span><span class="en" data-i>Use</span></th></tr></thead><tbody>
+<tr class="hl"><td class="mono">iso</td><td><span class="ko" data-i>세 축 같은 비율</span><span class="en" data-i>Same ratio on all three axes</span></td><td><span class="ko" data-i>등방 벌크 계의 기본값</span><span class="en" data-i>Default for isotropic bulk systems</span></td></tr>
+<tr><td class="mono">aniso</td><td><span class="ko" data-i>축별 독립</span><span class="en" data-i>Independent per axis</span></td><td><span class="ko" data-i>계면 계의 두께 방향 단독 이완 (W08)</span><span class="en" data-i>Thickness-direction-only relaxation of interface systems (W08)</span></td></tr>
+<tr><td class="mono">tri</td><td><span class="ko" data-i>전단 성분까지</span><span class="en" data-i>Including shear components</span></td><td><span class="ko" data-i>결정 · 탄성 계수 계산</span><span class="en" data-i>Crystals · elastic constants</span></td></tr></tbody></table>
+<div class="foot a" style="--d:2"><span class="ko" data-i>NPT 의 평형 = <b>부피가 평탄</b>해지는 시점 · 압력 곡선은 평탄해 보이지 않는 것이 정상</span><span class="en" data-i>NPT equilibrium = point where <b>volume flattens</b> · a pressure curve that never looks flat is normal</span></div>
+</div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 03주차 덱 #24 · 압력 식 기호표 = repo/week05/docs/ensemble_notes.md</span><span class="en" data-i>Original week-03 deck #24 · pressure equation symbol table = repo/week05/docs/ensemble_notes.md</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 10 차시 5-2 -->
+<section class="slide v3 dark">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>차시 5-2 · 15.5분 · 영상 1편</span><span class="en" data-i>Session 5-2 · 15.5 min · 1 video</span></p>
+<div class="bd hub">
+<div class="hubc a" style="--d:0"><span class="hubic" data-ico="line-chart"></span><p class="hubk"><span class="ko" data-i>차시</span><span class="en" data-i>Session</span></p><p class="hubn">2</p><p class="hubt"><span class="ko" data-i>평형화와 통계 오차</span><span class="en" data-i>Equilibration and statistical error</span></p><p class="hubs"><span class="ko" data-i>어디서부터 평균하고, 오차는 얼마인가</span><span class="en" data-i>From where to average, and how large is the error</span></p></div>
+<div class="hubr">
+<div class="it dark a" style="--d:1"><div class="ih"><span class="icb" data-ico="package-check"></span><div><p class="k"><span class="ko" data-i>이 차시에서 만들 것</span><span class="en" data-i>What we build in this session</span></p><h4><span class="ko" data-i>block_stats.json · 평형 시점 · 블록 SE · 유효 표본 수 (P5-1)</span><span class="en" data-i>block_stats.json · equilibrium time · block SE · effective sample size (P5-1)</span></h4></div></div><p><span class="ko" data-i>W03 온도 시계열 1,001점 → 평균 ± 오차 한 줄</span><span class="en" data-i>W03 temperature series, 1,001 points → mean ± error in one line</span></p></div>
+<div class="it dark a" style="--d:2"><div class="ih"><span class="icb" data-ico="map"></span><div><p class="k"><span class="ko" data-i>강좌 안의 위치</span><span class="en" data-i>Where this fits</span></p><h4><span class="ko" data-i>「물성 = 시간 평균」의 시작점과 오차 막대</span><span class="en" data-i>Start of "property = time average" and its error bar</span></h4></div></div><p><span class="ko" data-i>평형 시점 → 상관 시간 → 블록 평균 · 유효 표본 수 → W09 보고값 = 평균 ± SE</span><span class="en" data-i>Equilibrium time → correlation time → block average · effective sample size → W09 reported value = mean ± SE</span></p></div>
+</div>
+</div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 11 DEF 6 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>용어 정의</span><span class="en" data-i>Key terms</span></p>
+<div class="hrow"><span class="hico" data-ico="book-marked"></span><h2 class="h"><span class="ko" data-i>새 용어 6: 앙상블 · 조절기 · 평형화 · 표준오차 · 상관 시간 · 유효 표본 수</span><span class="en" data-i>6 new terms: ensemble · thermostat · equilibration · standard error · correlation time · effective sample size</span></h2></div>
+<p class="sub"><span class="ko" data-i>영어 병기 · 한 줄 정의 · 다시 나오는 곳: W06 · W09 · W14</span><span class="en" data-i>English given · one-line definition · where it returns: W06 · W09 · W14</span></p>
+<div class="bd">
+<div class="defs icon w05-def6">
+<div class="defcard icon a" style="--d:1"><span class="lic" data-ico="boxes"></span><p class="term"><span class="ko" data-i>앙상블<em>ensemble</em></span><span class="en" data-i>Ensemble<em>ensemble</em></span></p><p class="def"><span class="ko" data-i>같은 거시 조건의 미시 상태 모음 · 고정량이 이름(NVE · NVT · NPT)</span><span class="en" data-i>Set of microstates under the same macroscopic condition · fixed quantities name it (NVE · NVT · NPT)</span></p><p class="again">W09</p></div>
+<div class="defcard icon a" style="--d:1"><span class="lic" data-ico="thermometer"></span><p class="term"><span class="ko" data-i>조절기<em>thermostat · barostat</em></span><span class="en" data-i>Thermostat<em>thermostat · barostat</em></span></p><p class="def"><span class="ko" data-i>온도(압력)를 목표에 맞추려고 매 스텝 속도(셀)를 조정하는 수학적 장치</span><span class="en" data-i>Mathematical device that adjusts velocities (cell) every step to hold temperature (pressure) at target</span></p><p class="again">W06 fix nvt · npt</p></div>
+<div class="defcard icon a" style="--d:2"><span class="lic" data-ico="trending-up"></span><p class="term"><span class="ko" data-i>평형화<em>equilibration</em></span><span class="en" data-i>Equilibration<em>equilibration</em></span></p><p class="def"><span class="ko" data-i>초기 배치의 기억이 사라져 시계열에 추세가 없는 상태 · 평형 시점 이전은 폐기</span><span class="en" data-i>State where memory of the initial arrangement is gone and the time series has no trend · discard data before equilibrium time</span></p><p class="again">W06 · W09</p></div>
+<div class="defcard icon a" style="--d:2"><span class="lic" data-ico="move-horizontal"></span><p class="term"><span class="ko" data-i>표준오차<em>standard error · SE</em></span><span class="en" data-i>Standard error<em>standard error · SE</em></span></p><p class="def"><span class="ko" data-i>평균값의 불확실성 · MD 는 유효 표본 수로 계산</span><span class="en" data-i>Uncertainty of the mean · MD computes it from effective sample size</span></p><p class="again">W09 · W14</p></div>
+<div class="defcard icon a" style="--d:3"><span class="lic" data-ico="timer"></span><p class="term"><span class="ko" data-i>상관 시간<em>correlation time · τ<sub>c</sub></em></span><span class="en" data-i>Correlation time<em>correlation time · τ<sub>c</sub></em></span></p><p class="def"><span class="ko" data-i>비슷한 값이 이어지는 길이</span><span class="en" data-i>Length over which similar values persist</span></p><p class="again"><span class="ko" data-i>W09 점도</span><span class="en" data-i>W09 viscosity</span></p></div>
+<div class="defcard icon a" style="--d:3"><span class="lic" data-ico="hash"></span><p class="term"><span class="ko" data-i>유효 표본 수<em>effective sample size · N<sub>eff</sub></em></span><span class="en" data-i>Effective sample size<em>effective sample size · N<sub>eff</sub></em></span></p><p class="def"><span class="ko" data-i>상관된 표본을 독립 표본으로 환산한 개수 · 블록 평균으로도</span><span class="en" data-i>Number of independent samples equivalent to correlated ones · also via block average</span></p><p class="again">W14</p></div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>정의 문구 = 저장소 GLOSSARY.md</span><span class="en" data-i>Definitions = repository GLOSSARY.md</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 12 ANIM 평형 판정 -->
+<section class="slide v3" data-src="03주차#27">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>5-2 · 어떻게</span><span class="en" data-i>5-2 · How</span></p>
+<div class="hrow"><span class="hico" data-ico="badge-check"></span><h2 class="h"><span class="ko" data-i>평형 판정 4기준: 전후반 차 · 추세 없음 · 에너지 보존 · 밀도 변화</span><span class="en" data-i>4 equilibrium criteria: first-vs-second-half difference · no trend · energy conservation · density change</span></h2></div>
+<p class="sub"><span class="ko" data-i>이동평균이 추세를 잃는 시점 = 평형 시점 · 앞 구간 폐기 · 뒤 구간 2등분 → 평균 차 ↔ 오차 비교 · 전후반 차 &lt; 2 SE · 밀도 변화 &lt; 0.5 %</span><span class="en" data-i>Moving average loses its trend = equilibrium time · discard earlier part · split later part in 2 → mean difference vs error · half difference &lt; 2 SE · density change &lt; 0.5 %</span></p>
+<div class="bd"><div class="emb" data-emb="equil" data-dur="12" data-steps="4" data-labels="① 평형 시점 탐색|② 폐기 구간|③ 전반 · 후반|④ 기준 4 ✓" data-labels-en="① Find equilibrium time|② Discarded span|③ First · second half|④ 4 criteria ✓"></div></div>
+<div class="stepslot"></div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 03주차 덱 #27 · 자료 = W03 LJ 유체 64원자 NVE 온도 1,001점 · 같은 판정: week05/notebooks/02_equilibration_stats.ipynb · t_eq 60 · 평균 212.2 K</span><span class="en" data-i>Original week-03 deck #27 · data = W03 LJ fluid 64 atoms NVE temperature 1,001 points · same test: week05/notebooks/02_equilibration_stats.ipynb · t_eq 60 · mean 212.2 K</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 13 FIG 평형화 길이 -->
+<section class="slide v3" data-min="2.5" data-src="03주차#27">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>5-2 · 어떻게</span><span class="en" data-i>5-2 · How</span></p>
+<div class="hrow"><span class="hico" data-ico="hourglass"></span><h2 class="h"><span class="ko" data-i>물성별 평형화 길이: 밀도가 가장 빠르고 점도가 가장 느림</span><span class="en" data-i>Equilibration length by property: density fastest, viscosity slowest</span></h2></div>
+<p class="sub"><span class="ko" data-i>시간 간격 1~2 fs 고정 → 필요한 ns 수 = 계산 예산</span><span class="en" data-i>Timestep fixed at 1~2 fs → required ns = compute budget</span></p>
+<div class="bd">
+<div class="row">
+<div class="it a fill" style="--d:1"><p class="k"><span class="ko" data-i>평형화 · 샘플링 길이 (로그 눈금 · ns)</span><span class="en" data-i>Equilibration · sampling length (log scale · ns)</span></p>
+<div class="bars">
+<div class="bar"><div class="l"><span class="ko" data-i>밀도 · 에너지<small>가장 먼저 평탄</small></span><span class="en" data-i>Density · energy<small>flatten first</small></span></div><div class="b gr" style="width:180px"></div><div class="v nosum">0.2 ~ 1 ns</div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>구조 · RDF · 적층<small>에너지 평탄 뒤에도 미평형</small></span><span class="en" data-i>Structure · RDF · stacking<small>still unequilibrated after energy flattens</small></span></div><div class="b bl" style="width:330px"></div><div class="v nosum">1 ~ 5 ns</div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>확산 · 점도<small>500만 ~ 5,000만 스텝</small></span><span class="en" data-i>Diffusion · viscosity<small>5M ~ 50M steps</small></span></div><div class="b" style="width:560px"></div><div class="v nosum">5 ~ 50 ns</div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>T<sub>g</sub> 부근 · 유리<small>에르고딕 붕괴</small></span><span class="en" data-i>Near T<sub>g</sub> · glass<small>ergodicity breakdown</small></span></div><div class="b dk" style="width:640px"></div><div class="v nosum"><span class="ko" data-i>냉각률 명시 · 다중 시드</span><span class="en" data-i>State cooling rate · multiple seeds</span></div></div>
+</div>
+<p><span class="ko" data-i>W06 Packmol 초기 밀도 0.2 → NPT 압축 구간이 밀도 평형화의 예</span><span class="en" data-i>W06 Packmol initial density 0.2 → NPT compression stage is an example of density equilibration</span></p></div>
+<div class="col" style="width:600px;flex:none">
+<div class="it a" style="--d:2"><div class="ih"><span class="icb" data-ico="eye-off"></span><div><p class="k"><span class="ko" data-i>오판 ①</span><span class="en" data-i>Misjudgment ①</span></p><h4><span class="ko" data-i>온도만 보고 판정</span><span class="en" data-i>Judging by temperature only</span></h4></div></div><p><span class="ko" data-i>조절기가 온도를 강제 → 항상 먼저 평탄</span><span class="en" data-i>Thermostat forces temperature → always flat first</span></p></div>
+<div class="it a" style="--d:3"><div class="ih"><span class="icb" data-ico="triangle-alert"></span><div><p class="k"><span class="ko" data-i>오판 ②</span><span class="en" data-i>Misjudgment ②</span></p><h4><span class="ko" data-i>강한 조절기의 요동 억제</span><span class="en" data-i>Strong thermostat suppresses fluctuation</span></h4></div></div><p><span class="ko" data-i>「평탄해 보이는」 상태 · 판정은 NVE 또는 약한 조절기로</span><span class="en" data-i>State that "looks flat" · test with NVE or a weak thermostat</span></p></div>
+<div class="it hot a" style="--d:4"><div class="ih"><span class="icb" data-ico="circle-x"></span><div><p class="k"><span class="ko" data-i>오판 ③</span><span class="en" data-i>Misjudgment ③</span></p><h4><span class="ko" data-i>평형 전 구간 포함</span><span class="en" data-i>Including pre-equilibrium data</span></h4></div></div><p><span class="ko" data-i>밀도 과소(압축 중 포함) · 오차 과소</span><span class="en" data-i>Density underestimated (compression included) · error underestimated</span></p></div>
+</div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 03주차 덱 #27</span><span class="en" data-i>Original week-03 deck #27</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 14 ANIM 자기상관 -->
+<section class="slide v3" data-src="03주차#28,03주차#29">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>5-2 · 무엇</span><span class="en" data-i>5-2 · What</span></p>
+<div class="hrow"><span class="hico" data-ico="activity"></span><h2 class="h"><span class="ko" data-i>연속 사진은 거의 같은 사진: 서로 다른 사진은 17장뿐</span><span class="en" data-i>Consecutive snapshots are nearly identical: only 17 are distinct</span></h2></div>
+<p class="sub"><span class="ko" data-i>이웃 온도 값끼리 닮음 · 닮음이 사라지는 시간 = 상관 시간(27 스텝) · 1,001점 = 독립 표본 17개 · 오차는 17개 기준</span><span class="en" data-i>Neighboring temperature values resemble each other · time for the resemblance to vanish = correlation time (27 steps) · 1,001 points = 17 independent samples · error based on 17</span></p>
+<div class="bd"><div class="emb" data-emb="acf" data-dur="12" data-steps="3" data-labels="① 닮음 곡선(자기상관)|② 면적 = 상관 시간|③ 독립 표본 수 → 오차" data-labels-en="① Similarity curve (autocorrelation)|② Area = correlation time|③ Independent samples → error"></div></div>
+<div class="stepslot"></div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 03주차 덱 #28 · #29 · 수치: week05/expected_output/block_stats.json (τ_c 27.3 · N_eff 17.2 · 첫 0 교차 49) · 식 = repo/week05/docs/ensemble_notes.md</span><span class="en" data-i>Original week-03 decks #28 · #29 · values: week05/expected_output/block_stats.json (τ_c 27.3 · N_eff 17.2 · first 0 crossing 49) · equations = repo/week05/docs/ensemble_notes.md</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 15 SIM 블록 평균 -->
+<section class="slide v3" data-src="03주차#28,03주차#29">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>5-2 · 확인 · 조작형</span><span class="en" data-i>5-2 · Check · interactive</span></p>
+<div class="hrow"><span class="hico" data-ico="sliders-horizontal"></span><h2 class="h"><span class="ko" data-i>블록 평균: 블록을 키우면 오차가 커지다 평탄 · 평탄값 = 참 오차</span><span class="en" data-i>Block average: error grows with block size, then plateaus · plateau = true error</span></h2></div>
+<p class="sub"><span class="ko" data-i>비유 = 여론조사 · 같은 동네만 조사하면 표본이 많아도 오차 큼 · b 1 → 0.3 K(과소) · b 50~100 → 2~3 K(참값) · <b>보고값 = 평균 ± 오차</b></span><span class="en" data-i>Analogy = opinion poll · polling one neighborhood gives large error despite many samples · b 1 → 0.3 K (too small) · b 50~100 → 2~3 K (true) · <b>reported value = mean ± error</b></span></p>
+<div class="bd">
+<div class="sim" id="sim-blk" style="grid-template-columns:460px minmax(0,1fr)">
+<div class="ctl">
+<label><span class="ko" data-i><b>폐기 구간 t<sub>eq</sub> (스텝) <output data-o="teq">100</output></b></span><span class="en" data-i><b>Discarded span t<sub>eq</sub> (steps) <output data-o="teq">100</output></b></span><input type="range" min="0" max="500" value="100" step="10" data-k="teq"></label>
+<label><span class="ko" data-i><b>블록 크기 b (스텝) <output data-o="b">50</output></b></span><span class="en" data-i><b>Block size b (steps) <output data-o="b">50</output></b></span><input type="range" min="1" max="200" value="50" step="1" data-k="b"></label>
+<button type="button" data-act="fail"><span class="ko" data-i>실패 상태 (t<sub>eq</sub> 0 · b 1 → 오차 과소)</span><span class="en" data-i>Failure state (t<sub>eq</sub> 0 · b 1 → error too small)</span></button>
+<button type="button" class="alt" data-act="reset"><span class="ko" data-i>초기값 (t<sub>eq</sub> 100 · b 50)</span><span class="en" data-i>Initial value (t<sub>eq</sub> 100 · b 50)</span></button>
+<p class="note"><span class="ko" data-i>자료: W03 LJ 유체 64입자 NVE 온도 1,001점 (Δt 1 fs)</span><span class="en" data-i>Data: W03 LJ fluid 64 particles NVE temperature 1,001 points (Δt 1 fs)</span></p>
+</div>
+<div class="view"><svg viewBox="0 0 1200 470" aria-label="온도 시계열과 블록 평균 SE"></svg>
+<div class="kpi"><div><span class="ko" data-i>평균 T (K) <b data-o="mean"> · </b></span><span class="en" data-i>Mean T (K) <b data-o="mean"> · </b></span></div><div><span class="ko" data-i>순진한 SE(표본 그대로) <b data-o="se1"> · </b></span><span class="en" data-i>Naive SE (raw samples) <b data-o="se1"> · </b></span></div><div><span class="ko" data-i>블록 SE(b) <b data-o="seb"> · </b></span><span class="en" data-i>Block SE(b) <b data-o="seb"> · </b></span></div><div><span class="ko" data-i>유효 표본 수 <b data-o="neff"> · </b></span><span class="en" data-i>Effective sample size <b data-o="neff"> · </b></span></div></div></div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>자료: week03/expected_output/lj_energy.csv · 같은 계산: week05/live/block_average.ipynb</span><span class="en" data-i>Data: week03/expected_output/lj_energy.csv · same calculation: week05/live/block_average.ipynb</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 16 MAKE P5-1 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>5-2 · 만들어 보기</span><span class="en" data-i>5-2 · Try it</span></p>
+<div class="hrow"><span class="hico" data-ico="play"></span><h2 class="h"><span class="ko" data-i>만들어 보기 P5-1: 노트북 02 실행 → block_stats.json · 판정 스크립트</span><span class="en" data-i>Try it P5-1: run notebook 02 → block_stats.json · test script</span></h2></div>
+<div class="bd">
+<div class="make">
+<div class="left a" style="--d:1">
+<pre class="code"><span class="c"><span class="ko" data-i># 환경: 터미널(mdai) · week05 에서 claude</span><span class="en" data-i># Environment: terminal (mdai) · claude in week05</span></span>
+python ../run_nb.py notebooks/02_*.ipynb   <span class="c"><span class="ko" data-i># 노트북 02</span><span class="en" data-i># Notebook 02</span></span>
+python3 scripts/md_stats.py   <span class="c"><span class="ko" data-i># 같은 계산 · 직접</span><span class="en" data-i># Same calculation · by hand</span></span>
+<span class="c"># → out/block_stats.json · autocorr.csv</span></pre>
+<div class="prompt" data-id="P5-1"><span class="ko" data-i>@notebooks/02_equilibration_stats.ipynb 를 python ../run_nb.py 로 실행하고 out/block_stats.json 을 expected_output/ 과 비교해라. 그다음 [@data/T_series_week03.csv] (열 [step, T_K])에 같은 판정을 하는 numpy 스크립트를 out/ 에 새로 만들어 실행해라. ① 이동평균으로 추세가 사라지는 평형 시점 t_eq ② t_eq 이후 전반 · 후반 평균 차 2 SE 이내 검정 ③ 블록 크기 1 · 2 · 5 · 10 · 20 · 50 · 100 · 200 의 블록 평균 SE ④ 자기상관 첫 0 교차까지의 적분 τ_c · N_eff = n / 2τ_c → JSON. 함수 이름은 scripts/md_stats.py 의 equilibration() 과 같게 하고 scripts/ 는 고치지 마라. 두 결과의 차이를 표로 보고하고 「t_eq 이후 n 점 = 독립 표본 N_eff 개 · 보고값 = 평균 ± SE」 한 줄로 끝내라.</span><span class="en" data-i>Run @notebooks/02_equilibration_stats.ipynb with python ../run_nb.py and compare out/block_stats.json with expected_output/. Then write a new numpy script in out/ that applies the same tests to [@data/T_series_week03.csv] (columns [step, T_K]) and run it. ① equilibrium time t_eq where the moving average loses its trend ② test that the first-half vs second-half mean difference after t_eq is within 2 SE ③ block-average SE for block sizes 1 · 2 · 5 · 10 · 20 · 50 · 100 · 200 ④ τ_c integrated up to the first 0 crossing of the autocorrelation · N_eff = n / 2τ_c → JSON. Name the function as equilibration() in scripts/md_stats.py and do not edit scripts/. Report the difference between the two results in a table and finish with one line: "n points after t_eq = N_eff independent samples · reported value = mean ± SE".</span></div>
+</div>
+<div class="expect a" style="--d:2">
+<h4><span class="tic" data-ico="file-json"></span><span class="ko" data-i>기대 결과 · out/block_stats.json (W03 시계열)</span><span class="en" data-i>Expected output · out/block_stats.json (W03 series)</span></h4>
+<pre class="code">{ "n_total": 1001, "t_eq_step": <span class="o">60</span>, "n_used": 941,
+  "mean_T": 212.18, "se_naive": 0.297,
+  "se_block": { "1": 0.297, "10": 0.939, "50": 2.054,
+                "100": <span class="o">2.301</span>, "200": 2.336 },
+  "tau_c_steps": <span class="o">27.3</span>, "n_eff": <span class="o">17.2</span>,
+  "autocorr_first_zero_step": 49 }</pre>
+<div class="cb"><span class="fc">n <em>941</em></span><span class="x">→</span><span class="fc or">N<sub>eff</sub> <em>17</em></span><span class="x">·</span><span class="fc gr"><span class="ko" data-i>보고값 <em>212 ± 2 K</em></span><span class="en" data-i>Reported value <em>212 ± 2 K</em></span></span></div>
+<p class="cap"><span class="ko" data-i>순진한 SE 0.30 K 사용 → 오차 8배 과소 보고 · 새 스크립트 결과 ↔ 이 파일 비교</span><span class="en" data-i>Using naive SE 0.30 K → error underreported 8x · compare new script result ↔ this file</span></p>
+</div>
+</div>
+<div class="check a" style="--d:3"><p><span class="ko" data-i>N<sub>eff</sub> 가 n 보다 훨씬 작고(여기서는 1/55), 블록 SE 가 평탄해지는 b 를 골랐는가</span><span class="en" data-i>Is N<sub>eff</sub> much smaller than n (here 1/55), and did you pick b where block SE flattens</span></p><p><span class="ko" data-i>새 스크립트(out/)가 t<sub>eq</sub> 이전을 폐기하는가 · 미폐기 → 평균 · 오차 모두 오류</span><span class="en" data-i>Does the new script (out/) discard data before t<sub>eq</sub> · if not → both mean and error are wrong</span></p></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>week05/notebooks/02_equilibration_stats.ipynb · scripts/md_stats.py · 지시 원문 week05/prompts.md · P5-1</span><span class="en" data-i>week05/notebooks/02_equilibration_stats.ipynb · scripts/md_stats.py · original prompts week05/prompts.md · P5-1</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 17 차시 5-3 -->
+<section class="slide v3 dark">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>차시 5-3 · 14.5분 · 영상 1편</span><span class="en" data-i>Session 5-3 · 14.5 min · 1 video</span></p>
+<div class="bd hub">
+<div class="hubc a" style="--d:0"><span class="hubic" data-ico="triangle-alert"></span><p class="hubk"><span class="ko" data-i>차시</span><span class="en" data-i>Session</span></p><p class="hubn">3</p><p class="hubt"><span class="ko" data-i>실패 진단과 실무 순서</span><span class="en" data-i>Failure diagnosis and practical workflow</span></p><p class="hubs"><span class="ko" data-i>로그 4유형 · 시드 2개 · 실무 5단계</span><span class="en" data-i>4 log types · 2 seeds · 5 practical steps</span></p></div>
+<div class="hubr">
+<div class="it dark a" style="--d:1"><div class="ih"><span class="icb" data-ico="package-check"></span><div><p class="k"><span class="ko" data-i>이 차시에서 만들 것</span><span class="en" data-i>What we build in this session</span></p><h4><span class="ko" data-i>조절기 3종 온도 요동 표 (P5-2) · 내 로그의 판별 표</span><span class="en" data-i>Table of 3 thermostat temperature fluctuations (P5-2) · classification table for my logs</span></h4></div></div><p><span class="ko" data-i>노트북 01 실행 1번 · 로그 파일 @경로 지정 → 유형 · 조치</span><span class="en" data-i>Run notebook 01 (1 run) · give log file @path → type · action</span></p></div>
+<div class="it dark a" style="--d:2"><div class="ih"><span class="icb" data-ico="map"></span><div><p class="k"><span class="ko" data-i>강좌 안의 위치</span><span class="en" data-i>Where this fits</span></p><h4><span class="ko" data-i>원인은 W03 Δt · W04 skin · kspace · 이번 주 평형 판정</span><span class="en" data-i>Causes: W03 Δt · W04 skin · kspace · this week's equilibrium test</span></h4></div></div><p><span class="ko" data-i>조치는 W06 · W07 스크립트 · 실패 기록은 W16 큐레이션의 제외 근거</span><span class="en" data-i>Actions in W06 · W07 scripts · failure records are exclusion grounds for W16 curation</span></p></div>
+</div>
+</div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 18 ANIM 실패 4유형 -->
+<section class="slide v3" data-src="03주차#30">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>5-3 · 어떻게</span><span class="en" data-i>5-3 · How</span></p>
+<div class="hrow"><span class="hico" data-ico="bug"></span><h2 class="h"><span class="ko" data-i>실패 4유형 = 로그 4가지: 첫 스텝 발산 · 온도 급상승 · 드리프트 · 시드 의존</span><span class="en" data-i>4 failure types = 4 logs: first-step blow-up · temperature surge · drift · seed dependence</span></h2></div>
+<p class="sub"><span class="ko" data-i>로그 창 4개 동시 진행 · <b>빨간 줄</b>의 시점 · 모양 = 유형 구분 기준 · 조치는 각 창 아래</span><span class="en" data-i>4 log windows run at once · timing · shape of the <b>red line</b> = classification basis · action under each window</span></p>
+<div class="bd"><div class="emb" data-emb="fail4" data-dur="12" data-steps="4" data-labels="① 첫 스텝 발산|② 온도 급상승|③ NVE 드리프트|④ 시드 의존" data-labels-en="① First-step blow-up|② Temperature surge|③ NVE drift|④ Seed dependence"></div></div>
+<div class="stepslot"></div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 03주차 덱 #30 · 로그 자동 감지는 W07 · 전체 표(증상 · 관측값 · 원인 · 조치) = repo/week05/docs/ensemble_notes.md</span><span class="en" data-i>Original week-03 deck #30 · automatic log detection in W07 · full table (symptom · observation · cause · action) = repo/week05/docs/ensemble_notes.md</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 19 FIG 판별 순서 -->
+<section class="slide v3" data-src="03주차#30">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>5-3 · 어떻게</span><span class="en" data-i>5-3 · How</span></p>
+<div class="hrow"><span class="hico" data-ico="list-ordered"></span><h2 class="h"><span class="ko" data-i>판별 순서 3: 깨진 시점 → T · E 상승 여부 → NVE 재현 여부 · 실패도 기록</span><span class="en" data-i>3-step triage: when it broke → T · E rising? → reproduced in NVE? · record failures too</span></h2></div>
+<p class="sub"><span class="ko" data-i>질문 3개 → 4유형 중 하나 · 실패 계산도 설정과 함께 기록 = 다음 계산의 근거</span><span class="en" data-i>3 questions → one of 4 types · failed runs recorded with settings = basis for the next run</span></p>
+<div class="bd">
+<div class="row">
+<div class="fig lines fill">
+<div class="ln a" style="--d:1"><span class="nn">01</span><div><h4><span class="ko" data-i>깨진 시점 step</span><span class="en" data-i>Break step</span></h4><p><span class="ko" data-i>0~10 = 초기 겹침 · 수천 스텝 = Δt · 끝까지 돌았으면 통계 문제</span><span class="en" data-i>0~10 = initial overlap · thousands of steps = Δt · ran to the end → statistics problem</span></p></div></div>
+<div class="ln a" style="--d:2"><span class="nn">02</span><div><h4><span class="ko" data-i>T · E 가 오르는가</span><span class="en" data-i>Are T · E rising</span></h4><p><span class="ko" data-i>T 계단식 상승 → Δt · E 우상향 직선 → skin · kspace · 둘 다 정상 → 시드 비교</span><span class="en" data-i>T stair-step rise → Δt · E linear upward drift → skin · kspace · both normal → compare seeds</span></p></div></div>
+<div class="ln a" style="--d:3"><span class="nn">03</span><div><h4><span class="ko" data-i>NVE 로 재현되는가</span><span class="en" data-i>Reproduced in NVE</span></h4><p><span class="ko" data-i>같은 설정을 NVE 로 → E 수평이면 적분 정상 · 조절기 설정 문제로 좁힘</span><span class="en" data-i>Same settings in NVE → flat E = integration OK · narrows to thermostat settings</span></p></div></div>
+</div>
+<div class="it dark a" style="--d:4;width:560px;flex:none"><div class="ih"><span class="icb" data-ico="clipboard-list"></span><div><p class="k"><span class="ko" data-i>기록 규칙</span><span class="en" data-i>Logging rule</span></p><h4><span class="ko" data-i>실패 계산도 실험 ID 와 함께</span><span class="en" data-i>Record failed runs with their experiment ID too</span></h4></div></div><p><span class="ko" data-i>기록 항목: Δt · skin · kspace · 조절기 · 시드</span><span class="en" data-i>Fields: Δt · skin · kspace · thermostat · seed</span></p><p><span class="ko" data-i>W07: 로그 파싱으로 4유형 자동 감지 · W16: 실패 기록 = 큐레이션의 제외 근거</span><span class="en" data-i>W07: parse logs to auto-detect the 4 types · W16: failure records = exclusion grounds for curation</span></p></div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 03주차 덱 #30</span><span class="en" data-i>Original week-03 deck #30</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 20 ANIM 시드 2개 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>5-3 · 확인</span><span class="en" data-i>5-3 · Check</span></p>
+<div class="hrow"><span class="hico" data-ico="dices"></span><h2 class="h"><span class="ko" data-i>시드 1 ↔ 2: 궤적 · 온도는 다름 · E 보존은 같음 → 시드 3개로 확인</span><span class="en" data-i>Seed 1 ↔ 2: trajectory · temperature differ · E conservation same → confirm with 3 seeds</span></h2></div>
+<p class="sub"><span class="ko" data-i>두 색 점 = 두 시드의 같은 상자 · 아래 온도 곡선 2개 = 분기 · E 2줄 = 일치 · 값이 오차 밖 → 유형 ④</span><span class="en" data-i>Two colored dots = same box with two seeds · 2 temperature curves below = diverge · 2 E lines = agree · value outside error → type ④</span></p>
+<div class="bd"><div class="emb" data-emb="seeds" data-dur="12"></div></div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>W03 LJ 유체 64원자 실제 수치: 시드 1 240.5 → 210.4 K · 시드 2 270.1 → 239.6 K · E 드리프트 ~10⁻⁵ (week03/expected_output) · 그림 = 2D LJ 환산단위</span><span class="en" data-i>Actual W03 LJ fluid 64-atom values: seed 1 240.5 → 210.4 K · seed 2 270.1 → 239.6 K · E drift ~10⁻⁵ (week03/expected_output) · figure = 2D LJ reduced units</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 21 FIG 실무 순서 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>5-3 · 숫자로 한 번</span><span class="en" data-i>5-3 · In numbers</span></p>
+<div class="hrow"><span class="hico" data-ico="calculator"></span><h2 class="h"><span class="ko" data-i>평형 판정 없이 보고하면: 밀도 오차를 4배 작게 보고</span><span class="en" data-i>Report without an equilibrium test: density error underreported 4x</span></h2></div>
+<p class="sub"><span class="ko" data-i>W09 에서 직접 계산할 30 ps 밀도 · 같은 평균값 · 판정 여부에 따라 오차와 보고 형식이 달라짐</span><span class="en" data-i>30 ps density you will compute in W09 · same mean · error and report format differ by whether it was tested</span></p>
+<div class="bd">
+<div class="grid c2">
+<div class="it warm a" style="--d:1"><div class="ih"><span class="icb" data-ico="circle-x"></span><div><p class="k"><span class="ko" data-i>판정 없이 · 표본 그대로</span><span class="en" data-i>Without test · raw samples</span></p><h4>0.834 ± 0.0015 g/cm³</h4></div></div>
+<div class="bars">
+<div class="bar"><div class="l"><span class="ko" data-i>표본 그대로 오차<small>상관 무시</small></span><span class="en" data-i>Raw-sample error<small>ignores correlation</small></span></div><div class="b mt" style="width:60px"></div><div class="v nosum">± 0.0015</div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>블록 평균 오차<small>참 오차</small></span><span class="en" data-i>Block-average error<small>true error</small></span></div><div class="b" style="width:248px"></div><div class="v nosum">± 0.0062</div></div>
+</div>
+<p><span class="ko" data-i>오차를 약 4배 작게 보고 · 「수렴한 값」처럼 보임</span><span class="en" data-i>Error underreported about 4x · looks like a "converged value"</span></p></div>
+<div class="it hot a" style="--d:2"><div class="ih"><span class="icb" data-ico="badge-check"></span><div><p class="k"><span class="ko" data-i>판정 후 · 정직한 보고</span><span class="en" data-i>After test · honest report</span></p><h4><span class="ko" data-i>0.834 ± 0.0062 · 미수렴 표시</span><span class="en" data-i>0.834 ± 0.0062 · marked unconverged</span></h4></div></div>
+<div class="bars">
+<div class="bar"><div class="l"><span class="ko" data-i>전반 평균<small>g/cm³</small></span><span class="en" data-i>First-half mean<small>g/cm³</small></span></div><div class="b bl" style="width:300px"></div><div class="v nosum">0.821</div></div>
+<div class="bar"><div class="l"><span class="ko" data-i>후반 평균<small>g/cm³</small></span><span class="en" data-i>Second-half mean<small>g/cm³</small></span></div><div class="b bl" style="width:400px"></div><div class="v nosum">0.847</div></div>
+</div>
+<p><span class="ko" data-i>전반 · 후반 차 3.19 % · 기준 0.5 % 초과 → 밀도가 아직 오르는 중</span><span class="en" data-i>First-vs-second-half difference 3.19 % · exceeds 0.5 % criterion → density still rising</span></p></div>
+</div>
+<div class="foot a" style="--d:3"><span class="ko" data-i>판정 없는 값 = <b>학습 데이터 제외</b>(flags 열 · W09 · W13) · 보고값 = 평균 ± 오차 + 판정 결과</span><span class="en" data-i>Untested value = <b>excluded from training data</b> (flags column · W09 · W13) · reported value = mean ± error + test result</span></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>자료 = repo/week09/expected_output/density.json (톨루엔 50분자 · NPT 298 K · 30 ps · 앞 30 % 폐기 · 블록 10 · 이 저장소 실행) · 같은 계산 = W09 9-1</span><span class="en" data-i>Data = repo/week09/expected_output/density.json (50 toluene molecules · NPT 298 K · 30 ps · first 30 % discarded · block 10 · run in this repository) · same calculation = W09 9-1</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+<section class="slide v3" data-src="01주차#17,03주차#21">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>5-3 · 확인</span><span class="en" data-i>5-3 · Check</span></p>
+<div class="hrow"><span class="hico" data-ico="list-checks"></span><h2 class="h"><span class="ko" data-i>실무 순서 5: 최소화 → 가열 → NPT 밀도 → NVT 생산 → 평균 ± SE</span><span class="en" data-i>5-step practice: minimize → heat → NPT density → NVT production → mean ± SE</span></h2></div>
+<p class="sub"><span class="ko" data-i>이 다섯 줄이 W06 의 LAMMPS 입력 파일 한 벌 · 한 조성의 물성 한 벌 = GPU 시간 단위</span><span class="en" data-i>These five lines = one LAMMPS input file in W06 · one set of properties for one composition = GPU-hour unit</span></p>
+<div class="bd">
+<div class="row">
+<div class="fig lines fill">
+<div class="ln a" style="--d:1"><span class="nn">01</span><div><h4><span class="ko" data-i>최소화</span><span class="en" data-i>Minimize</span></h4><p><span class="ko" data-i>초기 겹침 제거 · 실패 ① 예방</span><span class="en" data-i>Remove initial overlap · prevents failure ①</span></p></div></div>
+<div class="ln a" style="--d:1"><span class="nn">02</span><div><h4><span class="ko" data-i>NVT 가열</span><span class="en" data-i>NVT heating</span></h4><p><span class="ko" data-i>강한 조절기(빠른 당김 · 간격 작게) · 목표 온도 도달</span><span class="en" data-i>Strong thermostat (fast pull · short interval) · reach target temperature</span></p></div></div>
+<div class="ln a" style="--d:2"><span class="nn">03</span><div><h4>NPT</h4><p><span class="ko" data-i>iso 1 atm · 부피 평탄 구간 → 평형 밀도</span><span class="en" data-i>iso 1 atm · volume-flat span → equilibrium density</span></p></div></div>
+<div class="ln a" style="--d:2"><span class="nn">04</span><div><h4><span class="ko" data-i>NVT 생산</span><span class="en" data-i>NVT production</span></h4><p><span class="ko" data-i>자연 요동 조절기 또는 NVE · 평형 시점 판정 → 평형 구간만</span><span class="en" data-i>Natural-fluctuation thermostat or NVE · equilibrium-time test → equilibrated span only</span></p></div></div>
+<div class="ln a" style="--d:3"><span class="nn">05</span><div><h4><span class="ko" data-i>통계</span><span class="en" data-i>Statistics</span></h4><p><span class="ko" data-i>블록 평균 · 유효 표본 수 · 시드 3 → 평균 ± SE</span><span class="en" data-i>Block average · effective sample size · 3 seeds → mean ± SE</span></p></div></div>
+</div>
+<div class="col" style="width:560px;flex:none">
+<div class="it a" style="--d:2"><div class="ih"><span class="icb" data-ico="cpu"></span><div><p class="k"><span class="ko" data-i>비용</span><span class="en" data-i>Cost</span></p><h4><span class="ko" data-i>한 조성 = GPU 시간 단위</span><span class="en" data-i>One composition = GPU-hour unit</span></h4></div></div><p><span class="ko" data-i>밀도 · CED 1 ns · 점도 5~50 ns · 길이는 물성이 결정</span><span class="en" data-i>Density · CED 1 ns · viscosity 5~50 ns · property sets the length</span></p></div>
+<div class="it hot a" style="--d:3"><div class="ih"><span class="icb" data-ico="brain-circuit"></span><div><p class="k"><span class="ko" data-i>연결</span><span class="en" data-i>Link</span></p><h4><span class="ko" data-i>이 비용이 대리모델(W13~)의 근거</span><span class="en" data-i>This cost is the rationale for the surrogate model (W13~)</span></h4></div></div><p><span class="ko" data-i>W06: 이 순서를 in 파일로 · W09: 생산 구간에서 밀도 · CED · 점도</span><span class="en" data-i>W06: this order as an in file · W09: density · CED · viscosity from the production span</span></p></div>
+</div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>원본 01주차 덱 #17 · 03주차 덱 #21</span><span class="en" data-i>Original week-01 deck #17 · week-03 deck #21</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 22 MAKE P5-2 -->
+<section class="slide v3">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>5-3 · 만들어 보기</span><span class="en" data-i>5-3 · Try it</span></p>
+<div class="hrow"><span class="hico" data-ico="pencil-ruler"></span><h2 class="h"><span class="ko" data-i>만들어 보기 P5-2: 노트북 01 실행 → 요동 표 · 로그 실패 유형 판별 표</span><span class="en" data-i>Try it P5-2: run notebook 01 → fluctuation table · log failure-type classification table</span></h2></div>
+<div class="bd">
+<div class="make">
+<div class="left a" style="--d:1">
+<pre class="code"><span class="c"><span class="ko" data-i># 환경: 터미널(mdai) · week05 에서 claude</span><span class="en" data-i># Environment: terminal (mdai) · claude in week05</span></span>
+python ../run_nb.py notebooks/01_*.ipynb   <span class="c"><span class="ko" data-i># 약 2분</span><span class="en" data-i># About 2 min</span></span>
+<span class="c"># → out/thermostat_sigma.csv · T_*.csv</span>
+<span class="c"><span class="ko" data-i># 내 로그가 있으면 @경로 로 지정 (붙여 넣기 없음)</span><span class="en" data-i># If you have your own log, give it as @path (no pasting)</span></span></pre>
+<div class="prompt" data-id="P5-2"><span class="ko" data-i>@notebooks/01_thermostats.ipynb 를 python ../run_nb.py 로 실행하고 out/thermostat_sigma.csv 의 조절기별 σ_T 를 expected_output/ 과 비교해라. 그다음 [@path/to/log.lammps] 의 thermo 출력(Step · Temp · PotEng · TotEng · Press)과 설정(Δt [1 fs] · 조절기 [fix nvt 100] · skin [2.0] · kspace [pppm 1e-4] · 시드 [12345])을 읽고 ① 깨진 시점 ② Temp · TotEng 이 오르는지 ③ NVE 로 재현하면 무엇을 확인해야 하는지 세 질문에 답해라. 실패 4유형(첫 스텝 발산 · 온도 급상승 · NVE 드리프트 · 시드 의존) 중 어느 것인지와 조치 명령을 표로 적되, 조치는 실행하지 말고 제안만 해라. 근거가 로그에 없으면 「확인 필요」로 표시해라.</span><span class="en" data-i>Run @notebooks/01_thermostats.ipynb with python ../run_nb.py and compare the per-thermostat σ_T in out/thermostat_sigma.csv with expected_output/. Then read the thermo output (Step · Temp · PotEng · TotEng · Press) and settings (Δt [1 fs] · thermostat [fix nvt 100] · skin [2.0] · kspace [pppm 1e-4] · seed [12345]) of [@path/to/log.lammps] and answer three questions: ① when it broke ② whether Temp · TotEng rise ③ what to check when reproducing in NVE. Tabulate which of the 4 failure types (first-step blow-up · temperature surge · NVE drift · seed dependence) it is, with the action command; only propose actions, do not run them. Mark anything the log does not support as "needs check".</span></div>
+</div>
+<div class="expect a" style="--d:2">
+<h4><span class="tic" data-ico="table"></span><span class="ko" data-i>기대 결과 · out/thermostat_sigma.csv + 판별 표</span><span class="en" data-i>Expected output · out/thermostat_sigma.csv + classification table</span></h4>
+<table class="t"><thead><tr><th><span class="ko" data-i>조절기</span><span class="en" data-i>Thermostat</span></th><th><span class="ko" data-i>평균 T</span><span class="en" data-i>Mean T</span></th><th>σ<sub>T</sub></th><th><span class="ko" data-i>기대 σ<sub>T</sub></span><span class="en" data-i>Expected σ<sub>T</sub></span></th><th><span class="ko" data-i>도달 스텝</span><span class="en" data-i>Steps to reach</span></th></tr></thead><tbody>
+<tr><td>none (NVE)</td><td>216.9</td><td>5.6</td><td>30.6</td><td> · </td></tr>
+<tr><td>rescale</td><td>300.0</td><td class="mono">0.0</td><td>30.6</td><td>0</td></tr>
+<tr><td>Berendsen</td><td>300.8</td><td class="mono">8.8</td><td>30.6</td><td>174</td></tr>
+<tr class="hl"><td>Langevin</td><td>309.2</td><td class="mono">29.5</td><td>30.6</td><td>27</td></tr></tbody></table>
+<table class="t"><thead><tr><th><span class="ko" data-i>질문</span><span class="en" data-i>Question</span></th><th><span class="ko" data-i>로그에서</span><span class="en" data-i>From the log</span></th><th><span class="ko" data-i>유형 · 조치</span><span class="en" data-i>Type · action</span></th></tr></thead><tbody>
+<tr><td><span class="ko" data-i>깨진 시점</span><span class="en" data-i>Break step</span></td><td>step 3,200</td><td><span class="ko" data-i>② 온도 급상승 → Δt 절반 · SHAKE</span><span class="en" data-i>② temperature surge → halve Δt · SHAKE</span></td></tr></tbody></table>
+<p class="cap"><span class="ko" data-i>기대값(정규 앙상블) 도달 = Langevin 만 · 판별 표의 유형 = 로그별 상이 · 「확인 필요」 표시 유지</span><span class="en" data-i>Expected value (canonical) reached = Langevin only · table types differ per log · keep "needs check" marks</span></p>
+</div>
+</div>
+<div class="check a" style="--d:3"><p><span class="ko" data-i>Langevin σ<sub>T</sub> 가 기대 30.6 K 의 ±20 % 안 · Berendsen ≪ 기대</span><span class="en" data-i>Langevin σ<sub>T</sub> within ±20 % of expected 30.6 K · Berendsen ≪ expected</span></p><p><span class="ko" data-i>판별 표에 세 질문(시점 · T · E · NVE 재현)이 모두 들어 있는가</span><span class="en" data-i>Does the table contain all three questions (timing · T · E · NVE reproduction)</span></p></div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>week05/notebooks/01_thermostats.ipynb · scripts/md_stats.py · 지시 원문 week05/prompts.md · P5-2 · 수치 = expected_output/thermostat_sigma.csv</span><span class="en" data-i>week05/notebooks/01_thermostats.ipynb · scripts/md_stats.py · original prompts week05/prompts.md · P5-2 · values = expected_output/thermostat_sigma.csv</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<!-- 23 다음 주차로 -->
+<section class="slide v3 accent">
+<div class="stop">
+<p class="eb"><span class="ko" data-i>다음 주차로 · W06 LAMMPS 입력과 구조 생성</span><span class="en" data-i>Next week · W06 LAMMPS input and structure generation</span></p>
+<div class="hrow"><span class="hico" data-ico="arrow-right"></span><h2 class="h"><span class="ko" data-i>오늘의 산출물 3: 요동 표 · 통계 보고서 · 판별 표 → W06 fix · run</span><span class="en" data-i>3 outputs today: fluctuation table · statistics report · classification table → W06 fix · run</span></h2></div>
+<p class="sub"><span class="ko" data-i>NVE = 점검 · NVT = 수송 · NPT = 밀도 · 평형화 = 강한 조절기 · 생산 = 자연 요동 조절기 또는 NVE · 보고값 = 평균 ± SE(N<sub>eff</sub> 기준)</span><span class="en" data-i>NVE = check · NVT = transport · NPT = density · equilibration = strong thermostat · production = natural-fluctuation thermostat or NVE · reported value = mean ± SE (based on N<sub>eff</sub>)</span></p>
+<div class="bd">
+<div class="lines">
+<div class="ln a" style="--d:1"><span class="nn">01</span><div><h4><span class="ko" data-i>산출물</span><span class="en" data-i>Outputs</span></h4><p><span class="file">week05/out/thermostat_sigma.csv</span> · <span class="file">block_stats.json</span> · <span class="file">P5-1 · P5-2_result.md</span></p></div></div>
+<div class="ln a" style="--d:2"><span class="nn">02</span><div><h4><span class="ko" data-i>다음 주 W06</span><span class="en" data-i>Next week W06</span></h4><p><span class="ko" data-i>22장의 5단계를 LAMMPS in 파일로 · minimize · fix nvt · fix npt · run · LAMMPS · Packmol = mdai 포함(</span><span class="en" data-i>5 steps of slide 22 as a LAMMPS in file · minimize · fix nvt · fix npt · run · LAMMPS · Packmol = included in mdai (</span><span class="file">environment.yml</span>)</p></div></div>
+<div class="ln a" style="--d:3"><span class="nn">03</span><div><h4><span class="ko" data-i>못 끝냈다면</span><span class="en" data-i>If unfinished</span></h4><p><span class="file">week05/expected_output/</span> <span class="ko" data-i>의 결과 파일로 W06 진행 가능</span><span class="en" data-i> result files can carry you through W06</span></p></div></div>
+<div class="ln a" style="--d:4"><span class="nn">04</span><div><h4><span class="ko" data-i>퀴즈 · 용어</span><span class="en" data-i>Quiz · key terms</span></h4><p><span class="file">week05/quiz.md</span> <span class="ko" data-i>5문항 ·</span><span class="en" data-i>5 questions ·</span> <span class="file">GLOSSARY.md</span> <span class="ko" data-i>· 식 · 표 =</span><span class="en" data-i> · equations · tables =</span> <span class="file">week05/docs/ensemble_notes.md</span></p></div></div>
+</div>
+</div>
+<div class="meta"><p class="ft src"><span class="ko" data-i>M1 끝 · 다음 주부터 M2 LAMMPS</span><span class="en" data-i>M1 ends · M2 LAMMPS from next week</span></p></div>
+<p class="pn"></p>
+</div>
+</section>
+
+<script src="../../common/icons.js"></script>
+<script src="../../common/deck.js"></script>
+<script>
+function stepOf(root) { var s = parseInt(root.dataset.step || '0', 10); return isNaN(s) ? 0 : s; }
+function win(W, H, title, dark) { return '<rect x="2" y="2" width="' + (W - 4) + '" height="' + (H - 4) + '" rx="16" fill="' + (dark ? '#231F20' : '#FFFFFF') + '" stroke="' + (dark ? '#231F20' : '#E2D8CA') + '" stroke-width="2"/><rect x="2" y="2" width="' + (W - 4) + '" height="40" rx="16" fill="' + (dark ? '#3A322D' : '#EFE7DB') + '"/><rect x="2" y="26" width="' + (W - 4) + '" height="16" fill="' + (dark ? '#3A322D' : '#EFE7DB') + '"/><circle cx="24" cy="22" r="6" fill="#D9534F"/><circle cx="44" cy="22" r="6" fill="#FBB44E"/><circle cx="64" cy="22" r="6" fill="#2E8B57"/><text x="' + (W / 2) + '" y="28" text-anchor="middle" class="cft" fill="' + (dark ? '#CFC5B8' : '#4A4540') + '">' + title + '</text>'; }
+function mono(x, y, s, col, size) { return '<text x="' + x + '" y="' + y + '" font-family="JetBrains Mono, monospace" font-size="' + (size || 18) + '" fill="' + col + '">' + s + '</text>'; }
+function fmtK(v) { return (v >= 0 ? '' : '−') + Math.abs(v).toFixed(2); }
+
+/* ===== 2D LJ 엔진 B (조절기 4종 + 압력조절기) · 환산단위 · 상자 3개 · 4개 동시 재생용 ===== */
+function LJ2B(N, L, T0, seed) {
+  var rc = 2.5, rc2 = rc * rc, dt = 0.005, dof = 2 * N - 2, s6c = 1 / Math.pow(rc2, 3), ecut = 4 * (s6c * s6c - s6c);
+  var x = new Float64Array(N), y = new Float64Array(N), vx = new Float64Array(N), vy = new Float64Array(N), fx = new Float64Array(N), fy = new Float64Array(N);
+  function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+  function gauss() { var u = Math.max(1e-9, rnd()), v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+  var nc = Math.ceil(Math.sqrt(N)), sp = Math.min(L / nc, 1.25), off = (L - sp * (nc - 1)) / 2;
+  for (var i = 0; i < N; i++) { x[i] = off + sp * (i % nc) + (rnd() - 0.5) * 0.12; y[i] = off + sp * Math.floor(i / nc) + (rnd() - 0.5) * 0.12; vx[i] = rnd() - 0.5; vy[i] = rnd() - 0.5; }
+  var cx = 0, cy = 0; for (i = 0; i < N; i++) { cx += vx[i]; cy += vy[i]; } cx /= N; cy /= N;
+  var k0 = 0; for (i = 0; i < N; i++) { vx[i] -= cx; vy[i] -= cy; k0 += 0.5 * (vx[i] * vx[i] + vy[i] * vy[i]); }
+  var sc = Math.sqrt(T0 * dof / (2 * k0)); for (i = 0; i < N; i++) { vx[i] *= sc; vy[i] *= sc; }
+  var S = { N: N, L: L, dt: dt, dof: dof, x: x, y: y, pe: 0, vir: 0, zeta: 0, n: 0 };
+  function forces() { S.pe = 0; S.vir = 0; for (var i = 0; i < N; i++) { fx[i] = 0; fy[i] = 0; } for (i = 0; i < N - 1; i++) for (var j = i + 1; j < N; j++) { var dx = x[i] - x[j], dy = y[i] - y[j]; dx -= S.L * Math.round(dx / S.L); dy -= S.L * Math.round(dy / S.L); var r2 = dx * dx + dy * dy; if (r2 < rc2 && r2 > 0.04) { var inv = 1 / r2, s6 = inv * inv * inv, fr = 24 * (2 * s6 * s6 - s6) * inv; fx[i] += fr * dx; fy[i] += fr * dy; fx[j] -= fr * dx; fy[j] -= fr * dy; S.pe += 4 * (s6 * s6 - s6) - ecut; S.vir += fr * r2; } } }
+  forces();
+  S.kin = function () { var k = 0; for (var i = 0; i < N; i++) k += 0.5 * (vx[i] * vx[i] + vy[i] * vy[i]); return k; };
+  S.T = function () { return 2 * S.kin() / dof; }; S.E = function () { return S.kin() + S.pe; }; S.P = function () { return (S.kin() + 0.5 * S.vir) / (S.L * S.L); };
+  /* mode: 'nve' | 'rescale' | 'ber' | 'nh' | 'lang' ; opt: {tau, T0, gamma, baro:{P0,tauP}} */
+  S.step = function (mode, opt) {
+    opt = opt || {}; var Tt = opt.T0 || T0;
+    for (var i = 0; i < N; i++) { vx[i] += 0.5 * dt * fx[i]; vy[i] += 0.5 * dt * fy[i]; x[i] += dt * vx[i]; y[i] += dt * vy[i]; x[i] -= S.L * Math.floor(x[i] / S.L); y[i] -= S.L * Math.floor(y[i] / S.L); }
+    forces();
+    for (i = 0; i < N; i++) { vx[i] += 0.5 * dt * fx[i]; vy[i] += 0.5 * dt * fy[i]; }
+    var T = S.T(), lam = 1;
+    if (mode === 'rescale') lam = Math.sqrt(Tt / Math.max(T, 1e-6));
+    else if (mode === 'ber') { lam = Math.sqrt(1 + (dt / (opt.tau || 0.5)) * (Tt / Math.max(T, 1e-6) - 1)); lam = Math.max(0.9, Math.min(1.1, lam)); }
+    else if (mode === 'nh') { var Q = opt.Q || 0.25; S.zeta += dt * (T / Tt - 1) / Q; lam = Math.max(0.9, Math.min(1.1, 1 - S.zeta * dt)); }
+    if (lam !== 1) for (i = 0; i < N; i++) { vx[i] *= lam; vy[i] *= lam; }
+    if (mode === 'lang') { var g = opt.gamma || 1.0, sg = Math.sqrt(2 * g * Tt * dt); for (i = 0; i < N; i++) { vx[i] += -g * vx[i] * dt + sg * gauss(); vy[i] += -g * vy[i] * dt + sg * gauss(); } }
+    if (opt.baro) { var P = S.P(), mu = Math.sqrt(Math.max(0.9, Math.min(1.1, 1 - (dt / opt.baro.tauP) * (opt.baro.P0 - P)))); S.L *= mu; for (i = 0; i < N; i++) { x[i] *= mu; y[i] *= mu; } }
+    S.lam = lam; S.n++;
+  };
+  return S;
+}
+function boxSVG(S, ox, oy, side, col, label) { var px = side / S.L, o = '<rect x="' + ox + '" y="' + (oy - side) + '" width="' + side + '" height="' + side + '" fill="#FFFFFF" stroke="' + col + '" stroke-width="3" stroke-dasharray="10 8"/>'; for (var i = 0; i < S.N; i++) o += '<circle cx="' + (ox + S.x[i] * px).toFixed(1) + '" cy="' + (oy - S.y[i] * px).toFixed(1) + '" r="' + Math.max(6, Math.min(12, side / S.L / 2.2)).toFixed(0) + '" fill="' + (i ? col : '#231F20') + '"/>'; if (label) o += '<text x="' + (ox + side / 2) + '" y="' + (oy - side - 12) + '" text-anchor="middle" class="cfh" fill="' + col + '" font-size="22">' + label + '</text>'; return o; }
+function strip(x, y, w, h, arr, lo, hi, col, lab, ref) { var o = '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="8" fill="#F6F0E7"/>'; if (ref !== undefined) { var yr = y + h - (ref - lo) / (hi - lo) * h; o += '<line x1="' + x + '" y1="' + yr.toFixed(1) + '" x2="' + (x + w) + '" y2="' + yr.toFixed(1) + '" stroke="#E37F1A" stroke-dasharray="6 5" stroke-width="2"/>'; } var d = ''; arr.forEach(function (v, i) { var vv = Math.max(lo, Math.min(hi, v)); d += (i ? 'L' : 'M') + (x + i / Math.max(1, arr.length - 1) * w).toFixed(1) + ' ' + (y + h - (vv - lo) / (hi - lo) * h).toFixed(1); }); o += '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="2.5"/>'; o += '<text x="' + (x + 8) + '" y="' + (y + 20) + '" class="cfm" font-size="17" fill="#4A4540">' + lab + (arr.length ? ' ' + fmtK(arr[arr.length - 1]) : '') + '</text>'; return o; }
+
+/* ===== 4장 · 표지: 상자 3개 NVE · NVT · NPT 동시 재생 ===== */
+function ens3(root, RAF, compact) {
+  var W = compact ? 560 : 1588, H = compact ? 560 : 560, N = 8, L = 7, T0 = 0.6;
+  var B = [LJ2B(N, L, T0, 7), LJ2B(N, L, T0, 7), LJ2B(N, L, T0, 7)], names = ['NVE', 'NVT', 'NPT'], cols = ['#4F7FB0', '#E37F1A', '#2E8B57'], sub = [__L('밀폐 병 · 열욕 없음 · E 고정','sealed bottle · no heat bath · E fixed'), __L('항온 수조 · T 고정','water bath · T fixed'), __L('피스톤 실린더 · T · P 고정','piston cylinder · T · P fixed')];
+  var hist = [[[], [], []], [[], [], []], [[], [], []]], E0 = B[0].E(), t0 = CLK(), Hn = 160;
+  function f(now) {
+    var st = stepOf(root);
+    for (var b = 0; b < 3; b++) { for (var s = 0; s < 5; s++) B[b].step(b === 0 ? 'nve' : (b === 1 ? 'ber' : 'ber'), b === 2 ? { tau: 0.5, T0: T0, baro: { P0: 0.6, tauP: 2.0 } } : { tau: 0.5, T0: T0 }); hist[b][0].push(B[b].E()); hist[b][1].push(B[b].T()); hist[b][2].push(B[b].L * B[b].L); if (hist[b][0].length > Hn) { hist[b][0].shift(); hist[b][1].shift(); hist[b][2].shift(); } }
+    var o = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cfig">';
+    if (compact) {
+      
+      for (b = 0; b < 3; b++) { var ox = 20 + b * 180, side = 150; o += boxSVG(B[b], ox, 60 + side, side, cols[b], names[b]); }
+      for (b = 0; b < 3; b++) { var yb = 250 + b * 100; o += '<text x="20" y="' + (yb + 18) + '" class="cfh" fill="' + cols[b] + '" font-size="18">' + names[b] + '</text>' + strip(90, yb, 140, 76, hist[b][0], E0 - 1.5, E0 + 1.5, cols[b], 'E', E0) + strip(240, yb, 140, 76, hist[b][1], 0, 1.6, cols[b], 'T', T0) + strip(390, yb, 150, 76, hist[b][2], 30, 70, cols[b], 'V', L * L); }
+      o += __L('<text x="280" y="548" text-anchor="middle" class="cfmu">점선 = 고정 목표 · 수평인 띠가 고정량</text>','<text x="280" y="548" text-anchor="middle" class="cfmu">dotted line = fixed target · the flat band is the fixed quantity</text>');
+    } else {
+      for (b = 0; b < 3; b++) { var on = !st || st === b + 1, X = 40 + b * 530, side2 = 300; o += '<g opacity="' + (on ? 1 : 0.35) + '"><rect x="' + (X - 20) + '" y="10" width="500" height="540" rx="18" fill="' + (st === b + 1 ? '#FFF1E0' : '#F6F0E7') + '"/>' + boxSVG(B[b], X + 10, 60 + side2, side2, cols[b], names[b] + ' · ' + sub[b]); o += strip(X + 330, 70, 140, 80, hist[b][0], E0 - 1.5, E0 + 1.5, cols[b], 'E', E0) + strip(X + 330, 170, 140, 80, hist[b][1], 0, 1.6, cols[b], 'T', T0) + strip(X + 330, 270, 140, 80, hist[b][2], 30, 70, cols[b], 'V = L²', L * L); o += '<text x="' + (X + 230) + '" y="410" text-anchor="middle" class="cfs" font-size="20">' + [__L('E 수평 · T · P 요동 → 적분 점검','E flat · T · P fluctuate → integration check'), __L('T 가 T₀ 에 붙고 E 는 표류 → 수송 물성','T locks to T₀, E drifts → transport properties'), __L('L 이 움직여 P₀ 로 → 평형 밀도','L moves to reach P₀ → equilibrium density')][b] + '</text><text x="' + (X + 230) + '" y="444" text-anchor="middle" class="cfm" fill="' + cols[b] + '">' + [__L('고정: N · V · E','Fixed: N · V · E'), __L('고정: N · V · T','Fixed: N · V · T'), __L('고정: N · P · T','Fixed: N · P · T')][b] + '</text></g>'; }
+      o += __L('<rect x="394" y="470" width="800" height="48" rx="12" fill="#231F20"/><text x="794" y="501" text-anchor="middle" class="cfw" font-size="20">실무 순서: NPT 로 부피 결정 → 그 부피에서 NVT 로 물성 · 적분 점검은 NVE 로</text>','<rect x="394" y="470" width="800" height="48" rx="12" fill="#231F20"/><text x="794" y="501" text-anchor="middle" class="cfw" font-size="20">Practice: NPT sets volume → NVT at that volume for properties · NVE for integration check</text>');
+    }
+    o += '</svg>'; root.innerHTML = o; RAF(f);
+  }
+  RAF(f);
+}
+EMB["ens3"] = function (root, RAF) { ens3(root, RAF, false); };
+EMB["ens3c"] = function (root, RAF) { ens3(root, RAF, true); };
+
+/* ===== 7장: 조절기 4종 동시 재생 · σ_T 실시간 ===== */
+EMB["thermo4"] = function (root, RAF) {
+  var W = 1588, H = 560, N = 8, L = 7, Ti = 1.5, T0 = 0.6, modes = ['rescale', 'ber', 'nh', 'lang'], names = ['① velocity rescale', '② Berendsen τ 0.5', '③ Nosé–Hoover', '④ Langevin γ 1'], cols = ['#6E655C', '#4F7FB0', '#E37F1A', '#2E8B57'], use = [__L('초기 가열 · 냉각','Initial heating · cooling'), __L('빠른 평형화','Fast equilibration'), __L('생산 구간 기본','Default for production'), __L('불안정한 계의 평형화','Equilibrating unstable systems')];
+  var B = modes.map(function () { return LJ2B(N, L, Ti, 11); }), hist = [[], [], [], []], exp = Math.sqrt(2 / (2 * N - 2)), t0 = CLK(), WIN = 300;
+  function sig(a) { if (a.length < 20) return 0; var s = a.slice(-200), m = s.reduce(function (p, q) { return p + q; }, 0) / s.length, v = 0; s.forEach(function (q) { v += (q - m) * (q - m); }); return Math.sqrt(v / s.length) / T0; }
+  function f(now) {
+    var st = stepOf(root), o = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cfig">';
+    for (var b = 0; b < 4; b++) { for (var s = 0; s < 4; s++) B[b].step(modes[b], { tau: 0.5, T0: T0, Q: 0.25, gamma: 1 }); hist[b].push(B[b].T()); if (hist[b].length > WIN) hist[b].shift(); }
+    /* 왼쪽: T 시계열 4개 겹치기 */
+    var X0 = 70, X1 = 1020, Y0 = 470, Y1 = 50;
+    o += '<rect x="20" y="10" width="1040" height="540" rx="18" fill="#FFFFFF" stroke="#E2D8CA" stroke-width="2"/><line x1="' + X0 + '" y1="' + Y0 + '" x2="' + X1 + '" y2="' + Y0 + '" stroke="#6E655C" stroke-width="2"/><line x1="' + X0 + '" y1="' + Y0 + '" x2="' + X0 + '" y2="' + Y1 + '" stroke="#6E655C" stroke-width="2"/>';
+    var Y = function (t) { return Y0 - Math.min(1.8, Math.max(0, t)) / 1.8 * (Y0 - Y1); };
+    [0, 0.6, 1.2, 1.8].forEach(function (t) { o += '<text x="' + (X0 - 10) + '" y="' + (Y(t) + 6) + '" text-anchor="end" class="cfm" fill="#4A4540" font-size="16">' + t.toFixed(1) + '</text>'; });
+    o += '<line x1="' + X0 + '" y1="' + Y(T0) + '" x2="' + X1 + '" y2="' + Y(T0) + '" stroke="#E37F1A" stroke-dasharray="8 6" stroke-width="2"/><text x="' + X1 + '" y="' + (Y(T0) - 8) + '" text-anchor="end" class="cfm" fill="#C8610C">T₀ = 0.6</text>';
+    o += '<text x="' + X0 + __L('" y="36" class="cfh" font-size="20">T (환산단위) · 같은 상자 4개 · 1.5 → 0.6 · 최근 ','" y="36" class="cfh" font-size="20">T (reduced units) · 4 boxes, same setup · 1.5 → 0.6 · latest ') + WIN + __L(' 표본</text>',' samples</text>');
+    for (b = 0; b < 4; b++) { var on = !st || st === b + 1, d = ''; hist[b].forEach(function (v, i) { d += (i ? 'L' : 'M') + (X0 + i / (WIN - 1) * (X1 - X0)).toFixed(1) + ' ' + Y(v).toFixed(1); }); o += '<path d="' + d + '" fill="none" stroke="' + cols[b] + '" stroke-width="' + (on ? 2.5 : 1.5) + '" opacity="' + (on ? 1 : 0.25) + '"/>'; }
+    o += __L('<text x="545" y="510" text-anchor="middle" class="cfs">스텝 (Δt 0.005 τ) → 최근 ','<text x="545" y="510" text-anchor="middle" class="cfs">step (Δt 0.005 τ) → latest ') + WIN + __L(' 개가 흐른다</text>',' flow past</text>');
+    /* 오른쪽: σ_T 막대 실시간 */
+    o += __L('<g transform="translate(1090,10)"><rect x="0" y="0" width="478" height="540" rx="18" fill="#F6F0E7"/><text x="24" y="40" class="cfh" font-size="20">σ<tspan baseline-shift="sub" font-size="14">T</tspan> / T₀ (최근 200 표본)</text><line x1="','<g transform="translate(1090,10)"><rect x="0" y="0" width="478" height="540" rx="18" fill="#F6F0E7"/><text x="24" y="40" class="cfh" font-size="20">σ<tspan baseline-shift="sub" font-size="14">T</tspan> / T₀ (latest 200 samples)</text><line x1="') + (30 + exp / 0.6 * 400) + '" y1="56" x2="' + (30 + exp / 0.6 * 400) + '" y2="430" stroke="#2E8B57" stroke-dasharray="6 5" stroke-width="2"/><text x="' + (30 + exp / 0.6 * 400) + __L('" y="452" text-anchor="middle" class="cfm" fill="#2E8B57">기대 √(2/dof) = ','" y="452" text-anchor="middle" class="cfm" fill="#2E8B57">expected √(2/dof) = ') + exp.toFixed(3) + '</text>';
+    for (b = 0; b < 4; b++) { var sg = sig(hist[b]), on2 = !st || st === b + 1, y = 70 + b * 90, w = Math.min(430, sg / 0.6 * 400); o += '<g opacity="' + (on2 ? 1 : 0.4) + '"><text x="30" y="' + (y + 14) + '" class="cfh" fill="' + cols[b] + '" font-size="19">' + names[b] + '</text><rect x="30" y="' + (y + 24) + '" width="' + Math.max(4, w).toFixed(0) + '" height="26" rx="6" fill="' + cols[b] + '"/><text x="' + (40 + Math.max(4, w)).toFixed(0) + '" y="' + (y + 44) + '" class="cfm" fill="' + cols[b] + '">' + sg.toFixed(3) + '</text><text x="30" y="' + (y + 72) + '" class="cfmu" font-size="16">' + use[b] + '</text></g>'; }
+    o += __L('<rect x="24" y="470" width="430" height="54" rx="10" fill="#231F20"/><text x="239" y="503" text-anchor="middle" class="cfw" font-size="18">요동 = 기대값 → 통계 OK · 0 또는 작음 → 평형화 전용</text></g>','<rect x="24" y="470" width="430" height="54" rx="10" fill="#231F20"/><text x="239" y="503" text-anchor="middle" class="cfw" font-size="18">fluctuation = expected → stats OK · 0 or small → equilibration only</text></g>');
+    o += '</svg>'; root.innerHTML = o; RAF(f);
+  }
+  RAF(f);
+};
+
+/* ===== 8장: TWEAK τ_T · 페이지 로드 시 2D 엔진으로 계산해 정적 그림 ===== */
+(function () {
+  var a = document.getElementById('w05-tw1'), b = document.getElementById('w05-tw2'); if (!a || !b) return;
+  function run(tauMul) { var S = LJ2D(8, 7, 1.5, 11), tau = tauMul * S.dt, out = []; for (var i = 0; i < 4000; i++) { S.step(true, tau, 0.6); out.push(S.T()); } var tail = out.slice(2000), m = tail.reduce(function (p, q) { return p + q; }, 0) / tail.length, v = 0; tail.forEach(function (q) { v += (q - m) * (q - m); }); return { T: out, sig: Math.sqrt(v / tail.length) / 0.6 }; }
+  function draw(el, lab, r, col) { var X0 = 60, X1 = 680, Y0 = 220, Y1 = 20, o = '<svg viewBox="0 0 700 260" class="cfig"><line x1="' + X0 + '" y1="' + Y0 + '" x2="' + X1 + '" y2="' + Y0 + '" stroke="#6E655C" stroke-width="2"/><line x1="' + X0 + '" y1="' + Y0 + '" x2="' + X0 + '" y2="' + Y1 + '" stroke="#6E655C" stroke-width="2"/>'; var Y = function (t) { return Y0 - Math.min(2, t) / 2 * (Y0 - Y1); }; o += '<line x1="' + X0 + '" y1="' + Y(0.6) + '" x2="' + X1 + '" y2="' + Y(0.6) + '" stroke="#E37F1A" stroke-dasharray="8 6" stroke-width="2"/><text x="' + X1 + '" y="' + (Y(0.6) - 8) + '" text-anchor="end" class="cfm" fill="#C8610C" font-size="16">T₀ 0.6</text>'; var d = ''; r.T.forEach(function (t, i) { if (i % 4 === 0) d += (d ? 'L' : 'M') + (X0 + i / 3999 * (X1 - X0)).toFixed(1) + ' ' + Y(t).toFixed(1); }); o += '<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="2"/><text x="' + X0 + '" y="' + (Y1 - 2) + __L('" class="cfs" font-size="16">T · 4,000 스텝</text><text x="370" y="250" text-anchor="middle" class="cfmu" font-size="15">','" class="cfs" font-size="16">T · 4,000 steps</text><text x="370" y="250" text-anchor="middle" class="cfmu" font-size="15">') + lab + '</text></svg>'; el.innerHTML = o; }
+  var r1 = run(1), r2 = run(100);
+  draw(a, __L('간격 1배 · 첫 스텝에 목표 온도','interval 1x · target temperature at first step'), r1, '#6E655C'); draw(b, __L('간격 100배 · 서서히 접근 뒤 요동','interval 100x · gradual approach, then fluctuation'), r2, '#4F7FB0');
+  document.getElementById('w05-tw1n').innerHTML = __L('흔들림 폭 비율 ','fluctuation width ratio ') + r1.sig.toFixed(3); document.getElementById('w05-tw2n').innerHTML = __L('흔들림 폭 비율 ','fluctuation width ratio ') + r2.sig.toFixed(3) + __L(' (기대 0.378)',' (expected 0.378)');
+})();
+
+/* ===== 12장: 평형 판정 · 시계열이 밀려오고 기준 4 가 차례로 ✓ ===== */
+EMB["equil"] = function (root, RAF) {
+  var D = window.W05_T || [], n = D.length, teq = 60, W = 1588, H = 560, t0 = CLK();
+  function mean(a) { return a.reduce(function (p, q) { return p + q; }, 0) / a.length; }
+  var post = D.slice(teq), half = Math.floor(post.length / 2), m1 = mean(post.slice(0, half)), m2 = mean(post.slice(half)), se = 2.30;
+  function f(now) {
+    var st = stepOf(root), t = st ? [2.9, 5.9, 8.9, 11.9][st - 1] : ((now - t0) / 1000) % 12, k = Math.min(3, Math.floor(t / 3)), u = (t % 3) / 3;
+    var shown = k === 0 ? Math.max(40, Math.floor(n * Math.min(1, u * 1.05))) : n;
+    var X0 = 70, X1 = 1040, Y0 = 440, Y1 = 60, tmin = 190, tmax = 245, X = function (i) { return X0 + i / (n - 1) * (X1 - X0); }, Y = function (v) { return Y0 - (Math.max(tmin, Math.min(tmax, v)) - tmin) / (tmax - tmin) * (Y0 - Y1); };
+    var o = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cfig"><rect x="20" y="10" width="1060" height="540" rx="18" fill="#FFFFFF" stroke="#E2D8CA" stroke-width="2"/>';
+    if (k >= 1) o += '<rect x="' + X0 + '" y="' + Y1 + '" width="' + (X(teq) - X0) + '" height="' + (Y0 - Y1) + '" fill="#F6F0E7"/><text x="' + ((X0 + X(teq)) / 2) + '" y="' + (Y1 + 24) + __L('" text-anchor="middle" class="cfm" fill="#6E655C" font-size="15">폐기</text>','" text-anchor="middle" class="cfm" fill="#6E655C" font-size="15">discard</text>');
+    o += '<line x1="' + X0 + '" y1="' + Y0 + '" x2="' + X1 + '" y2="' + Y0 + '" stroke="#6E655C" stroke-width="2"/><line x1="' + X0 + '" y1="' + Y0 + '" x2="' + X0 + '" y2="' + Y1 + '" stroke="#6E655C" stroke-width="2"/>';
+    [200, 220, 240].forEach(function (v) { o += '<text x="' + (X0 - 10) + '" y="' + (Y(v) + 6) + '" text-anchor="end" class="cfm" fill="#4A4540" font-size="16">' + v + '</text>'; });
+    [0, 250, 500, 750, 1000].forEach(function (s) { o += '<text x="' + X(s) + '" y="' + (Y0 + 26) + '" text-anchor="middle" class="cfm" fill="#4A4540" font-size="15">' + s + '</text>'; });
+    o += '<text x="' + X0 + '" y="' + (Y1 - 14) + __L('" class="cfh" font-size="19">T (K) · W03 LJ 유체 64원자 NVE · 1,001 스텝</text><text x="555" y="','" class="cfh" font-size="19">T (K) · W03 LJ fluid 64 atoms NVE · 1,001 steps</text><text x="555" y="') + (Y0 + 54) + __L('" text-anchor="middle" class="cfs" font-size="17">스텝 (Δt 1 fs)</text>','" text-anchor="middle" class="cfs" font-size="17">step (Δt 1 fs)</text>');
+    var d = '', dm = '', wlen = 25; for (var i = 0; i < shown; i++) { d += (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(D[i]).toFixed(1); if (i >= wlen) { var s = 0; for (var j = i - wlen; j < i; j++) s += D[j]; dm += (dm ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(s / wlen).toFixed(1); } }
+    o += '<path d="' + d + '" fill="none" stroke="#4F7FB0" stroke-width="1.5" opacity=".8"/><path d="' + dm + '" fill="none" stroke="#231F20" stroke-width="3"/>';
+    if (k >= 1) o += '<line x1="' + X(teq) + '" y1="' + Y1 + '" x2="' + X(teq) + '" y2="' + Y0 + '" stroke="#C8610C" stroke-width="3"/><text x="' + (X(teq) + 8) + '" y="' + (Y0 - 10) + '" class="cfm" fill="#C8610C">t_eq = 60</text>';
+    if (k >= 2) { var xa = X(teq), xb = X(teq + half), xc = X1; o += '<line x1="' + xa + '" y1="' + Y(m1) + '" x2="' + xb + '" y2="' + Y(m1) + '" stroke="#E37F1A" stroke-width="4"/><line x1="' + xb + '" y1="' + Y(m2) + '" x2="' + xc + '" y2="' + Y(m2) + '" stroke="#2E8B57" stroke-width="4"/><text x="' + ((xa + xb) / 2) + '" y="' + (Y(m1) - 12) + __L('" text-anchor="middle" class="cfm" fill="#C8610C">전반 ','" text-anchor="middle" class="cfm" fill="#C8610C">first half ') + m1.toFixed(1) + '</text><text x="' + ((xb + xc) / 2) + '" y="' + (Y(m2) - 12) + __L('" text-anchor="middle" class="cfm" fill="#2E8B57">후반 ','" text-anchor="middle" class="cfm" fill="#2E8B57">second half ') + m2.toFixed(1) + '</text><text x="555" y="' + (Y1 + 24) + __L('" text-anchor="middle" class="cfh" font-size="19">|전반 − 후반| = ','" text-anchor="middle" class="cfh" font-size="19">|first − second half| = ') + Math.abs(m1 - m2).toFixed(1) + ' K  vs  2 SE = ' + (2 * se).toFixed(1) + ' K</text>'; }
+    /* 오른쪽 기준 카드 */
+    var crit = [[__L('① 전반 · 후반 차 < 2 SE','① first-vs-second-half diff < 2 SE'), Math.abs(m1 - m2).toFixed(1) + ' K < ' + (2 * se).toFixed(1) + ' K'], [__L('② 이동평균 기울기 ≈ 0','② moving-average slope ≈ 0'), __L('t_eq 뒤 부호 교대','sign alternates after t_eq')], [__L('③ NVE 드리프트 |ΔE|/(N·t) < 10⁻⁴','③ NVE drift |ΔE|/(N·t) < 10⁻⁴'), '≈ 10⁻⁵ ε/τ (W03)'], [__L('④ 후반 절반 밀도 변화 < 0.5 %','④ density change in second half < 0.5 %'), __L('NVE · 부피 고정 → 해당 없음','NVE · fixed volume → n/a')]];
+    var nok = k < 3 ? 0 : Math.min(4, Math.floor(u * 5));
+    o += __L('<g transform="translate(1100,10)"><rect x="0" y="0" width="468" height="540" rx="18" fill="#F6F0E7"/><text x="24" y="40" class="cfh" font-size="20">평형 판정 기준 4 · 모두 통과</text>','<g transform="translate(1100,10)"><rect x="0" y="0" width="468" height="540" rx="18" fill="#F6F0E7"/><text x="24" y="40" class="cfh" font-size="20">4 equilibrium criteria · all passed</text>');
+    crit.forEach(function (c, i) { var ok = i < nok, y = 64 + i * 100; o += '<rect x="20" y="' + y + '" width="428" height="86" rx="12" fill="' + (ok ? '#E8F3EC' : '#FFFFFF') + '" stroke="' + (ok ? '#2E8B57' : '#E2D8CA') + '" stroke-width="2"/><text x="40" y="' + (y + 34) + '" class="cfh" font-size="18">' + c[0] + '</text><text x="40" y="' + (y + 64) + '" class="cfs" font-size="16">' + c[1] + '</text>'; if (ok) o += '<circle cx="420" cy="' + (y + 28) + '" r="14" fill="#2E8B57"/><path d="M412 ' + (y + 28) + ' l5 5 10 -10" fill="none" stroke="#fff" stroke-width="3"/>'; });
+    o += '<text x="234" y="500" text-anchor="middle" class="cfm" fill="#C8610C" font-size="16">' + [__L('① 이동평균(검은 선)에서 추세 소멸 시점 탐색','① Find where the trend vanishes in the moving average (black line)'), __L('② t_eq 앞 폐기 · 평균에서 제외','② Discard before t_eq · exclude from the mean'), __L('③ 뒤를 둘로 나눠 평균 차를 2 SE 와 비교','③ Split the rest in two · compare mean difference with 2 SE'), nok >= 4 ? __L('④ 4기준 통과 → 시드 3개로 재확인','④ 4 criteria pass → recheck with 3 seeds') : __L('④ 기준을 하나씩 확인','④ Check criteria one by one')][k] + '</text></g>';
+    o += '</svg>'; root.innerHTML = o; RAF(f);
+  }
+  RAF(f);
+};
+
+/* ===== 14장: 자기상관 C(τ) → τ_c → N_eff ===== */
+EMB["acf"] = function (root, RAF) {
+  var D = (window.W05_T || []).slice(60), n = D.length, m = D.reduce(function (p, q) { return p + q; }, 0) / n, v0 = 0, i; for (i = 0; i < n; i++) v0 += (D[i] - m) * (D[i] - m);
+  var LAG = 200, C = []; for (var tau = 0; tau <= LAG; tau++) { var s = 0; for (i = 0; i + tau < n; i++) s += (D[i] - m) * (D[i + tau] - m); C.push(s / v0); }
+  var z = C.findIndex(function (c, idx) { return idx > 0 && c <= 0; }); if (z < 0) z = LAG; var tc = 0; for (i = 0; i < z; i++) tc += C[i]; var neff = n / (2 * tc), seN = Math.sqrt(v0 / n) / Math.sqrt(neff);
+  var W = 1588, H = 560, t0 = CLK();
+  function f(now) {
+    var st = stepOf(root), t = st ? [3.9, 7.9, 11.9][st - 1] : ((now - t0) / 1000) % 12, k = Math.min(2, Math.floor(t / 4)), u = (t % 4) / 4, shown = k === 0 ? Math.floor(LAG * Math.min(1, u * 1.1)) : LAG;
+    var X0 = 80, X1 = 1000, Y0 = 400, Y1 = 60, X = function (l) { return X0 + l / LAG * (X1 - X0); }, Y = function (c) { return Y0 - (Math.max(-0.3, Math.min(1, c)) + 0.3) / 1.3 * (Y0 - Y1); };
+    var o = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cfig"><rect x="20" y="10" width="1040" height="540" rx="18" fill="#FFFFFF" stroke="#E2D8CA" stroke-width="2"/>';
+    if (k >= 1) { var da = 'M' + X(0) + ' ' + Y(0); for (i = 0; i <= z; i++) da += 'L' + X(i).toFixed(1) + ' ' + Y(C[i]).toFixed(1); da += 'L' + X(z) + ' ' + Y(0) + 'Z'; o += '<path d="' + da + '" fill="#F99D1C" opacity="' + (0.15 + 0.35 * Math.min(1, k === 1 ? u * 1.5 : 1)) + '"/>'; }
+    o += '<line x1="' + X0 + '" y1="' + Y(0) + '" x2="' + X1 + '" y2="' + Y(0) + '" stroke="#6E655C" stroke-width="2"/><line x1="' + X0 + '" y1="' + Y0 + '" x2="' + X0 + '" y2="' + Y1 + '" stroke="#6E655C" stroke-width="2"/>';
+    [0, 50, 100, 150, 200].forEach(function (l) { o += '<text x="' + X(l) + '" y="' + (Y(0) + 26) + '" text-anchor="middle" class="cfm" fill="#4A4540" font-size="15">' + l + '</text>'; });
+    [0, 0.5, 1].forEach(function (c) { o += '<text x="' + (X0 - 10) + '" y="' + (Y(c) + 6) + '" text-anchor="end" class="cfm" fill="#4A4540" font-size="16">' + c.toFixed(1) + '</text>'; });
+    o += '<text x="' + X0 + '" y="' + (Y1 - 16) + __L('" class="cfh" font-size="19">닮음 곡선(자기상관) · W03 온도 시계열 평형 시점 이후 ','" class="cfh" font-size="19">Similarity curve (autocorrelation) · W03 temperature series after equilibrium time, ') + n + __L('점</text><text x="540" y="',' points</text><text x="540" y="') + (Y(0) + 56) + __L('" text-anchor="middle" class="cfs" font-size="17">지연 τ (스텝)</text>','" text-anchor="middle" class="cfs" font-size="17">lag τ (steps)</text>');
+    var d = ''; for (i = 0; i <= shown; i++) d += (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(C[i]).toFixed(1); o += '<path d="' + d + '" fill="none" stroke="#4F7FB0" stroke-width="3"/>';
+    if (k >= 1) o += '<line x1="' + X(z) + '" y1="' + Y1 + '" x2="' + X(z) + '" y2="' + Y(0) + '" stroke="#C8610C" stroke-dasharray="8 6" stroke-width="2"/><text x="' + (X(z) + 8) + '" y="' + (Y1 + 20) + __L('" class="cfm" fill="#C8610C">첫 0 교차 ','" class="cfm" fill="#C8610C">first 0 crossing ') + z + __L(' 스텝</text><text x="',' steps</text><text x="') + X(z / 2) + '" y="' + (Y(0.45)) + __L('" text-anchor="middle" class="cfh" fill="#C8610C" font-size="22">면적 = 상관 시간 ≈ ','" text-anchor="middle" class="cfh" fill="#C8610C" font-size="22">area = correlation time ≈ ') + tc.toFixed(1) + '</text>';
+    o += __L('<text x="540" y="500" text-anchor="middle" class="cfmu">τ 가 작을 때 C ≈ 1 (이웃 값이 닮음) → 0 으로 감쇠 · 촘촘히 저장해도 정보량은 그대로</text>','<text x="540" y="500" text-anchor="middle" class="cfmu">C ≈ 1 at small τ (neighbors alike) → decays to 0 · dense saving adds no information</text>');
+    var cards = [[__L('① 닮음 곡선의 모양','① Shape of the similarity curve'), __L('τ = 0 에서 1 · 약 50 스텝에 0 교차 · 그 사이 표본 = 비독립','1 at τ = 0 · crosses 0 at about 50 steps · samples in between = not independent')], [__L('② 상관 시간 = 면적 ≈ ','② Correlation time = area ≈ ') + tc.toFixed(1) + __L(' 스텝',' steps'), __L('expected_output 27.3 · 이 간격보다 촘촘한 표본 = 정보 중복','expected_output 27.3 · samples denser than this interval = redundant information')], [__L('③ 독립 표본 수 ≈ ','③ Independent samples ≈ ') + neff.toFixed(1), __L('오차 ≈ ','error ≈ ') + seN.toFixed(2) + __L(' K (표본 그대로 계산한 오차의 ',' K (') + Math.sqrt(n / neff).toFixed(0) + __L('배)','x the error from raw samples)')]];
+    o += '<g transform="translate(1100,10)"><rect x="0" y="0" width="468" height="540" rx="18" fill="#F6F0E7"/>';
+    cards.forEach(function (c, i) { var on = i === k, done = i < k, y = 30 + i * 150; o += '<rect x="20" y="' + y + '" width="428" height="130" rx="14" fill="' + (on ? '#FFF1E0' : (done ? '#FFFFFF' : '#F6F0E7')) + '" stroke="' + (on ? '#F99D1C' : (done ? '#E2D8CA' : '#E2D8CA')) + '" stroke-width="' + (on ? 3 : 2) + '" opacity="' + (i > k ? 0.45 : 1) + '"/><text x="40" y="' + (y + 40) + '" class="cfh" font-size="20">' + c[0] + '</text>'; var words = c[1].split(' '), line = '', ly = y + 72; words.forEach(function (w) { if ((line + ' ' + w).length > 30) { o += '<text x="40" y="' + ly + '" class="cfs" font-size="16">' + line + '</text>'; ly += 24; line = w; } else line = line ? line + ' ' + w : w; }); o += '<text x="40" y="' + ly + '" class="cfs" font-size="16">' + line + '</text>'; });
+    o += __L('<rect x="20" y="486" width="428" height="44" rx="10" fill="#231F20"/><text x="234" y="514" text-anchor="middle" class="cfw" font-size="17">궤적 길이 ≥ 상관 시간의 수십 배가 평균의 전제</text></g></svg>','<rect x="20" y="486" width="428" height="44" rx="10" fill="#231F20"/><text x="234" y="514" text-anchor="middle" class="cfw" font-size="17">Premise of averaging: trajectory length ≥ tens of correlation times</text></g></svg>');
+    root.innerHTML = o; RAF(f);
+  }
+  RAF(f);
+};
+
+/* ===== 18장: 실패 4유형 · 로그 창 4개 스크롤 ===== */
+EMB["fail4"] = function (root, RAF) {
+  var W = 1588, H = 560, t0 = CLK(), titles = [__L('① 첫 스텝 발산','① First-step blow-up'), __L('② 온도 급상승','② Temperature surge'), __L('③ NVE 드리프트','③ NVE drift'), __L('④ 시드 의존','④ Seed dependence')], fix = [__L('최소화 · soft 포텐셜','minimize · soft potential'), __L('Δt 절반 · X–H SHAKE','halve Δt · X–H SHAKE'), 'skin ↑ · pppm 1e−5', __L('t_eq 재판정 · 시드 3개','re-test t_eq · 3 seeds')], cause = [__L('초기 겹침 r ≪ σ','initial overlap r ≪ σ'), __L('Δt > 최고속 진동 1/10','Δt > 1/10 of fastest vibration'), __L('skin 과소 · kspace 부족','skin too small · kspace insufficient'), __L('초기 구조 의존 · 표집 부족','depends on initial structure · undersampling')];
+  function line(i, type) { var step = i * 100; if (type === 0) { if (i < 3) return [step + '  300.1  -5234.2  -4100.3  12.3', false]; if (i === 3) return ['300  1.2e+07  9.8e+09  9.8e+09  7e+08', true]; return ['ERROR: Lost atoms: original 750 current 731', true]; } if (type === 1) { var T = 300 + Math.max(0, i - 5) * 650; return [step + '  ' + T.toFixed(1) + '  ' + (-5200 + Math.max(0, i - 5) * 400).toFixed(1) + '  ' + (-4100 + Math.max(0, i - 5) * 900).toFixed(1) + '  ' + (10 + Math.max(0, i - 5) * 300).toFixed(0), T > 1000]; } if (type === 2) { var E = -4100.0 + i * 1.7; return [step + '  299.' + (i * 7 % 10) + '  -5234.' + (i * 3 % 10) + '  ' + E.toFixed(1) + '  11.' + (i % 10), i > 8]; } var fin = i % 2 ? 'seed 2 → ρ 1.012 ± 0.003' : 'seed 1 → ρ 0.998 ± 0.003'; return [i < 10 ? step + '  298.' + (i % 10) + '  -5230.' + (i % 10) + '  -4102.' + (i % 10) + '  1.0' : fin, i >= 10]; }
+  function f(now) {
+    var st = stepOf(root), t = st ? 11.5 : ((now - t0) / 1000) % 12, k = st ? st - 1 : Math.floor(t / 3), nl = st ? 14 : Math.min(14, Math.floor(t / 12 * 16)), o = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cfig">';
+    for (var w = 0; w < 4; w++) { var X = w * 397, on = !st || st === w + 1; o += '<g transform="translate(' + X + ',0)" opacity="' + (on || !st ? 1 : 0.4) + '">' + win(380, 440, 'log.lammps · ' + titles[w], true) + mono(14, 66, 'Step  Temp  PotEng  TotEng  Press', '#B8B0A6', 13); var start = Math.max(0, nl - 12); for (var i = start; i < nl; i++) { var L = line(i, w); o += mono(14, 90 + (i - start) * 24, L[0], L[1] ? '#F28B82' : '#F4EEE6', 13); } if (w === 2 && nl > 8) o += __L('<line x1="300" y1="330" x2="340" y2="110" stroke="#F28B82" stroke-width="3" stroke-dasharray="6 5"/><text x="300" y="100" class="cfm" fill="#F28B82" font-size="13">E 우상향</text>','<line x1="300" y1="330" x2="340" y2="110" stroke="#F28B82" stroke-width="3" stroke-dasharray="6 5"/><text x="300" y="100" class="cfm" fill="#F28B82" font-size="13">E drifts up</text>'); o += '<rect x="2" y="446" width="376" height="54" rx="10" fill="' + (k === w ? '#FFF1E0' : '#F6F0E7') + '" stroke="' + (k === w ? '#F99D1C' : '#E2D8CA') + __L('" stroke-width="2"/><text x="14" y="468" class="cfm" fill="#C8610C" font-size="14">원인 ','" stroke-width="2"/><text x="14" y="468" class="cfm" fill="#C8610C" font-size="14">cause ') + cause[w] + __L('</text><text x="14" y="490" class="cfh" font-size="15">조치 ','</text><text x="14" y="490" class="cfh" font-size="15">action ') + fix[w] + '</text></g>'; }
+    o += '<rect x="294" y="516" width="1000" height="40" rx="10" fill="#231F20"/><text x="794" y="542" text-anchor="middle" class="cfw" font-size="17">' + [__L('step 0~10 에 E 가 10¹⁰ → Lost atoms = 초기 겹침','E reaches 10¹⁰ at step 0~10 → Lost atoms = initial overlap'), __L('T 계단식 수천 K = Δt 과대','T stair-steps to thousands of K = Δt too large'), __L('E 가 우상향 직선 = 이웃 누락 · kspace 부족','E linear upward drift = missed neighbors · kspace insufficient'), __L('정상 종료인데 시드마다 값이 오차 밖 = 표집 부족','Normal exit but values differ beyond error across seeds = undersampling')][k] + '</text></svg>';
+    root.innerHTML = o; RAF(f);
+  }
+  RAF(f);
+};
+
+/* ===== 20장: 시드 1 ↔ 2 궤적 겹치기 ===== */
+EMB["seeds"] = function (root, RAF) {
+  var W = 1588, H = 520, N = 8, L = 7, T0 = 0.8, A = LJ2B(N, L, T0, 1), B2 = LJ2B(N, L, T0, 2), hT = [[], []], hE = [[], []], E0 = [A.E(), B2.E()], WIN = 240, t0 = CLK();
+  function f(now) {
+    for (var s = 0; s < 5; s++) { A.step('nve'); B2.step('nve'); } hT[0].push(A.T()); hT[1].push(B2.T()); hE[0].push(A.E()); hE[1].push(B2.E()); [hT[0], hT[1], hE[0], hE[1]].forEach(function (h) { if (h.length > WIN) h.shift(); });
+    var o = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="cfig"><rect x="20" y="10" width="520" height="500" rx="18" fill="#F6F0E7"/>', side = 420, ox = 70, oy = 470, px = side / L;
+    o += '<rect x="' + ox + '" y="' + (oy - side) + '" width="' + side + '" height="' + side + '" fill="#FFFFFF" stroke="#6E655C" stroke-width="2" stroke-dasharray="10 8"/><text x="' + (ox + side / 2) + __L('" y="36" text-anchor="middle" class="cfh" font-size="20">같은 상자 · 시드 1(파랑) · 시드 2(주황) · NVE</text>','" y="36" text-anchor="middle" class="cfh" font-size="20">Same box · seed 1 (blue) · seed 2 (orange) · NVE</text>');
+    for (var i = 0; i < N; i++) { o += '<circle cx="' + (ox + A.x[i] * px).toFixed(1) + '" cy="' + (oy - A.y[i] * px).toFixed(1) + '" r="12" fill="#4F7FB0" opacity=".85"/><circle cx="' + (ox + B2.x[i] * px).toFixed(1) + '" cy="' + (oy - B2.y[i] * px).toFixed(1) + '" r="12" fill="#E37F1A" opacity=".85"/>'; }
+    o += '<g transform="translate(570,10)"><rect x="0" y="0" width="998" height="500" rx="18" fill="#FFFFFF" stroke="#E2D8CA" stroke-width="2"/>' + strip(40, 50, 920, 170, hT[0], 0, 1.8, '#4F7FB0', __L('T 시드 1','T seed 1'), T0).replace('<rect', '<rect data-x="1"') + __L('<text x="40" y="40" class="cfh" font-size="19">온도 T · 두 시드가 갈라진다</text>','<text x="40" y="40" class="cfh" font-size="19">Temperature T · the two seeds diverge</text>');
+    var d = ''; hT[1].forEach(function (v, i) { d += (i ? 'L' : 'M') + (40 + i / (WIN - 1) * 920).toFixed(1) + ' ' + (220 - Math.max(0, Math.min(1.8, v)) / 1.8 * 170).toFixed(1); }); o += '<path d="' + d + __L('" fill="none" stroke="#E37F1A" stroke-width="2.5"/><text x="960" y="70" text-anchor="end" class="cfm" fill="#E37F1A">T 시드 2 ','" fill="none" stroke="#E37F1A" stroke-width="2.5"/><text x="960" y="70" text-anchor="end" class="cfm" fill="#E37F1A">T seed 2 ') + fmtK(hT[1][hT[1].length - 1]) + '</text>';
+    o += __L('<text x="40" y="270" class="cfh" font-size="19">에너지 E · 두 시드 모두 수평(보존)</text>','<text x="40" y="270" class="cfh" font-size="19">Energy E · both seeds flat (conserved)</text>') + strip(40, 280, 920, 120, hE[0], E0[0] - 1, E0[0] + 1, '#4F7FB0', __L('E 시드 1','E seed 1'), E0[0]);
+    var d2 = ''; hE[1].forEach(function (v, i) { d2 += (i ? 'L' : 'M') + (40 + i / (WIN - 1) * 920).toFixed(1) + ' ' + (400 - (Math.max(E0[0] - 1, Math.min(E0[0] + 1, v - E0[1] + E0[0])) - (E0[0] - 1)) / 2 * 120).toFixed(1); }); o += '<path d="' + d2 + '" fill="none" stroke="#E37F1A" stroke-width="2.5" stroke-dasharray="6 4"/>';
+    o += __L('<rect x="40" y="420" width="920" height="60" rx="12" fill="#231F20"/><text x="500" y="457" text-anchor="middle" class="cfw" font-size="19">W03 64원자: 시드 1 240.5 → 210.4 K · 시드 2 270.1 → 239.6 K · E 드리프트 둘 다 ~10⁻⁵</text></g></svg>','<rect x="40" y="420" width="920" height="60" rx="12" fill="#231F20"/><text x="500" y="457" text-anchor="middle" class="cfw" font-size="19">W03 64 atoms: seed 1 240.5 → 210.4 K · seed 2 270.1 → 239.6 K · E drift both ~10⁻⁵</text></g></svg>');
+    root.innerHTML = o; RAF(f);
+  }
+  RAF(f);
+};
+/* ===== 2D LJ 엔진 (원본 03주차 #25 logic.js 의 계산 코드 그대로 · 환산단위) ===== */
+function LJ2D(N, L, T0, seed) {
+  N = Math.max(2, Math.min(8, Math.round(N))); L = Math.max(5, Math.min(14, L));
+  var rc = 2.5, rc2 = rc * rc, dt = 0.005, dof = 2 * N - 2;
+  var s6c = 1 / Math.pow(rc2, 3), ecut = 4 * (s6c * s6c - s6c);
+  var x = new Float64Array(N), y = new Float64Array(N), vx = new Float64Array(N), vy = new Float64Array(N), fx = new Float64Array(N), fy = new Float64Array(N);
+  seed = seed || 7; function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+  var nc = Math.ceil(Math.sqrt(N)), sp = Math.min(L / nc, 1.25), off = (L - sp * (nc - 1)) / 2;
+  for (var i = 0; i < N; i++) { x[i] = off + sp * (i % nc) + (rnd() - 0.5) * 0.12; y[i] = off + sp * Math.floor(i / nc) + (rnd() - 0.5) * 0.12; vx[i] = rnd() - 0.5; vy[i] = rnd() - 0.5; }
+  var cx = 0, cy = 0; for (i = 0; i < N; i++) { cx += vx[i]; cy += vy[i]; } cx /= N; cy /= N;
+  var k0 = 0; for (i = 0; i < N; i++) { vx[i] -= cx; vy[i] -= cy; k0 += 0.5 * (vx[i] * vx[i] + vy[i] * vy[i]); }
+  var sc = Math.sqrt(T0 * dof / (2 * k0)); for (i = 0; i < N; i++) { vx[i] *= sc; vy[i] *= sc; }
+  var S = { N: N, L: L, dt: dt, dof: dof, x: x, y: y, vx: vx, vy: vy, fx: fx, fy: fy, pe: 0, vir: 0, lam: 1, n: 0 };
+  function forces() {
+    S.pe = 0; S.vir = 0; for (var i = 0; i < N; i++) { fx[i] = 0; fy[i] = 0; }
+    for (i = 0; i < N - 1; i++) for (var j = i + 1; j < N; j++) {
+      var dx = x[i] - x[j], dy = y[i] - y[j]; dx -= L * Math.round(dx / L); dy -= L * Math.round(dy / L);
+      var r2 = dx * dx + dy * dy;
+      if (r2 < rc2 && r2 > 0.04) { var inv = 1 / r2, s6 = inv * inv * inv, fr = 24 * (2 * s6 * s6 - s6) * inv; fx[i] += fr * dx; fy[i] += fr * dy; fx[j] -= fr * dx; fy[j] -= fr * dy; S.pe += 4 * (s6 * s6 - s6) - ecut; S.vir += fr * r2; }
+    }
+  }
+  forces();
+  S.kin = function () { var k = 0; for (var i = 0; i < N; i++) k += 0.5 * (vx[i] * vx[i] + vy[i] * vy[i]); return k; };
+  S.T = function () { return 2 * S.kin() / dof; }; S.E = function () { return S.kin() + S.pe; }; S.P = function () { return (S.kin() + 0.5 * S.vir) / (L * L); };
+  S.step = function (nvt, tauT, Tt) {
+    for (var i = 0; i < N; i++) { vx[i] += 0.5 * dt * fx[i]; vy[i] += 0.5 * dt * fy[i]; x[i] += dt * vx[i]; y[i] += dt * vy[i]; x[i] -= L * Math.floor(x[i] / L); y[i] -= L * Math.floor(y[i] / L); }
+    forces();
+    for (i = 0; i < N; i++) { vx[i] += 0.5 * dt * fx[i]; vy[i] += 0.5 * dt * fy[i]; }
+    if (nvt) { var T = S.T(), lam = Math.sqrt(1 + (dt / tauT) * (Tt / Math.max(T, 1e-6) - 1)); lam = Math.max(0.9, Math.min(1.1, lam)); S.lam = lam; for (i = 0; i < N; i++) { vx[i] *= lam; vy[i] *= lam; } }
+    S.n++;
+  };
+  return S;
+}
+function svgE(svg, t, a, p) { var e = document.createElementNS('http://www.w3.org/2000/svg', t); for (var k in a) e.setAttribute(k, a[k]); (p || svg).appendChild(e); return e; }
+
+
+/* ===== 조작형 8: NVE ⇄ NVT (원본 03주차 #25) ===== */
+(function () {
+  var root = document.getElementById('sim-ens'); if (!root) return;
+  var svg = root.querySelector('svg'), E = function (t, a) { return svgE(svg, t, a); };
+  var st = { N: 4, L: 5, T0: 0.6, nvt: false }, S, E0, sT = [], sE = [], sP = [], timer = null, els = {};
+  function build() {
+    S = LJ2D(st.N, st.L, st.T0, 7); E0 = S.E(); sT = []; sE = []; sP = []; while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var px = 380 / S.L, ox = 30, oy = 420; els.px = px; els.ox = ox; els.oy = oy;
+    E('rect', { x: ox, y: oy - 380, width: 380, height: 380, fill: '#FFFDFA', stroke: '#F99D1C', 'stroke-width': 2, 'stroke-dasharray': '10 8' });
+    E('text', { x: ox + 190, y: oy - 392, 'text-anchor': 'middle', 'font-size': 20, fill: '#4A403A' }).textContent = 'N ' + S.N + ' · L ' + S.L.toFixed(1) + 'σ · ρ ' + (S.N / (S.L * S.L)).toFixed(2) + __L(' · 점선 = 주기 셀',' · dotted line = periodic cell');
+    els.at = []; for (var i = 0; i < S.N; i++) els.at.push(E('circle', { r: Math.max(7, Math.min(13, 300 / S.L / 3)), fill: i ? '#156082' : '#FFFDFA', stroke: i ? '#FFFDFA' : '#231F20', 'stroke-width': 2 }));
+    els.arrow = E('line', { stroke: '#F99D1C', 'stroke-width': 4, 'stroke-linecap': 'round' });
+    var X0 = 470, X1 = 1170; els.X0 = X0; els.X1 = X1; els.rows = [];
+    [['(a) T = 2K / dof', '#156082'], ['(b) E = K + U', '#2E8B57'], ['(c) P = (K + ½Σr·F) / A', '#C4472D']].forEach(function (r, k) {
+      var yt = 40 + k * 145, yb = yt + 100;
+      E('text', { x: X0, y: yt - 10, 'font-size': 20, fill: '#4A403A' }).textContent = r[0];
+      E('line', { x1: X0, y1: yb, x2: X1, y2: yb, stroke: '#E6E1D9' }); E('line', { x1: X0, y1: yt, x2: X0, y2: yb, stroke: '#907D6A' });
+      var hi = E('text', { x: X0 - 6, y: yt + 8, 'text-anchor': 'end', 'font-size': 18, fill: '#907D6A' }), lo = E('text', { x: X0 - 6, y: yb, 'text-anchor': 'end', 'font-size': 18, fill: '#907D6A' });
+      var ref = E('line', { x1: X0, y1: yt, x2: X1, y2: yt, stroke: '#E37F1A', 'stroke-dasharray': '8 6', opacity: k === 0 ? 1 : 0 });
+      els.rows.push({ yt: yt, yb: yb, hi: hi, lo: lo, ref: ref, path: E('path', { fill: 'none', stroke: r[1], 'stroke-width': 2.5 }) });
+    });
+  }
+  function poly(arr, lo, hi, row) { var d = '', n = arr.length, dx = (els.X1 - els.X0) / 319; for (var i = 0; i < n; i++) { var v = Math.max(lo, Math.min(hi, arr[i])); d += (i ? 'L' : 'M') + (els.X0 + i * dx).toFixed(1) + ' ' + (row.yb - (v - lo) / (hi - lo) * (row.yb - row.yt)).toFixed(1); } return d; }
+  function draw() {
+    for (var i = 0; i < S.N; i++) { els.at[i].setAttribute('cx', els.ox + S.x[i] * els.px); els.at[i].setAttribute('cy', els.oy - S.y[i] * els.px); }
+    var fm = Math.hypot(S.fx[0], S.fy[0]) || 1e-9, len = Math.min(110, 6 + fm * 6), ax = els.ox + S.x[0] * els.px, ay = els.oy - S.y[0] * els.px;
+    els.arrow.setAttribute('x1', ax); els.arrow.setAttribute('y1', ay); els.arrow.setAttribute('x2', ax + S.fx[0] / fm * len); els.arrow.setAttribute('y2', ay - S.fy[0] / fm * len);
+    var T = S.T(), Ev = S.E(), P = S.P(); sT.push(T); sE.push(Ev); sP.push(P); if (sT.length > 320) { sT.shift(); sE.shift(); sP.shift(); }
+    var tmax = Math.max(1.5, st.T0 * 2.5), r0 = els.rows[0]; r0.path.setAttribute('d', poly(sT, 0, tmax, r0)); r0.hi.textContent = tmax.toFixed(1); r0.lo.textContent = '0';
+    var yy = r0.yb - st.T0 / tmax * (r0.yb - r0.yt); r0.ref.setAttribute('y1', yy); r0.ref.setAttribute('y2', yy);
+    var elo = E0 - 1, ehi = E0 + 1; if (st.nvt) { var mn = Math.min.apply(null, sE), mx = Math.max.apply(null, sE), es = Math.max(0.6, mx - mn); elo = mn - es * 0.15; ehi = mx + es * 0.15; }
+    var r1 = els.rows[1]; r1.path.setAttribute('d', poly(sE, elo, ehi, r1)); r1.hi.textContent = ehi.toFixed(2); r1.lo.textContent = elo.toFixed(2);
+    var pmn = Math.min.apply(null, sP), pmx = Math.max.apply(null, sP), span = Math.max(0.4, pmx - pmn), r2 = els.rows[2];
+    r2.path.setAttribute('d', poly(sP, pmn - span * 0.1, pmx + span * 0.1, r2)); r2.hi.textContent = (pmx + span * 0.1).toFixed(2); r2.lo.textContent = (pmn - span * 0.1).toFixed(2);
+    root.querySelector('[data-o=ens]').textContent = st.nvt ? 'NVT · Berendsen τ 0.5' : __L('NVE · 열욕 없음','NVE · no heat bath');
+    root.querySelector('[data-o=T]').textContent = T.toFixed(3); root.querySelector('[data-o=E]').textContent = Ev.toFixed(3) + (st.nvt ? __L(' (비보존)',' (not conserved)') : ' (E₀ ' + E0.toFixed(2) + ')');
+    root.querySelector('[data-o=P]').textContent = P.toFixed(3); root.querySelector('[data-o=lam]').textContent = st.nvt ? S.lam.toFixed(4) : ' · ';
+  }
+  function restart() { build(); if (timer) clearInterval(timer); timer = setInterval(function () { for (var s = 0; s < 8; s++) S.step(st.nvt, 0.5, st.T0); draw(); }, 33); }
+  root.querySelectorAll('input[type=range]').forEach(function (inp) { inp.addEventListener('input', function () { st[inp.dataset.k] = +inp.value; root.querySelector('[data-o=' + inp.dataset.k + ']').textContent = inp.value; restart(); }); });
+  root.querySelector('[data-act=ens]').onclick = function () { st.nvt = !st.nvt; restart(); };
+  root.querySelector('[data-act=reset]').onclick = function () { st = { N: 4, L: 5, T0: 0.6, nvt: false }; ['N', 'L', 'T0'].forEach(function (k) { root.querySelector('input[data-k=' + k + ']').value = st[k]; root.querySelector('[data-o=' + k + ']').textContent = st[k]; }); restart(); };
+  restart();
+})();
+
+/* ===== 조작형 21: 블록 평균 (W03 온도 시계열) ===== */
+(function () {
+  var root = document.getElementById('sim-blk'); if (!root) return;
+  var DATA = window.W05_T = [240.5,240.5,240.5,240.5,240.6,240.6,240.6,240.6,240.6,240.6,240.6,240.6,240.6,240.6,240.6,240.6,240.7,240.7,240.7,240.7,240.7,240.7,240.7,240.8,240.8,240.8,240.8,240.8,240.8,240.9,240.9,240.9,240.9,240.9,240.9,240.9,240.9,241.0,241.0,241.0,241.0,241.0,241.0,241.0,241.0,241.0,240.9,240.9,240.9,240.9,240.9,240.8,240.8,240.8,240.7,240.7,240.6,240.5,240.4,240.4,240.3,240.2,240.1,240.0,239.8,239.7,239.6,239.4,239.2,239.1,238.9,238.7,238.5,238.2,238.0,237.7,237.5,237.2,236.9,236.5,236.2,235.8,235.5,235.1,234.7,234.2,233.8,233.3,232.8,232.3,231.7,231.2,230.6,230.0,229.4,228.7,228.1,227.4,226.7,225.9,225.2,224.4,223.7,222.9,222.1,221.3,220.4,219.6,218.8,217.9,217.1,216.2,215.4,214.6,213.7,212.9,212.1,211.3,210.5,209.8,209.0,208.3,207.6,206.9,206.3,205.7,205.1,204.6,204.1,203.6,203.1,202.7,202.3,202.0,201.7,201.4,201.1,200.9,200.7,200.5,200.4,200.2,200.1,200.1,200.0,199.9,199.9,199.9,199.9,199.9,199.9,199.9,200.0,200.0,200.1,200.1,200.2,200.2,200.3,200.4,200.5,200.6,200.7,200.7,200.8,200.9,201.1,201.2,201.3,201.4,201.6,201.8,201.9,202.1,202.3,202.4,202.6,202.8,203.1,203.3,203.5,203.8,204.0,204.3,204.6,204.8,205.1,205.4,205.7,206.1,206.4,206.7,207.0,207.3,207.6,208.0,208.3,208.6,208.9,209.2,209.6,209.9,210.2,210.4,210.7,211.0,211.3,211.5,211.7,212.0,212.2,212.4,212.6,212.7,212.9,213.0,213.1,213.2,213.3,213.3,213.4,213.4,213.4,213.4,213.4,213.4,213.4,213.3,213.3,213.2,213.1,213.0,213.0,212.9,212.8,212.7,212.6,212.5,212.4,212.4,212.3,212.2,212.2,212.2,212.1,212.1,212.1,212.1,212.1,212.1,212.1,212.1,212.2,212.2,212.2,212.3,212.3,212.3,212.4,212.4,212.5,212.5,212.5,212.6,212.6,212.6,212.6,212.7,212.7,212.7,212.7,212.7,212.6,212.6,212.6,212.6,212.5,212.5,212.5,212.4,212.4,212.4,212.3,212.3,212.2,212.2,212.2,212.1,212.1,212.1,212.0,212.0,211.9,211.9,211.9,211.9,211.8,211.8,211.8,211.8,211.8,211.8,211.8,211.8,211.8,211.8,211.7,211.7,211.7,211.7,211.7,211.7,211.7,211.7,211.7,211.7,211.7,211.7,211.7,211.7,211.7,211.6,211.6,211.6,211.6,211.6,211.6,211.5,211.5,211.5,211.5,211.5,211.5,211.5,211.5,211.5,211.6,211.6,211.6,211.7,211.8,211.8,211.9,212.0,212.2,212.3,212.5,212.7,212.9,213.1,213.3,213.6,213.8,214.1,214.4,214.7,215.1,215.4,215.8,216.1,216.5,216.9,217.3,217.7,218.0,218.4,218.8,219.2,219.6,219.9,220.3,220.7,221.0,221.4,221.7,222.0,222.3,222.6,222.8,223.1,223.3,223.5,223.8,223.9,224.1,224.2,224.4,224.5,224.6,224.7,224.7,224.8,224.8,224.8,224.8,224.8,224.7,224.7,224.6,224.6,224.5,224.4,224.3,224.2,224.1,224.0,223.9,223.7,223.6,223.5,223.4,223.3,223.2,223.0,222.9,222.8,222.7,222.6,222.4,222.3,222.2,222.0,221.9,221.7,221.6,221.4,221.2,221.0,220.7,220.5,220.2,219.9,219.6,219.3,218.9,218.6,218.2,217.8,217.3,216.9,216.4,215.9,215.4,214.9,214.4,213.9,213.3,212.8,212.2,211.7,211.1,210.6,210.0,209.5,209.0,208.5,208.0,207.6,207.1,206.7,206.3,206.0,205.7,205.4,205.1,204.9,204.7,204.6,204.5,204.4,204.4,204.4,204.4,204.5,204.6,204.7,204.8,205.0,205.2,205.4,205.7,205.9,206.2,206.5,206.8,207.2,207.5,207.8,208.2,208.6,209.0,209.4,209.8,210.2,210.6,211.0,211.4,211.9,212.3,212.7,213.2,213.6,214.0,214.5,214.9,215.3,215.8,216.2,216.6,217.0,217.4,217.8,218.2,218.5,218.9,219.2,219.6,219.9,220.2,220.4,220.7,221.0,221.2,221.4,221.6,221.8,221.9,222.1,222.2,222.2,222.3,222.3,222.4,222.4,222.3,222.3,222.2,222.1,221.9,221.8,221.6,221.4,221.1,220.8,220.5,220.2,219.8,219.4,219.0,218.6,218.1,217.6,217.0,216.4,215.8,215.2,214.5,213.8,213.1,212.3,211.5,210.7,209.8,209.0,208.1,207.2,206.3,205.4,204.5,203.5,202.6,201.7,200.7,199.8,198.9,198.0,197.1,196.3,195.5,194.7,193.9,193.2,192.6,191.9,191.4,190.8,190.4,189.9,189.5,189.2,188.9,188.6,188.4,188.2,188.1,187.9,187.8,187.8,187.7,187.7,187.7,187.7,187.7,187.8,187.8,187.9,188.0,188.1,188.2,188.3,188.4,188.6,188.8,188.9,189.2,189.4,189.6,189.9,190.2,190.5,190.8,191.2,191.5,191.9,192.3,192.8,193.2,193.7,194.2,194.7,195.2,195.7,196.2,196.8,197.3,197.9,198.4,198.9,199.5,200.0,200.5,201.0,201.5,202.0,202.5,203.0,203.5,203.9,204.4,204.8,205.2,205.7,206.1,206.5,206.9,207.2,207.6,208.0,208.4,208.7,209.1,209.5,209.8,210.2,210.5,210.8,211.2,211.5,211.8,212.2,212.5,212.8,213.1,213.4,213.6,213.9,214.1,214.4,214.6,214.8,215.0,215.2,215.3,215.4,215.6,215.6,215.7,215.8,215.8,215.8,215.8,215.8,215.7,215.6,215.5,215.4,215.3,215.1,214.9,214.7,214.5,214.3,214.1,213.8,213.6,213.3,213.0,212.7,212.4,212.1,211.8,211.5,211.2,210.9,210.6,210.3,210.0,209.7,209.4,209.1,208.9,208.7,208.4,208.2,208.1,207.9,207.7,207.6,207.5,207.4,207.4,207.3,207.3,207.3,207.3,207.3,207.4,207.4,207.5,207.6,207.6,207.7,207.8,207.9,208.0,208.1,208.2,208.3,208.4,208.5,208.6,208.7,208.8,208.9,209.0,209.1,209.1,209.2,209.2,209.3,209.4,209.4,209.5,209.5,209.6,209.6,209.6,209.7,209.7,209.8,209.8,209.9,209.9,210.0,210.0,210.1,210.1,210.2,210.3,210.3,210.4,210.5,210.6,210.7,210.8,210.9,211.0,211.1,211.2,211.3,211.5,211.6,211.7,211.9,212.0,212.1,212.3,212.4,212.5,212.7,212.8,212.9,213.1,213.2,213.3,213.4,213.6,213.7,213.8,213.9,214.0,214.1,214.1,214.2,214.2,214.3,214.3,214.4,214.4,214.4,214.4,214.5,214.5,214.5,214.5,214.5,214.5,214.5,214.5,214.5,214.5,214.5,214.5,214.5,214.6,214.6,214.7,214.7,214.8,214.9,215.0,215.1,215.2,215.3,215.4,215.6,215.7,215.8,216.0,216.1,216.2,216.4,216.5,216.6,216.7,216.8,216.9,217.0,217.1,217.1,217.2,217.2,217.2,217.2,217.2,217.2,217.2,217.1,217.1,217.0,217.0,216.9,216.8,216.7,216.6,216.6,216.5,216.4,216.3,216.2,216.1,216.0,215.9,215.8,215.8,215.7,215.6,215.5,215.5,215.4,215.4,215.3,215.3,215.2,215.2,215.2,215.2,215.2,215.2,215.1,215.1,215.1,215.1,215.2,215.2,215.2,215.2,215.2,215.2,215.2,215.3,215.3,215.3,215.3,215.4,215.4,215.4,215.5,215.5,215.5,215.6,215.6,215.7,215.7,215.7,215.8,215.8,215.9,215.9,216.0,216.0,216.1,216.1,216.2,216.2,216.2,216.3,216.3,216.4,216.4,216.5,216.5,216.6,216.6,216.7,216.7,216.7,216.8,216.8,216.8,216.8,216.8,216.8,216.8,216.7,216.7,216.6,216.5,216.4,216.3,216.2,216.0,215.9,215.7,215.5,215.2,215.0,214.7,214.4,214.1,213.8,213.4,213.0,212.6,212.2,211.8,211.4,211.0,210.6,210.2,209.8,209.3,209.0,208.6,208.3,208.0,207.7,207.4,207.2,207.1,207.0,206.9,206.8,206.9,206.9,207.0,207.1,207.3,207.5,207.7,208.0], svg = root.querySelector('svg'), E = function (t, a) { return svgE(svg, t, a); };
+  var st = { teq: 100, b: 50 };
+  function blockSE(x, b) { var n = Math.floor(x.length / b); if (n < 2) return NaN; var m = [], tot = 0; for (var i = 0; i < n; i++) { var s = 0; for (var j = 0; j < b; j++) s += x[i * b + j]; m.push(s / b); tot += s / b; } var mu = tot / n, v = 0; m.forEach(function (q) { v += (q - mu) * (q - mu); }); return Math.sqrt(v / (n - 1) / n); }
+  function draw() {
+    var x = DATA.slice(st.teq), n = x.length, mean = x.reduce(function (a, b) { return a + b; }, 0) / n;
+    var se1 = blockSE(x, 1), seb = blockSE(x, st.b), neff = n * Math.pow(se1 / seb, 2);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var X0 = 80, X1 = 1170, Ya0 = 210, Ya1 = 30, tmin = 195, tmax = 245;
+    var X = function (i) { return X0 + i / (DATA.length - 1) * (X1 - X0); }, Ya = function (t) { return Ya0 - (t - tmin) / (tmax - tmin) * (Ya0 - Ya1); };
+    E('rect', { x: X0, y: Ya1, width: X(st.teq) - X0, height: Ya0 - Ya1, fill: '#F1EBE2' });
+    E('line', { x1: X0, y1: Ya0, x2: X1, y2: Ya0, stroke: '#907D6A', 'stroke-width': 2 }); E('line', { x1: X0, y1: Ya1, x2: X0, y2: Ya0, stroke: '#907D6A', 'stroke-width': 2 });
+    [200, 220, 240].forEach(function (t) { E('text', { x: X0 - 10, y: Ya(t) + 7, 'text-anchor': 'end', 'font-size': 18, fill: '#4A403A' }).textContent = t; });
+    E('text', { x: X0 + 10, y: Ya1 + 2, 'font-size': 20, fill: '#4A403A' }).textContent = __L('T (K) · 음영 = 폐기 구간 ','T (K) · shaded = discarded span ') + st.teq + __L(' 스텝',' steps');
+    var d = ''; DATA.forEach(function (t, i) { d += (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Ya(Math.max(tmin, Math.min(tmax, t))).toFixed(1); });
+    E('path', { d: d, fill: 'none', stroke: '#156082', 'stroke-width': 1.5, opacity: 0.8 });
+    var nb = Math.floor(n / st.b); for (var i = 0; i < nb; i++) { var s = 0; for (var j = 0; j < st.b; j++) s += x[i * st.b + j]; var m = s / st.b; E('line', { x1: X(st.teq + i * st.b), y1: Ya(m), x2: X(st.teq + (i + 1) * st.b), y2: Ya(m), stroke: '#E37F1A', 'stroke-width': 4 }); }
+    E('line', { x1: X(st.teq), y1: Ya(mean), x2: X1, y2: Ya(mean), stroke: '#C4472D', 'stroke-dasharray': '8 6', 'stroke-width': 2 });
+    // 아래: SE(b) 곡선
+    var Yb0 = 440, Yb1 = 260, bs = [1, 2, 3, 5, 7, 10, 15, 20, 30, 40, 50, 70, 100, 150, 200], semax = 4;
+    var XB = function (b) { return X0 + Math.log10(b) / Math.log10(200) * (X1 - X0); }, Yb = function (s) { return Yb0 - Math.min(semax, s) / semax * (Yb0 - Yb1); };
+    E('line', { x1: X0, y1: Yb0, x2: X1, y2: Yb0, stroke: '#907D6A', 'stroke-width': 2 }); E('line', { x1: X0, y1: Yb1, x2: X0, y2: Yb0, stroke: '#907D6A', 'stroke-width': 2 });
+    [1, 10, 100].forEach(function (b) { E('text', { x: XB(b), y: Yb0 + 26, 'text-anchor': 'middle', 'font-size': 18, fill: '#4A403A' }).textContent = 'b ' + b; });
+    [1, 2, 3, 4].forEach(function (s) { E('text', { x: X0 - 10, y: Yb(s) + 7, 'text-anchor': 'end', 'font-size': 18, fill: '#4A403A' }).textContent = s; });
+    E('text', { x: X0 + 10, y: Yb1 + 2, 'font-size': 20, fill: '#4A403A' }).textContent = __L('블록 SE (K) 대 블록 크기 b (log)','Block SE (K) vs block size b (log)');
+    var d2 = ''; bs.forEach(function (b, i) { var s = blockSE(x, b); if (isNaN(s)) return; d2 += (d2 ? 'L' : 'M') + XB(b).toFixed(1) + ' ' + Yb(s).toFixed(1); E('circle', { cx: XB(b), cy: Yb(s), r: 5, fill: '#2E8B57' }); });
+    E('path', { d: d2, fill: 'none', stroke: '#2E8B57', 'stroke-width': 2.5 });
+    if (!isNaN(seb)) E('circle', { cx: XB(st.b), cy: Yb(seb), r: 10, fill: 'none', stroke: '#E37F1A', 'stroke-width': 4 });
+    root.querySelector('[data-o=mean]').textContent = mean.toFixed(1); root.querySelector('[data-o=se1]').textContent = se1.toFixed(2) + ' K';
+    root.querySelector('[data-o=seb]').textContent = isNaN(seb) ? __L('블록 2개 미만','fewer than 2 blocks') : seb.toFixed(2) + ' K'; root.querySelector('[data-o=neff]').textContent = isNaN(neff) ? ' · ' : neff.toFixed(0) + ' / ' + n;
+  }
+  root.querySelectorAll('input[type=range]').forEach(function (inp) { inp.addEventListener('input', function () { st[inp.dataset.k] = +inp.value; root.querySelector('[data-o=' + inp.dataset.k + ']').textContent = inp.value; draw(); }); });
+  function set(o) { for (var k in o) { st[k] = o[k]; root.querySelector('input[data-k=' + k + ']').value = o[k]; root.querySelector('[data-o=' + k + ']').textContent = o[k]; } draw(); }
+  root.querySelector('[data-act=fail]').onclick = function () { set({ teq: 0, b: 1 }); };
+  root.querySelector('[data-act=reset]').onclick = function () { set({ teq: 100, b: 50 }); };
+  draw();
+})();
+
+</script>
+</body>
+</html>
