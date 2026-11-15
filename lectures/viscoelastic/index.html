@@ -76,6 +76,7 @@ footer{margin-top:36px;padding:20px 0 36px;border-top:1px solid var(--line);font
 .lec .dl:disabled{opacity:.6;cursor:wait}
 .lec.plain li{grid-template-columns:76px 1fr}
 @media (max-width:560px){.lec li{grid-template-columns:52px 1fr;padding:12px 14px}.lec .dl{grid-column:2;justify-self:start}}
+.lec .wk .cnt{display:block;margin-top:2px;font-weight:500;font-size:12px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -90,17 +91,18 @@ footer{margin-top:36px;padding:20px 0 36px;border-top:1px solid var(--line);font
     <p class="note" data-l="ko">21주 강좌 중 일부 강의입니다. 주차마다 강의 슬라이드와 대화형 시각화가 있으며, 강의 파일은 추후 올립니다.</p>
   </div>
   <ol class="lec plain" style="margin-top:22px">
-      <li><span class="wk"><span data-l="en">Week 1</span><span data-l="ko">1주차</span></span><div><div class="tt"><span data-l="en">Introduction to Viscoelasticity</span><span data-l="ko">점탄성 개론</span></div></div></li>
-      <li><span class="wk"><span data-l="en">Week 6</span><span data-l="ko">6주차</span></span><div><div class="tt"><span data-l="en">Prony Series &amp; Relaxation Spectrum</span><span data-l="ko">Prony 급수와 이완 스펙트럼</span></div></div></li>
-      <li><span class="wk"><span data-l="en">Week 9</span><span data-l="ko">9주차</span></span><div><div class="tt"><span data-l="en">Time-Temperature Superposition</span><span data-l="ko">시간-온도 중첩</span></div></div></li>
-      <li><span class="wk"><span data-l="en">Week 13</span><span data-l="ko">13주차</span></span><div><div class="tt"><span data-l="en">Elastic-Viscoelastic Correspondence</span><span data-l="ko">탄성-점탄성 대응 원리</span></div></div></li>
-      <li><span class="wk"><span data-l="en">Week 14</span><span data-l="ko">14주차</span></span><div><div class="tt"><span data-l="en">Multi-Layered Elastic Theory I</span><span data-l="ko">다층 탄성 이론 (1)</span></div></div></li>
-      <li><span class="wk"><span data-l="en">Week 17</span><span data-l="ko">17주차</span></span><div><div class="tt"><span data-l="en">PINN Fundamentals &amp; Viscoelastic ODE</span><span data-l="ko">PINN(물리 정보 신경망) 기초와 점탄성 상미분방정식</span></div></div></li>
-      <li><span class="wk"><span data-l="en">Week 21</span><span data-l="ko">21주차</span></span><div><div class="tt"><span data-l="en">PINN for Viscoelastic Constitutive Models</span><span data-l="ko">점탄성 구성 모델을 위한 PINN</span></div></div></li>
+      <li><span class="wk"><span data-l="en">Week 1</span><span data-l="ko">1주차</span><span class="cnt" data-k="viscoelastic-w01" hidden></span></span><div><div class="tt"><span data-l="en">Introduction to Viscoelasticity</span><span data-l="ko">점탄성 개론</span></div></div></li>
+      <li><span class="wk"><span data-l="en">Week 6</span><span data-l="ko">6주차</span><span class="cnt" data-k="viscoelastic-w06" hidden></span></span><div><div class="tt"><span data-l="en">Prony Series &amp; Relaxation Spectrum</span><span data-l="ko">Prony 급수와 이완 스펙트럼</span></div></div></li>
+      <li><span class="wk"><span data-l="en">Week 9</span><span data-l="ko">9주차</span><span class="cnt" data-k="viscoelastic-w09" hidden></span></span><div><div class="tt"><span data-l="en">Time-Temperature Superposition</span><span data-l="ko">시간-온도 중첩</span></div></div></li>
+      <li><span class="wk"><span data-l="en">Week 13</span><span data-l="ko">13주차</span><span class="cnt" data-k="viscoelastic-w13" hidden></span></span><div><div class="tt"><span data-l="en">Elastic-Viscoelastic Correspondence</span><span data-l="ko">탄성-점탄성 대응 원리</span></div></div></li>
+      <li><span class="wk"><span data-l="en">Week 14</span><span data-l="ko">14주차</span><span class="cnt" data-k="viscoelastic-w14" hidden></span></span><div><div class="tt"><span data-l="en">Multi-Layered Elastic Theory I</span><span data-l="ko">다층 탄성 이론 (1)</span></div></div></li>
+      <li><span class="wk"><span data-l="en">Week 17</span><span data-l="ko">17주차</span><span class="cnt" data-k="viscoelastic-w17" hidden></span></span><div><div class="tt"><span data-l="en">PINN Fundamentals &amp; Viscoelastic ODE</span><span data-l="ko">PINN(물리 정보 신경망) 기초와 점탄성 상미분방정식</span></div></div></li>
+      <li><span class="wk"><span data-l="en">Week 21</span><span data-l="ko">21주차</span><span class="cnt" data-k="viscoelastic-w21" hidden></span></span><div><div class="tt"><span data-l="en">PINN for Viscoelastic Constitutive Models</span><span data-l="ko">점탄성 구성 모델을 위한 PINN</span></div></div></li>
   </ol>
 </main>
 <footer><div class="wrap"><span data-l="en">Korea Institute of Civil Engineering and Building Technology · Contact tyun@kict.re.kr</span><span data-l="ko">한국건설기술연구원 도로교통연구본부 · 문의 tyun@kict.re.kr</span></div></footer>
 <script src="../../assets/protect.js"></script>
 <script>setLang(document.documentElement.getAttribute("data-ui"));</script>
+<script src="../../assets/dl_count.js?v=3" defer></script>
 </body>
 </html>
