@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UST 21809 강의계획서</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: 한 장짜리 공식 문서 형태(최대 900px). 표 중심, 장식 최소. 색은 강의 자료와 같은 열 지도 토큰 */
+:root{
+  --bg:#f5f7fa; --surface:#ffffff; --ink:#15202b; --muted:#5b6776; --line:#dde3ea; --soft:#eef2f6;
+  --hot:#e0552b; --cold:#2f6fd6; --p1:#2f6fd6; --p2:#13898a; --p3:#d27318; --p4:#c63a2e;
+  --f-disp:"Space Grotesk","IBM Plex Sans KR",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e131a; --surface:#151c25; --ink:#e5ebf2; --muted:#9ba7b6; --line:#28323e; --soft:#1b2430;
+  --hot:#ff7b52; --cold:#6ea6ff; --p1:#6ea6ff; --p2:#3cc2c0; --p3:#f0a050; --p4:#ff776a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e131a; --surface:#151c25; --ink:#e5ebf2; --muted:#9ba7b6; --line:#28323e; --soft:#1b2430;
+  --hot:#ff7b52; --cold:#6ea6ff; --p1:#6ea6ff; --p2:#3cc2c0; --p3:#f0a050; --p4:#ff776a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65}
+body.L-ko .en{display:none!important} body:not(.L-ko) .ko{display:none!important}
+.wrap{max-width:900px;margin:0 auto;padding-block:28px 96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:clamp(18px,4vw,40px);display:grid;gap:30px}
+h1,h2{font-family:var(--f-disp);text-wrap:balance;line-height:1.25;margin:0}
+h1{font-size:clamp(24px,3.6vw,32px);font-weight:700}
+h2{font-size:18px;font-weight:700;display:flex;gap:10px;align-items:baseline;padding-bottom:6px;border-bottom:2px solid var(--ink);margin-bottom:12px}
+h2 .n{font-family:var(--f-mono);font-weight:500;color:var(--hot);font-size:15px}
+p{margin:0}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.sub{font-size:13px;color:var(--muted)}
+.thermo{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--p1),var(--p2),var(--p3),var(--p4));margin-top:14px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+thead th{font-size:12px;letter-spacing:.04em;color:var(--muted);font-weight:600;background:var(--soft);white-space:nowrap}
+.info th{width:30%;background:var(--soft);font-weight:600;font-size:13.5px;color:var(--ink)}
+td.num,th.num{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.wk{font-family:var(--f-mono);white-space:nowrap}
+tr.exam td{background:color-mix(in srgb,var(--p4) 9%,transparent)}
+tr.hol td{background:var(--soft)}
+.part td{font-size:12px;font-weight:600;letter-spacing:.05em;color:var(--muted);background:transparent;padding-top:12px;border-bottom:1px solid var(--line)}
+.pdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+ol,ul{margin:0;padding-left:22px;display:grid;gap:4px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.box{border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:grid;gap:6px;min-width:0;align-content:start}
+.box b{font-family:var(--f-disp)}
+.note{font-size:13px;color:var(--muted);border-left:3px solid var(--line);padding-left:10px}
+.langsw{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 12px;box-shadow:0 4px 14px rgba(15,25,40,.14);font-size:12px;color:var(--muted)}
+.langsw button{font:600 13px var(--f-mono);border:0;background:transparent;color:var(--ink);border-radius:999px;padding:5px 11px;cursor:pointer}
+.langsw button[aria-pressed="true"]{background:var(--hot);color:#fff}
+.langsw button:focus-visible{outline:2px solid var(--cold);outline-offset:2px}
+footer{font-size:12.5px;color:var(--muted);margin-top:16px}
+</style>
+
+<div class="langsw" role="group" aria-label="Language / 언어">
+  <span>Language</span>
+  <button type="button" id="lgEN" aria-pressed="true">EN</button>
+  <button type="button" id="lgKO" aria-pressed="false">KO</button>
+</div>
+
+<div class="wrap"><article class="doc">
+
+<header>
+  <p class="sub mono">UST · 2027 Spring · 21809</p>
+  <h1 style="margin-top:6px"><span class="en">Course Syllabus</span><span class="ko">강의계획서</span></h1>
+  <p style="font-size:18px;margin-top:4px;font-family:var(--f-disp);font-weight:600">Construction Infrastructure and Heat Transfer</p>
+  <p class="sub">건설 인프라와 열전달</p>
+  <div class="thermo" aria-hidden="true"></div>
+</header>
+
+<section>
+  <h2><span class="n">1</span><span class="en">Course information</span><span class="ko">교과목 정보</span></h2>
+  <div class="tbl"><table class="info"><tbody>
+    <tr><th><span class="en">Course code / type</span><span class="ko">교과목 번호 / 구분</span></th><td><span class="mono">21809</span> · <span class="en">Major elective (non-AI)</span><span class="ko">전공선택(비 AI)</span></td></tr>
+    <tr><th><span class="en">Semester</span><span class="ko">학기</span></th><td><span class="en">Spring 2027 (16 weeks)</span><span class="ko">2027학년도 1학기(16주)</span></td></tr>
+    <tr><th><span class="en">Credits</span><span class="ko">학점</span></th><td><span class="en">3 credits (150 min per week)</span><span class="ko">3학점(주 150분)</span></td></tr>
+    <tr><th><span class="en">Time / room</span><span class="ko">시간 / 강의실</span></th><td><span class="en">Wednesday afternoon · UST Lecture Room 1 (main campus) · in person</span><span class="ko">수요일 오후 · UST 강의실 1(본원) · 대면</span></td></tr>
+    <tr><th><span class="en">Language</span><span class="ko">강의 언어</span></th><td><span class="en">English. Slides, exams and project briefs are also provided in Korean.</span><span class="ko">영어. 슬라이드·시험지·프로젝트 안내는 한글판도 제공.</span></td></tr>
+    <tr><th><span class="en">Instructor</span><span class="ko">담당 교수</span></th><td><span class="en">Taeyoung Yun, Ph.D. · Korea Institute of Civil Engineering and Building Technology (KICT)</span><span class="ko">윤태영 · 한국건설기술연구원(KICT)</span></td></tr>
+    <tr><th><span class="en">Contact</span><span class="ko">연락처</span></th><td><span class="mono">tyun@kict.re.kr</span> · <span class="en">reply within two working days</span><span class="ko">근무일 2일 안에 답변</span></td></tr>
+    <tr><th><span class="en">Office hours</span><span class="ko">면담</span></th><td><span class="en">30 min after each class, or online by appointment</span><span class="ko">매 수업 뒤 30분, 또는 이메일 예약 후 온라인</span></td></tr>
+  </tbody></table></div>
+</section>
+
+<section>
+  <h2><span class="n">2</span><span class="en">Course description</span><span class="ko">교과목 개요</span></h2>
+  <p class="en">Roads, bridges, tunnels, foundations and buildings are exposed every day to sun, air, frost and, occasionally, fire. Many of their failures, from pavement rutting and thermal cracking to mass concrete cracking, rail buckling, frost heave and fire spalling, start with heat. This course teaches heat transfer through these problems. Part I covers conduction, transient and periodic heat flow, surface energy balance and phase change. Part II introduces numerical modelling and thermal measurement. Part III applies them to asphalt pavements, concrete, bridges, geotechnical structures, fire and climate-adaptive infrastructure. Part IV links molecular dynamics, meso-scale models and member-scale finite element analysis, using concrete spalling as the case study.</p>
+  <p class="ko">도로·교량·터널·기초·건물은 매일 햇빛·바람·서리, 때로는 화재에 노출됩니다. 포장 소성변형·저온균열, 매스콘크리트 균열, 레일 좌굴, 동상, 화재 폭렬처럼 많은 손상이 열에서 시작됩니다. 이 과목은 이런 문제를 통해 열전달을 배웁니다. 1부는 전도, 비정상·주기 열흐름, 표면 열수지, 상변화를 다룹니다. 2부는 수치해석과 열 계측을 소개합니다. 3부는 이를 아스팔트 포장, 콘크리트, 교량, 지반 구조물, 화재, 기후적응 인프라에 적용합니다. 4부는 콘크리트 폭렬을 사례로 분자동역학, 메소 모델, 부재 유한요소해석을 연결합니다.</p>
+</section>
+
+<section>
+  <h2><span class="n">3</span><span class="en">Learning outcomes</span><span class="ko">학습 성과</span></h2>
+  <p class="sub"><span class="en">After this course, students will be able to:</span><span class="ko">이 과목을 마치면 학생은 다음을 할 수 있습니다.</span></p>
+  <ol>
+    <li><span class="en">Identify the dominant heat transfer modes in an infrastructure problem and write the governing energy balance.</span><span class="ko">인프라 문제에서 지배 열전달 방식을 찾고 에너지 보존식을 세운다.</span></li>
+    <li><span class="en">Solve steady, transient and periodic conduction problems in layered construction materials.</span><span class="ko">다층 건설재료의 정상·비정상·주기 전도 문제를 푼다.</span></li>
+    <li><span class="en">Estimate surface temperatures from solar, long-wave, convective and latent heat terms.</span><span class="ko">일사·장파·대류·잠열 항으로 표면 온도를 추정한다.</span></li>
+    <li><span class="en">Build and verify a finite-difference heat transfer model driven by real weather data.</span><span class="ko">실제 기상자료로 움직이는 유한차분 열전달 모델을 만들고 검증한다.</span></li>
+    <li><span class="en">Assess thermal effects on pavements, concrete, bridges, ground structures and members exposed to fire.</span><span class="ko">포장·콘크리트·교량·지반 구조물·화재 노출 부재에 미치는 열 영향을 평가한다.</span></li>
+    <li><span class="en">Explain how molecular, meso-scale and member-scale models are linked to predict fire spalling.</span><span class="ko">화재 폭렬 예측을 위해 분자·메소·부재 모델이 어떻게 연결되는지 설명한다.</span></li>
+  </ol>
+</section>
+
+<section>
+  <h2><span class="n">4</span><span class="en">Prerequisites</span><span class="ko">선수 지식</span></h2>
+  <ul>
+    <li><span class="en">Undergraduate calculus and ordinary differential equations</span><span class="ko">학부 미적분과 상미분방정식</span></li>
+    <li><span class="en">Basic thermodynamics or physics of heat (an undergraduate heat transfer course helps but is not required)</span><span class="ko">기초 열역학 또는 열 물리(학부 열전달 과목은 도움이 되지만 필수는 아님)</span></li>
+    <li><span class="en">No programming experience required. Models are written with a generative AI coding tool; setup is covered in Week 1.</span><span class="ko">프로그래밍 경험 불필요. 모델 작성은 생성형 AI 코딩 도구로 함. 1주차에 준비 안내.</span></li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">5</span><span class="en">Teaching methods</span><span class="ko">수업 방식</span></h2>
+  <div class="two">
+    <div class="box"><b><span class="en">Weekly session (150 min)</span><span class="ko">주간 수업(150분)</span></b><span class="sub"><span class="en">Opening 10 · Module 1 40 · break 10 · Module 2 40 · Module 3 35 (applications and worked examples) · Wrap-up 15</span><span class="ko">시작 10 · 모듈 1 40 · 휴식 10 · 모듈 2 40 · 모듈 3 35(적용·예제) · 마무리 15</span></span></div>
+    <div class="box"><b><span class="en">Self-explanatory slides</span><span class="ko">혼자 읽어도 되는 슬라이드</span></b><span class="sub"><span class="en">MOOC-style slides with step-by-step reveals, interactive simulators and an English/Korean switch. Slides are shared before each class.</span><span class="ko">단계 공개·상호작용 시뮬레이터·영한 전환이 있는 MOOC형 슬라이드. 수업 전에 배포.</span></span></div>
+    <div class="box"><b><span class="en">Quick checks</span><span class="ko">퀵체크</span></b><span class="sub"><span class="en">Short click quizzes at the end of each module and five questions at the end of each week.</span><span class="ko">모듈 끝 짧은 클릭 퀴즈, 주차 끝 5문항.</span></span></div>
+    <div class="box"><b><span class="en">Computing</span><span class="ko">계산 실습</span></b><span class="sub"><span class="en">A generative AI coding tool for the finite-difference model (Week 6), data fitting (Weeks 7 and 12) and a 1D thermo-hygral fire demonstration (Week 13). Students define the physics and verify every result against analytical solutions or public data.</span><span class="ko">생성형 AI 사용: 유한차분 모델(6주), 자료 맞춤(7·12주), 1차원 열–수분 화재 시연(13주). 물리 정의와 결과 검증(해석해·공개 자료 대조)은 학생이 맡음.</span></span></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">6</span><span class="en">Textbooks and references</span><span class="ko">교재와 참고자료</span></h2>
+  <div class="tbl"><table>
+    <thead><tr><th><span class="en">Type</span><span class="ko">구분</span></th><th><span class="en">Reference</span><span class="ko">자료</span></th></tr></thead>
+    <tbody>
+      <tr><td><span class="en">Main text</span><span class="ko">주교재</span></td><td>F. P. Incropera, D. P. DeWitt, T. L. Bergman, A. S. Lavine, <i>Fundamentals of Heat and Mass Transfer</i>, Wiley</td></tr>
+      <tr><td><span class="en">Alternative</span><span class="ko">대체 교재</span></td><td>Y. A. Çengel, A. J. Ghajar, <i>Heat and Mass Transfer: Fundamentals and Applications</i>, McGraw-Hill</td></tr>
+      <tr><td><span class="en">Pavements</span><span class="ko">포장</span></td><td>Y. H. Huang, <i>Pavement Analysis and Design</i>, Pearson · AASHTO Mechanistic-Empirical Pavement Design Guide (EICM)</td></tr>
+      <tr><td><span class="en">Concrete</span><span class="ko">콘크리트</span></td><td>P. K. Mehta, P. J. M. Monteiro, <i>Concrete: Microstructure, Properties, and Materials</i>, McGraw-Hill · ACI 207.1R · ASTM C1074</td></tr>
+      <tr><td><span class="en">Structures and fire</span><span class="ko">구조·화재</span></td><td>EN 1991-1-5 · EN 1992-1-2 · EN 1993-1-2 · A. H. Buchanan, A. K. Abu, <i>Structural Design for Fire Safety</i>, Wiley</td></tr>
+      <tr><td><span class="en">Geotechnics</span><span class="ko">지반</span></td><td>H. Brandl, "Energy foundations and other thermo-active ground structures," <i>Géotechnique</i>, 2006</td></tr>
+      <tr><td><span class="en">Snow melting</span><span class="ko">융설</span></td><td>ASHRAE Handbook — HVAC Applications, "Snow Melting and Freeze Protection"</td></tr>
+      <tr><td><span class="en">Handouts</span><span class="ko">배포 자료</span></td><td><span class="en">Weekly reading notes and selected papers (posted with the slides)</span><span class="ko">주차별 읽기 자료와 선정 논문(슬라이드와 함께 게시)</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2><span class="n">7</span><span class="en">Assessment</span><span class="ko">평가</span></h2>
+  <div class="tbl"><table>
+    <thead><tr><th><span class="en">Component</span><span class="ko">항목</span></th><th><span class="en">Details</span><span class="ko">내용</span></th><th class="num">%</th></tr></thead>
+    <tbody>
+      <tr><td><span class="en">Attendance and quick checks</span><span class="ko">출석·퀵체크</span></td><td><span class="en">Participation in weekly click quizzes</span><span class="ko">매주 클릭 퀴즈 참여</span></td><td class="num">10</td></tr>
+      <tr><td><span class="en">Homework (5)</span><span class="ko">과제(5회)</span></td><td><span class="en">Problem sets and one coding assignment; 4 % each</span><span class="ko">문제풀이와 코딩 과제 1회; 회당 4 %</span></td><td class="num">20</td></tr>
+      <tr><td><span class="en">Midterm exam</span><span class="ko">중간고사</span></td><td><span class="en">Week 8 · 100 min · Weeks 1–7 · one A4 formula sheet</span><span class="ko">8주 · 100분 · 1~7주 · 공식표 A4 1장</span></td><td class="num">25</td></tr>
+      <tr><td><span class="en">Final exam</span><span class="ko">기말고사</span></td><td><span class="en">Week 16 · 100 min · Weeks 9–15 · one A4 formula sheet</span><span class="ko">16주 · 100분 · 9~15주 · 공식표 A4 1장</span></td><td class="num">25</td></tr>
+      <tr><td><span class="en">Team project</span><span class="ko">팀 프로젝트</span></td><td><span class="en">Proposal pitch (Week 8), progress report (Week 11), final pitch and report (Week 16)</span><span class="ko">제안 발표(8주), 중간 보고(11주), 최종 발표·보고서(16주)</span></td><td class="num">20</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span class="en">Exams are closed-book except for one handwritten or printed A4 formula sheet (both sides). Calculators are allowed; phones and laptops are not.</span><span class="ko">시험은 손글씨 또는 인쇄한 A4 공식표 1장(양면)만 허용합니다. 계산기는 허용하고 휴대전화·노트북은 허용하지 않습니다.</span></p>
+</section>
+
+<section>
+  <h2><span class="n">8</span><span class="en">Weekly schedule</span><span class="ko">주차별 강의 일정</span></h2>
+  <p class="sub"><span class="en">Dates are tentative and follow the UST academic calendar. Readings: [I] = Incropera et al.; [H] = handout.</span><span class="ko">날짜는 예정이며 UST 학사일정에 따라 조정합니다. 읽기: [I] = Incropera 교재, [H] = 배포 자료.</span></p>
+  <div class="tbl"><table>
+    <thead><tr><th><span class="en">Wk</span><span class="ko">주</span></th><th><span class="en">Date</span><span class="ko">날짜</span></th><th><span class="en">Topic</span><span class="ko">주제</span></th><th><span class="en">Reading</span><span class="ko">읽기</span></th><th><span class="en">Due / event</span><span class="ko">제출·행사</span></th></tr></thead>
+    <tbody>
+      <tr class="part"><td colspan="5"><span class="pdot" style="background:var(--p1)"></span><span class="en">PART I · FUNDAMENTALS</span><span class="ko">1부 · 기초</span></td></tr>
+      <tr><td class="wk">1</td><td class="mono">03-03</td><td>Why Heat Matters in Infrastructure<div class="sub ko">왜 인프라에서 열이 중요한가</div></td><td>[I] Ch. 1</td><td><span class="en">Python and AI tool setup</span><span class="ko">Python·AI 도구 준비</span></td></tr>
+      <tr><td class="wk">2</td><td class="mono">03-10</td><td>Conduction and Thermal Properties<div class="sub ko">전도와 건설재료 열물성</div></td><td>[I] Ch. 2, 3.1–3.3</td><td><span class="en">HW1 out</span><span class="ko">HW1 배부</span></td></tr>
+      <tr><td class="wk">3</td><td class="mono">03-17</td><td>Transient and Periodic Conduction<div class="sub ko">비정상·주기 전도</div></td><td>[I] Ch. 5.1–5.8</td><td></td></tr>
+      <tr><td class="wk">4</td><td class="mono">03-24</td><td>Surface Energy Balance: Convection and Radiation<div class="sub ko">표면 열수지: 대류와 복사</div></td><td>[I] Ch. 6.1–6.3, 7.1–7.2, 12; [H]</td><td><span class="en">HW1 due · HW2 out</span><span class="ko">HW1 마감 · HW2 배부</span></td></tr>
+      <tr><td class="wk">5</td><td class="mono">03-31</td><td>Moisture, Phase Change and Frost<div class="sub ko">수분·상변화·동결</div></td><td>[H] Stefan problem, frost depth</td><td><span class="en">Teams formed</span><span class="ko">팀 구성</span></td></tr>
+      <tr class="part"><td colspan="5"><span class="pdot" style="background:var(--p2)"></span><span class="en">PART II · MODELLING AND MEASUREMENT</span><span class="ko">2부 · 해석과 계측</span></td></tr>
+      <tr><td class="wk">6</td><td class="mono">04-07</td><td>Numerical Modeling of Heat Transfer<div class="sub ko">열전달 수치해석</div></td><td>[I] Ch. 4.4–4.5, 5.10</td><td><span class="en">HW2 due · HW3 out</span><span class="ko">HW2 마감 · HW3 배부</span></td></tr>
+      <tr><td class="wk">7</td><td class="mono">04-14</td><td>Thermal Measurement and Field Monitoring<div class="sub ko">열 계측과 현장 모니터링</div></td><td>[H] sensors, ASTM C177 · D5334</td><td><span class="en">HW3 due · proposal due</span><span class="ko">HW3 마감 · 제안서 마감</span></td></tr>
+      <tr class="exam"><td class="wk">8</td><td class="mono">04-21</td><td><b><span class="en">Midterm exam + proposal pitch</span><span class="ko">중간고사 + 제안 발표</span></b></td><td>Wk 1–7</td><td><span class="en">Exam 100 min · pitch 40 min</span><span class="ko">시험 100분 · 발표 40분</span></td></tr>
+      <tr class="part"><td colspan="5"><span class="pdot" style="background:var(--p3)"></span><span class="en">PART III · APPLICATIONS</span><span class="ko">3부 · 적용</span></td></tr>
+      <tr><td class="wk">9</td><td class="mono">04-28</td><td>Asphalt Pavements<div class="sub ko">아스팔트 포장</div></td><td>Huang (temperature effects); [H] SHRP/LTPP models</td><td><span class="en">HW4 out</span><span class="ko">HW4 배부</span></td></tr>
+      <tr class="hol"><td class="wk">10</td><td class="mono">05-05*</td><td>Concrete: Heat of Hydration and Mass Concrete<div class="sub ko">콘크리트 수화열과 매스콘크리트</div></td><td>Mehta &amp; Monteiro; ACI 207.1R</td><td><span class="en">*Children's Day: make-up session</span><span class="ko">*어린이날: 보강</span></td></tr>
+      <tr><td class="wk">11</td><td class="mono">05-12</td><td>Thermal Actions on Bridges and Structures<div class="sub ko">교량·구조물의 온도 작용</div></td><td>EN 1991-1-5 (excerpts)</td><td><span class="en">HW5 out · progress report due</span><span class="ko">HW5 배부 · 중간 보고 마감</span></td></tr>
+      <tr><td class="wk">12</td><td class="mono">05-19</td><td>Geotechnical and Energy Geostructures<div class="sub ko">지반과 에너지 지오구조물</div></td><td>Brandl (2006)</td><td><span class="en">HW4 due</span><span class="ko">HW4 마감</span></td></tr>
+      <tr><td class="wk">13</td><td class="mono">05-26</td><td>Fire Engineering and Concrete Spalling<div class="sub ko">인프라 화재공학과 콘크리트 폭렬</div></td><td>Buchanan &amp; Abu; EN 1992-1-2 (excerpts)</td><td></td></tr>
+      <tr><td class="wk">14</td><td class="mono">06-02</td><td>Climate-Adaptive and Energy-Harvesting Infrastructure<div class="sub ko">기후적응·에너지 수확 인프라</div></td><td>ASHRAE snow melting; [H] urban heat island</td><td><span class="en">HW5 due</span><span class="ko">HW5 마감</span></td></tr>
+      <tr class="part"><td colspan="5"><span class="pdot" style="background:var(--p4)"></span><span class="en">PART IV · MULTISCALE AND SYNTHESIS</span><span class="ko">4부 · 다중 스케일과 종합</span></td></tr>
+      <tr><td class="wk">15</td><td class="mono">06-09</td><td>Multiscale Modelling: From Molecules to Members<div class="sub ko">다중 스케일 해석: 분자에서 부재까지</div></td><td>[H] MD basics, multiscale spalling papers</td><td></td></tr>
+      <tr class="exam"><td class="wk">16</td><td class="mono">06-16</td><td><b><span class="en">Final exam + final pitch</span><span class="ko">기말고사 + 최종 발표</span></b></td><td>Wk 9–15</td><td><span class="en">Exam 100 min · pitch 40 min · report due</span><span class="ko">시험 100분 · 발표 40분 · 보고서 마감</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span class="en">Week 10 falls on a public holiday (5 May). The session will be delivered as a recorded lecture with the same slides, followed by an in-person Q&amp;A at a time agreed with the class.</span><span class="ko">10주차(5월 5일)는 공휴일입니다. 같은 슬라이드로 녹화 강의를 제공하고, 수강생과 정한 시간에 대면 질의응답을 합니다.</span></p>
+</section>
+
+<section>
+  <h2><span class="n">9</span><span class="en">Homework</span><span class="ko">과제</span></h2>
+  <div class="tbl"><table>
+    <thead><tr><th>#</th><th><span class="en">Topic</span><span class="ko">주제</span></th><th><span class="en">Out → due</span><span class="ko">배부 → 마감</span></th></tr></thead>
+    <tbody>
+      <tr><td class="mono">HW1</td><td><span class="en">Conduction and thermal properties</span><span class="ko">전도와 열물성</span></td><td class="mono">W2 → W4</td></tr>
+      <tr><td class="mono">HW2</td><td><span class="en">Surface energy balance and frost</span><span class="ko">표면 열수지와 동결</span></td><td class="mono">W4 → W6</td></tr>
+      <tr><td class="mono">HW3</td><td><span class="en">Finite-difference pavement model (generative AI)</span><span class="ko">유한차분 포장 모델(생성형 AI)</span></td><td class="mono">W6 → W7</td></tr>
+      <tr><td class="mono">HW4</td><td><span class="en">Asphalt pavements and mass concrete</span><span class="ko">아스팔트 포장과 매스콘크리트</span></td><td class="mono">W9 → W12</td></tr>
+      <tr><td class="mono">HW5</td><td><span class="en">Bridges, ground structures and fire</span><span class="ko">교량·지반 구조물·화재</span></td><td class="mono">W11 → W14</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note"><span class="en">Submit before class on the due date. Late work loses 10 % per day and is not accepted after 3 days or after solutions are posted.</span><span class="ko">마감일 수업 전까지 제출합니다. 늦으면 하루에 10 %씩 감점하고, 3일이 지나거나 풀이가 게시되면 받지 않습니다.</span></p>
+</section>
+
+<section>
+  <h2><span class="n">10</span><span class="en">Team project</span><span class="ko">팀 프로젝트</span></h2>
+  <p><span class="en">Teams of 3–4 choose one real infrastructure site and one thermal problem. Each team builds a 1D or 2D model driven by public weather data, verifies it against an analytical solution or public field data, and compares at least two engineering options with a sensitivity analysis.</span><span class="ko">3~4명이 한 팀으로 실제 인프라 한 곳과 열 문제 하나를 고릅니다. 공개 기상 자료로 1·2차원 모델을 만들어 해석해나 공개 현장 자료로 검증하고, 민감도 분석과 함께 공학적 대안을 둘 이상 비교합니다.</span></p>
+  <div class="two">
+    <div class="box"><b><span class="en">Topics (choose one)</span><span class="ko">주제(택 1)</span></b>
+      <ol>
+        <li><span class="en">Local PG grade, now and in 2050</span><span class="ko">우리 지역 PG 등급: 현재와 2050년</span></li>
+        <li><span class="en">Pavement temperature model vs. LTPP sensor data</span><span class="ko">포장 온도 모델과 LTPP 센서 자료 대조</span></li>
+        <li><span class="en">Mass concrete placement plan</span><span class="ko">매스콘크리트 타설 계획</span></li>
+        <li><span class="en">Snow-melting bridge deck</span><span class="ko">교량 상판 융설 설계</span></li>
+      </ol></div>
+    <div class="box"><b><span class="en">Grading (20 % of course)</span><span class="ko">채점(과목의 20 %)</span></b>
+      <ul>
+        <li><span class="en">Physics and assumptions</span><span class="ko">물리·가정</span> 25</li>
+        <li><span class="en">Model verification</span><span class="ko">모델 검증</span> 25</li>
+        <li><span class="en">Data and sensitivity</span><span class="ko">자료와 민감도</span> 20</li>
+        <li><span class="en">Engineering comparison</span><span class="ko">대안 비교</span> 15</li>
+        <li><span class="en">Report and pitch</span><span class="ko">보고서·발표</span> 15</li>
+      </ul>
+      <p class="sub"><span class="en">Peer evaluation within each team adjusts individual scores by up to ±20 %.</span><span class="ko">팀 안 상호평가로 개인 점수를 최대 ±20 % 조정합니다.</span></p></div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">11</span><span class="en">Course policies</span><span class="ko">수업 규정</span></h2>
+  <ul>
+    <li><b><span class="en">Attendance.</span><span class="ko">출석.</span></b> <span class="en">Attendance follows UST academic regulations. Inform the instructor before class if you must be absent; official absences are excused with documentation.</span><span class="ko">출석은 UST 학사 규정을 따릅니다. 결석이 불가피하면 수업 전에 알리고, 공결은 증빙으로 인정합니다.</span></li>
+    <li><b><span class="en">Academic integrity.</span><span class="ko">학업 윤리.</span></b> <span class="en">You may discuss homework, but what you submit must be your own work. Cite every source, data set and piece of code you use.</span><span class="ko">과제는 함께 토론할 수 있지만 제출물은 본인 작업이어야 합니다. 사용한 문헌·자료·코드의 출처를 모두 밝힙니다.</span></li>
+    <li><b><span class="en">Generative AI.</span><span class="ko">생성형 AI.</span></b> <span class="en">A generative AI coding tool is used to build models in homework and the project; AI tools may also be used for language editing. Keep your prompts. State which tool you used and for what. You are responsible for every number and claim. AI tools are not allowed in exams.</span><span class="ko">과제·프로젝트의 모델 작성에 생성형 AI 코딩 도구를 쓰며, 문장 교정에도 AI 도구를 쓸 수 있습니다. 요청문을 보관합니다. 어떤 도구를 무엇에 썼는지 밝힙니다. 모든 수치와 주장의 책임은 본인에게 있습니다. 시험에서는 쓸 수 없습니다.</span></li>
+    <li><b><span class="en">Language.</span><span class="ko">언어.</span></b> <span class="en">Lectures are in English. Questions, homework and exam answers may be written in English or Korean.</span><span class="ko">강의는 영어로 합니다. 질문·과제·시험 답안은 영어나 한국어로 쓸 수 있습니다.</span></li>
+    <li><b><span class="en">Accessibility.</span><span class="ko">학습 지원.</span></b> <span class="en">Students who need accommodations should contact the instructor in the first two weeks.</span><span class="ko">학습 지원이 필요한 학생은 첫 2주 안에 담당 교수에게 알려 주세요.</span></li>
+  </ul>
+</section>
+
+<footer>
+  <span class="en">Syllabus v3 · 15 Nov 2026 · Subject to change; changes will be announced in class and by e-mail.</span>
+  <span class="ko">강의계획서 v3 · 2026-11-15 · 변경될 수 있으며 변경 시 수업과 이메일로 알립니다.</span>
+</footer>
+</article></div>
+
+<script>
+const lgEN=document.getElementById("lgEN"),lgKO=document.getElementById("lgKO");let LANG="en";
+function setLang(l){LANG=l;document.body.classList.toggle("L-ko",l==="ko");lgEN.setAttribute("aria-pressed",l==="en");lgKO.setAttribute("aria-pressed",l==="ko");document.documentElement.lang=l;try{localStorage.setItem("ust21809-lang",l);}catch(e){}}
+lgEN.addEventListener("click",()=>setLang("en"));lgKO.addEventListener("click",()=>setLang("ko"));
+document.addEventListener("keydown",e=>{if((e.key==="l"||e.key==="L")&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))setLang(LANG==="en"?"ko":"en");});
+try{if(localStorage.getItem("ust21809-lang")==="ko")setLang("ko");}catch(e){}
+</script>

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-ui="en" data-title-en="Construction Infrastructure and Heat Transfer | Taeyoung Yun" data-title-ko="건설 인프라와 열전달 | 윤태영">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Construction Infrastructure and Heat Transfer | Taeyoung Yun</title>
+<meta name="color-scheme" content="light">
+<script>
+/* 언어: 기본 영문, ?lang=ko|en 또는 저장된 선택(같은 사이트 모든 쪽 공통) */
+(function(){var k="sdl-lang",d=document.documentElement,l="en";
+try{l=new URLSearchParams(location.search).get("lang")||localStorage.getItem(k)||"en";}catch(e){}
+if(l!=="ko")l="en";d.setAttribute("data-ui",l);d.lang=l;
+window.setLang=function(v){d.setAttribute("data-ui",v);d.lang=v;document.title=d.getAttribute("data-title-"+v)||document.title;
+try{localStorage.setItem(k,v);}catch(e){}
+document.querySelectorAll(".lang button").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.v===v));});};})();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{--cream:#F8F5F0;--paper:#fff;--ink:#231F20;--ink2:#4A4440;--mute:#7A716A;--line:#E6E0D8;--or:#C8610C;--or-bg:#FEF0DC;
+  --f:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;--m:"JetBrains Mono",ui-monospace,monospace}
+html[data-ui="en"] [data-l="ko"],html[data-ui="ko"] [data-l="en"]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--f);line-height:1.6;word-break:keep-all;overflow-wrap:break-word}
+.wrap{max-width:1000px;margin:0 auto;padding:0 16px}
+@media (min-width:720px){.wrap{padding:0 28px}}
+header{border-bottom:1px solid var(--line);background:rgba(248,245,240,.94)}
+header .wrap{display:flex;align-items:center;min-height:56px}
+header a{color:var(--ink2);text-decoration:none;font-size:14.5px}
+header a:hover{color:var(--or)}
+.lang{margin-left:auto;display:inline-flex;border:1.4px solid var(--or);border-radius:6px;overflow:hidden}
+.lang button{font:600 13px/1 var(--f);padding:7px 11px;border:0;background:var(--paper);color:var(--or);cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--or);color:#fff}
+.top{padding:32px 0 8px}
+.tag{font-size:13px;font-weight:700;color:var(--or)}
+h1{margin:8px 0 0;font-size:clamp(22px,3.6vw,30px);line-height:1.35;letter-spacing:-.01em}
+.note{margin:12px 0 0;font-size:14.5px;color:var(--ink2)}
+form.protect{margin:22px 0 0;background:var(--paper);border:1.6px solid var(--or);border-radius:8px;padding:16px 18px}
+form.protect .ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+form.protect .ph b{font-size:16px}
+form.protect .sz{font-family:var(--m);font-size:13px;color:var(--mute)}
+form.protect .row{display:flex;gap:8px;margin-top:10px}
+form.protect input{flex:1;min-width:0;font:15px var(--f);padding:10px 12px;border:1.4px solid var(--line);border-radius:6px;background:#fff}
+form.protect input:focus{outline:2px solid var(--or);outline-offset:1px}
+form.protect button{font:700 15px var(--f);padding:10px 18px;border:0;border-radius:6px;background:var(--or);color:#fff;cursor:pointer;flex:none}
+form.protect button:disabled{opacity:.6;cursor:wait}
+form.protect .st{margin:8px 0 0;font-size:14px;color:var(--ink2);min-height:1.4em}
+form.protect .st.ok{color:#2E7D32}
+form.protect .st.bad{color:#B3261E}
+.grid{display:grid;grid-template-columns:1fr;gap:22px;margin-top:22px}
+.grid.tall{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+figure{margin:0}
+figure img{display:block;width:100%;height:auto;border:1.6px solid #6A645D;border-radius:6px;background:#fff}
+figcaption{margin-top:6px;font-size:13.5px;color:var(--mute)}
+footer{margin-top:36px;padding:20px 0 36px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.plist{margin-top:22px}
+.pbar{position:sticky;top:0;z-index:5;background:var(--cream);padding:10px 0}
+.pbar .in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:var(--paper);border:1.6px solid var(--or);border-radius:8px;padding:12px 16px}
+.pbar b{font-size:15px}
+.pbar input{flex:1;min-width:180px;font:15px var(--f);padding:9px 12px;border:1.4px solid var(--line);border-radius:6px;background:#fff}
+.pbar input:focus{outline:2px solid var(--or);outline-offset:1px}
+.lec{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:0;background:var(--paper);border:1px solid var(--line);border-radius:8px}
+.lec li{display:grid;grid-template-columns:76px 1fr auto;gap:6px 12px;align-items:start;padding:14px 18px;border-top:1px solid var(--line)}
+.lec li:first-child{border-top:0}
+.lec li.sup{background:#FCFAF7}
+.lec .wk{font-family:var(--m);font-size:13px;font-weight:600;color:var(--or);padding-top:2px}
+.lec .tt{font-size:15px;line-height:1.5}
+.lec .meta{margin-top:2px;font-family:var(--m);font-size:12.5px;color:var(--mute)}
+.lec .st{margin:4px 0 0;font-size:13.5px;color:var(--ink2);min-height:0}
+.lec .st:empty{display:none}
+.lec .st.ok{color:#2E7D32}
+.lec .st.bad{color:#B3261E}
+.lec .dl{font:700 14px var(--f);padding:8px 14px;border:0;border-radius:6px;background:var(--or);color:#fff;cursor:pointer;white-space:nowrap}
+.lec .dl:disabled{opacity:.6;cursor:wait}
+.lec.plain li{grid-template-columns:76px 1fr}
+@media (max-width:560px){.lec li{grid-template-columns:52px 1fr;padding:12px 14px}.lec .dl{grid-column:2;justify-self:start}}
+.res{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+a.dl{display:inline-block;font:700 14px var(--f);padding:8px 14px;border-radius:6px;background:var(--or);color:#fff;text-decoration:none;white-space:nowrap}
+a.dl.alt{background:var(--paper);color:var(--ink);border:1.4px solid var(--line)}
+.lec li .lnk{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:560px){.lec li .lnk{grid-column:2;justify-content:flex-start}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a href="../../#lectures"><span data-l="en">← Home</span><span data-l="ko">← 첫 화면</span></a>
+<div class="lang" role="group" aria-label="Language"><button type="button" data-v="en" aria-pressed="true" onclick="setLang('en')">EN</button><button type="button" data-v="ko" aria-pressed="false" onclick="setLang('ko')">한글</button></div></div></header>
+<main class="wrap">
+  <div class="top">
+    <div class="tag"><span data-l="en">UST · 16 WEEKS · SPRING 2027</span><span data-l="ko">UST · 16주 강좌 · 2027 봄</span></div>
+    <h1 data-l="en">Construction Infrastructure and Heat Transfer</h1>
+    <h1 data-l="ko">건설 인프라와 열전달</h1>
+    <p class="note" data-l="en">Graduate course at UST (University of Science and Technology), taught in English. Open each week&#x27;s slides in the browser; the EN/KO switch is at the bottom right of each deck. Each workbook holds the inputs, formulas and charts behind that week&#x27;s graphs. Quiz and exercise answers are discussed in class; midterm and final questions are released after each exam.</p>
+    <p class="note" data-l="ko">UST(과학기술연합대학원대학교) 대학원 영어 강의입니다. 주차마다 슬라이드를 브라우저에서 열어 봅니다(각 슬라이드 오른쪽 아래 EN/KO 전환). 엑셀에는 그 주차 그래프의 입력값 · 계산식 · 차트가 들어 있습니다. 퀴즈 · 과제 정답은 수업에서 다루고, 중간 · 기말 문제는 시험 뒤에 공개합니다.</p>
+    <div class="res"><a class="dl alt" href="reference/SYLLABUS.html" target="_blank" rel="noopener"><span data-l="en">Syllabus</span><span data-l="ko">강의계획서</span></a> <a class="dl alt" href="reference/REFERENCES_all_weeks.html" target="_blank" rel="noopener"><span data-l="en">References (all weeks)</span><span data-l="ko">참고문헌(전 주차)</span></a> <a class="dl" href="UST21809_course_materials_20261115_v1.zip" download><span data-l="en">All materials (zip, 13 MB)</span><span data-l="ko">전체 자료(zip, 13 MB)</span></a></div>
+  </div>
+  <ol class="lec" style="margin-top:22px">
+      <li><span class="wk"><span data-l="en">Week 1</span><span data-l="ko">1주차</span></span><div><div class="tt"><span data-l="en">Why Heat Matters in Infrastructure</span><span data-l="ko">왜 인프라에서 열이 중요한가</span></div><div class="meta"><span data-l="en">64 slides</span><span data-l="ko">64장</span></div></div><span class="lnk"><a class="dl" href="slides/W01.html" target="_blank" rel="noopener"><span data-l="en">Slides</span><span data-l="ko">슬라이드</span></a> <a class="dl alt" href="data/W01_graph_data_20261115_v1.xlsx" download><span data-l="en">Excel</span><span data-l="ko">엑셀</span></a></span></li>
+      <li><span class="wk"><span data-l="en">Week 2</span><span data-l="ko">2주차</span></span><div><div class="tt"><span data-l="en">Conduction and Thermal Properties</span><span data-l="ko">전도와 건설재료 열물성</span></div><div class="meta"><span data-l="en">68 slides</span><span data-l="ko">68장</span></div></div><span class="lnk"><a class="dl" href="slides/W02.html" target="_blank" rel="noopener"><span data-l="en">Slides</span><span data-l="ko">슬라이드</span></a> <a class="dl alt" href="data/W02_graph_data_20261115_v1.xlsx" download><span data-l="en">Excel</span><span data-l="ko">엑셀</span></a></span></li>
+      <li><span class="wk"><span data-l="en">Week 3</span><span data-l="ko">3주차</span></span><div><div class="tt"><span data-l="en">Transient and Periodic Conduction</span><span data-l="ko">비정상·주기 전도</span></div><div class="meta"><span data-l="en">65 slides</span><span data-l="ko">65장</span></div></div><span class="lnk"><a class="dl" href="slides/W03.html" target="_blank" rel="noopener"><span data-l="en">Slides</span><span data-l="ko">슬라이드</span></a> <a class="dl alt" href="data/W03_graph_data_20261115_v1.xlsx" download><span data-l="en">Excel</span><span data-l="ko">엑셀</span></a></span></li>
+      <li><span class="wk"><span data-l="en">Week 4</span><span data-l="ko">4주차</span></span><div><div class="tt"><span data-l="en">Surface Energy Balance: Convection and Radiation</span><span data-l="ko">표면 열수지: 대류와 복사</span></div><div class="meta"><span data-l="en">62 slides</span><span data-l="ko">62장</span></div></div><span class="lnk"><a class="dl" href="slides/W04.html" target="_blank" rel="noopener"><span data-l="en">Slides</span><span data-l="ko">슬라이드</span></a> <a class="dl alt" href="data/W04_graph_data_20261115_v1.xlsx" download><span data-l="en">Excel</span><span data-l="ko">엑셀</span></a></span></li>
+      <li><span class="wk"><span data-l="en">Week 5</span><span data-l="ko">5주차</span></span><div><div class="tt"><span data-l="en">Moisture, Phase Change and Frost</span><span data-l="ko">수분·상변화·동결</span></div><div class="meta"><span data-l="en">64 slides</span><span data-l="ko">64장</span></div></div><span class="lnk"><a class="dl" href="slides/W05.html" target="_blank" rel="noopener"><span data-l="en">Slides</span><span data-l="ko">슬라이드</span></a> <a class="dl alt" href="data/W05_graph_data_20261115_v1.xlsx" download><span data-l="en">Excel</span><span data-l="ko">엑셀</span></a></span></li>
+      <li><span class="wk"><span data-l="en">Week 6</span><span data-l="ko">6주차</span></span><div><div class="tt"><span data-l="en">Numerical Modeling of Heat Transfer</span><span data-l="ko">열전달 수치해석</span></div><div class="meta"><span data-l="en">63 slides</span><span data-l="ko">63장</span></div></div><span class="lnk"><a class="dl" href="slides/W06.html" target="_blank" rel="noopener"><span data-l="en">Slides</span><span data-l="ko">슬라이드</span></a> <a class="dl alt" href="data/W06_graph_data_20261115_v1.xlsx" download><span data-l="en">Excel</span><span data-l="ko">엑셀</span></a></span></li>
+      <li><span class="wk"><span data-l="en">Week 7</span><span data-l="ko">7주차</span></span><div><div class="tt"><span data-l="en">Thermal Measurement and Field Monitoring</span><span data-l="ko">열 계측과 현장 모니터링</span></div><div class="meta"><span data-l="en">68 slides</span><span data-l="ko">68장</span></div></div><span class="lnk"><a class="dl" href="slides/W07.html" target="_blank" rel="noopener"><span data-l="en">Slides</span><span data-l="ko">슬라이드</span></a> <a class="dl alt" href="data/W07_graph_data_20261115_v1.xlsx" download><span data-l="en">Excel</span><span data-l="ko">엑셀</span></a></span></li>
+      <li><span class="wk"><span data-l="en">Week 8</span><span data-l="ko">8주차</span></span><div><div class="tt"><span data-l="en">Midterm Exam and Proposal Pitch</span><span data-l="ko">중간고사와 제안 발표</span></div><div class="meta"><span data-l="en">8 slides</span><span data-l="ko">8장</span></div></div><span class="lnk"><a class="dl" href="slides/W08.html" target="_blank" rel="noopener"><span data-l="en">Slides</span><span data-l="ko">슬라이드</span></a> <a class="dl alt" href="data/W08_graph_data_20261115_v1.xlsx" download><span data-l="en">Excel</span><span data-l="ko">엑셀</span></a></span></li>
+      <li><span class="wk"><span data-l="en">Week 9</span><span data-l="ko">9주차</span></span><div><div class="tt"><span data-l="en">Asphalt Pavements</span><span data-l="ko">아스팔트 포장</span></div><div class="meta"><span data-l="en">68 slides</span><span data-l="ko">68장</span></div></div><span class="lnk"><a class="dl" href="slides/W09.html" target="_blank" rel="noopener"><span data-l="en">Slides</span><span data-l="ko">슬라이드</span></a> <a class="dl alt" href="data/W09_graph_data_20261115_v1.xlsx" download><span data-l="en">Excel</span><span data-l="ko">엑셀</span></a></span></li>
+      <li><span class="wk"><span data-l="en">Week 10</span><span data-l="ko">10주차</span></span><div><div class="tt"><span data-l="en">Concrete: Heat of Hydration and Mass Concrete</span><span data-l="ko">콘크리트 수화열과 매스콘크리트</span></div><div class="meta"><span data-l="en">65 slides</span><span data-l="ko">65장</span></div></div><span class="lnk"><a class="dl" href="slides/W10.html" target="_blank" rel="noopener"><span data-l="en">Slides</span><span data-l="ko">슬라이드</span></a> <a class="dl alt" href="data/W10_graph_data_20261115_v1.xlsx" download><span data-l="en">Excel</span><span data-l="ko">엑셀</span></a></span></li>
+      <li><span class="wk"><span data-l="en">Week 11</span><span data-l="ko">11주차</span></span><div><div class="tt"><span data-l="en">Thermal Actions on Bridges and Structures</span><span data-l="ko">교량·구조물의 온도 작용</span></div><div class="meta"><span data-l="en">65 slides</span><span data-l="ko">65장</span></div></div><span class="lnk"><a class="dl" href="slides/W11.html" target="_blank" rel="noopener"><span data-l="en">Slides</span><span data-l="ko">슬라이드</span></a> <a class="dl alt" href="data/W11_graph_data_20261115_v1.xlsx" download><span data-l="en">Excel</span><span data-l="ko">엑셀</span></a></span></li>
+      <li><span class="wk"><span data-l="en">Week 12</span><span data-l="ko">12주차</span></span><div><div class="tt"><span data-l="en">Geotechnical and Energy Geostructures</span><span data-l="ko">지반과 에너지 지오구조물</span></div><div class="meta"><span data-l="en">66 slides</span><span data-l="ko">66장</span></div></div><span class="lnk"><a class="dl" href="slides/W12.html" target="_blank" rel="noopener"><span data-l="en">Slides</span><span data-l="ko">슬라이드</span></a> <a class="dl alt" href="data/W12_graph_data_20261115_v1.xlsx" download><span data-l="en">Excel</span><span data-l="ko">엑셀</span></a></span></li>
+      <li><span class="wk"><span data-l="en">Week 13</span><span data-l="ko">13주차</span></span><div><div class="tt"><span data-l="en">Fire Engineering and Concrete Spalling</span><span data-l="ko">인프라 화재공학과 콘크리트 폭렬</span></div><div class="meta"><span data-l="en">68 slides</span><span data-l="ko">68장</span></div></div><span class="lnk"><a class="dl" href="slides/W13.html" target="_blank" rel="noopener"><span data-l="en">Slides</span><span data-l="ko">슬라이드</span></a> <a class="dl alt" href="data/W13_graph_data_20261115_v1.xlsx" download><span data-l="en">Excel</span><span data-l="ko">엑셀</span></a></span></li>
+      <li><span class="wk"><span data-l="en">Week 14</span><span data-l="ko">14주차</span></span><div><div class="tt"><span data-l="en">Climate-Adaptive and Energy-Harvesting Infrastructure</span><span data-l="ko">기후적응·에너지 수확 인프라</span></div><div class="meta"><span data-l="en">67 slides</span><span data-l="ko">67장</span></div></div><span class="lnk"><a class="dl" href="slides/W14.html" target="_blank" rel="noopener"><span data-l="en">Slides</span><span data-l="ko">슬라이드</span></a> <a class="dl alt" href="data/W14_graph_data_20261115_v1.xlsx" download><span data-l="en">Excel</span><span data-l="ko">엑셀</span></a></span></li>
+      <li><span class="wk"><span data-l="en">Week 15</span><span data-l="ko">15주차</span></span><div><div class="tt"><span data-l="en">Multiscale Modelling: From Molecules to Members</span><span data-l="ko">다중 스케일 해석: 분자에서 부재까지</span></div><div class="meta"><span data-l="en">73 slides</span><span data-l="ko">73장</span></div></div><span class="lnk"><a class="dl" href="slides/W15.html" target="_blank" rel="noopener"><span data-l="en">Slides</span><span data-l="ko">슬라이드</span></a> <a class="dl alt" href="data/W15_graph_data_20261115_v1.xlsx" download><span data-l="en">Excel</span><span data-l="ko">엑셀</span></a></span></li>
+      <li><span class="wk"><span data-l="en">Week 16</span><span data-l="ko">16주차</span></span><div><div class="tt"><span data-l="en">Final Exam and Final Pitch</span><span data-l="ko">기말고사와 최종 발표</span></div><div class="meta"><span data-l="en">8 slides</span><span data-l="ko">8장</span></div></div><span class="lnk"><a class="dl" href="slides/W16.html" target="_blank" rel="noopener"><span data-l="en">Slides</span><span data-l="ko">슬라이드</span></a> <a class="dl alt" href="data/W16_graph_data_20261115_v1.xlsx" download><span data-l="en">Excel</span><span data-l="ko">엑셀</span></a></span></li>
+  </ol>
+</main>
+<footer><div class="wrap"><span data-l="en">Korea Institute of Civil Engineering and Building Technology · Contact tyun@kict.re.kr</span><span data-l="ko">한국건설기술연구원 도로교통연구본부 · 문의 tyun@kict.re.kr</span></div></footer>
+<script>setLang(document.documentElement.getAttribute("data-ui"));</script>
+</body>
+</html>

@@ -1,0 +1,1034 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>W08 Midterm and Pitch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* UST 21809 slide kit v3 (large type) — 1920×1080 stage, light slides (projector), dark letterbox.
+   Colors: thermal map. --pc = part color of the week (set by deck.js from DECK.pc). */
+:root{
+  --ink:#16202c; --muted:#5b6776; --line:#e1e7ee; --soft:#f3f6f9; --paper:#ffffff;
+  --hot:#e0552b; --warm:#f2a541; --cold:#2f6fd6; --teal:#13898a; --ok:#1f8a4c; --bad:#c63a2e;
+  --p1:#2f6fd6; --p2:#13898a; --p3:#d27318; --p4:#c63a2e; --pc:#2f6fd6;
+  --letterbox:#1b2129;
+  --f-disp:"Space Grotesk","IBM Plex Sans KR",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  --f-math:"Cambria Math","STIX Two Math","Times New Roman",serif;
+  color-scheme:light;
+}
+html,body{height:100%;margin:0}
+body{background:var(--letterbox);color:var(--ink);font-family:var(--f-body);overflow:hidden}
+body.L-ko .en{display:none!important} body:not(.L-ko) .ko{display:none!important}
+*{box-sizing:border-box}
+
+/* stage */
+.deck{position:fixed;inset:0;overflow:hidden}
+.stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--s,0.5))}
+.sw{display:contents}
+.slide{position:absolute;inset:0;background:var(--paper);display:none;font-size:40px;line-height:1.4;overflow:hidden}
+.slide.on{display:block}
+.slide h2.hl{position:absolute;left:110px;right:160px;top:112px;margin:0;font-family:var(--f-disp);font-weight:700;font-size:58px;line-height:1.14;letter-spacing:-.01em;text-wrap:balance}
+.slide .tag{position:absolute;left:110px;top:64px;font:500 24px var(--f-mono);letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
+.slide .tag b{color:var(--pc);font-weight:500}
+.slide .body{position:absolute;left:96px;right:96px;top:288px;bottom:98px}
+.slide.tall .body{top:250px}
+.slide .bar{position:absolute;left:0;right:0;bottom:0;height:68px;display:flex;align-items:center;gap:28px;padding:0 330px 0 110px;border-top:1px solid var(--line);background:#f8fafc;font:500 22px var(--f-mono);color:var(--muted)}
+.slide .bar .mname{font-family:var(--f-body);font-weight:500;max-width:760px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slide .bar .prog{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.slide .bar .prog i{display:block;height:100%;background:var(--pc)}
+.slide .bar .lg{border:2px solid var(--line);border-radius:20px;padding:2px 12px;font-size:18px}
+.slide .src{position:absolute;right:110px;bottom:84px;font-size:20px;color:var(--muted)}
+
+/* layout utilities */
+.cols>.card,.cols>.reveal{align-self:center}
+.cols.st>.card{align-self:stretch}
+p>svg.lucide{width:40px;height:40px;vertical-align:-8px}
+.cols{display:grid;gap:64px;height:100%}
+.c2{grid-template-columns:repeat(2,minmax(0,1fr))}.c3{grid-template-columns:repeat(3,minmax(0,1fr))}.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.c64{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.c46{grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+.vc{align-content:center;align-items:center}
+.stack{display:grid;gap:28px;align-content:start}
+.center{display:grid;place-items:center;text-align:center;height:100%}
+.card{border:2px solid var(--line);border-radius:22px;padding:28px 32px;display:grid;gap:14px;align-content:start;background:var(--paper)}
+.card.fill{background:var(--soft);border-color:transparent}
+.card h3{margin:0;font:700 44px/1.18 var(--f-disp)}
+.card p{margin:0;font-size:36px;color:var(--ink)}
+.card .ic svg{width:64px;height:64px;color:var(--pc)}
+.ic svg{width:56px;height:56px;stroke-width:1.75;color:var(--hot)}
+svg.lucide{stroke-width:1.75}
+.pts{display:grid;gap:34px;align-content:center}
+.pt{display:grid;grid-template-columns:72px 1fr;gap:26px;align-items:start;font-size:34px}
+.pt svg{width:60px;height:60px;color:var(--hot)}
+.pt b{font-weight:600}
+.muted{color:var(--muted)}
+.small{font-size:32px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.chipk{display:inline-block;font:500 28px var(--f-body);background:#eef3fa;color:var(--cold);border-radius:10px;padding:2px 12px;vertical-align:middle;margin-left:10px}
+.hot{color:var(--hot)}.cold{color:var(--cold)}.teal{color:var(--teal)}
+.lead{font-size:38px;line-height:1.4;max-width:1500px}
+.big{font:700 240px/1 var(--f-disp);letter-spacing:-.03em;color:var(--hot)}
+.big small{font-size:110px}
+.kicker{font:600 30px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+table.t{border-collapse:collapse;width:100%;font-size:34px}
+table.t th,table.t td{padding:12px 18px;border-bottom:2px solid var(--line);text-align:left;vertical-align:top}
+table.t th{font:600 26px var(--f-mono);letter-spacing:.03em;color:var(--muted)}
+table.t td.n{font-family:var(--f-mono);text-align:right;white-space:nowrap}
+
+/* equations */
+.eq{font-family:var(--f-math);font-size:84px;text-align:center;letter-spacing:.01em}
+.eq.sm{font-size:60px}
+.eq i{font-style:italic}
+.t1{color:var(--hot)}.t2{color:var(--teal)}.t3{color:var(--cold)}.t4{color:#8a5cc7}
+.terms{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:36px}
+.term{border-top:8px solid currentColor;padding-top:16px;display:grid;gap:6px}
+.term b{font:600 32px var(--f-mono)}
+.term span{color:var(--ink);font-size:34px}
+
+/* fragments */
+.f{opacity:0;transform:translateY(18px);transition:opacity .45s ease,transform .45s ease}
+.f.shown{opacity:1;transform:none}
+
+/* draw / grow / countup (complete at rest; replay when a slide starts) */
+.draw{stroke-dasharray:1;stroke-dashoffset:0}
+.slide.play .draw{animation:draw 1.8s ease both}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.bars{display:grid;gap:22px}
+.brow{display:grid;grid-template-columns:460px 1fr 230px;gap:24px;align-items:center;font-size:34px}
+.brow .track{height:44px;background:var(--soft);border-radius:8px;position:relative;overflow:hidden}
+.brow .grow{position:absolute;top:0;bottom:0;left:var(--l,0%);width:var(--w);background:var(--c,var(--hot));border-radius:8px}
+.slide.play .grow{animation:grow 1.2s cubic-bezier(.2,.7,.2,1) both}
+@keyframes grow{from{width:0}}
+.brow .v{font-family:var(--f-mono);text-align:right}
+
+/* photo placeholder */
+.ph{margin:0;display:grid;gap:10px;height:100%;min-height:0}
+.ph .box{border:4px dashed #9aa7b6;border-radius:22px;background:repeating-linear-gradient(135deg,#f3f6f9 0 22px,#edf1f5 22px 44px);display:grid;place-content:center;justify-items:center;text-align:center;gap:12px;padding:30px;color:#4f5b69;height:100%;min-height:0}
+.ph .box svg{width:96px;height:96px;color:#7d8a99}
+.ph .id{font:500 34px var(--f-mono);color:var(--ink)}
+.ph .ds{font-size:28px;line-height:1.35;max-width:640px}
+.ph .meta{font:500 22px var(--f-mono);color:var(--muted)}
+.ph img{width:100%;height:100%;object-fit:cover;border-radius:22px;min-height:0}
+.ph figcaption{font-size:20px;color:var(--muted)}
+
+/* quiz */
+.quiz{display:grid;gap:22px}
+.quiz .q{font:600 44px/1.3 var(--f-disp);margin-bottom:8px}
+.quiz button.opt{font:inherit;font-size:42px;text-align:left;border:3px solid #d5dde6;background:#fff;color:var(--ink);border-radius:18px;padding:20px 28px;cursor:pointer;display:flex;gap:20px;align-items:center}
+.quiz button.opt:hover{border-color:#aab7c6}
+.quiz button.opt:focus-visible{outline:4px solid var(--cold);outline-offset:4px}
+.quiz button.opt b{font-family:var(--f-mono);color:var(--muted)}
+.quiz button.ok{border-color:var(--ok);background:#ecf8f0}
+.quiz button.no{border-color:var(--bad);background:#fdf0ee}
+.quiz .fb{font-size:36px;min-height:110px;color:var(--muted)}
+.quiz .fb>div{display:none}
+.quiz .fb.isok .fok,.quiz .fb.isno .fno{display:block}
+.quiz .fb.isok .fok{color:var(--ok)}
+.reveal{font:inherit;text-align:left;border:3px solid var(--line);background:#fff;border-radius:20px;padding:26px 30px;cursor:pointer;display:grid;gap:12px;align-content:start;color:var(--ink)}
+.reveal:focus-visible{outline:4px solid var(--cold);outline-offset:4px}
+.reveal .ans{display:none;border-top:2px dashed var(--line);padding-top:12px;color:var(--teal);font-weight:600}
+.reveal.open .ans{display:block}
+.reveal .hint{font:500 26px var(--f-mono);color:var(--muted)}
+.reveal.open .hint{display:none}
+
+/* toggles inside slides */
+.seg{display:inline-flex;border:3px solid var(--line);border-radius:16px;overflow:hidden}
+.seg button{font:600 32px var(--f-body);border:0;background:#fff;color:var(--ink);padding:12px 28px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.seg button:focus-visible{outline:4px solid var(--cold);outline-offset:-4px}
+
+/* title slide */
+.slide.title{background:linear-gradient(180deg,#fff 0,#fff 72%,var(--soft) 72%)}
+.slide.title .tbox{position:absolute;left:140px;right:140px;top:200px;display:grid;gap:26px}
+.slide.title .wk{font:500 34px var(--f-mono);color:var(--pc);letter-spacing:.06em}
+.slide.title h1{margin:0;font:700 104px/1.05 var(--f-disp);letter-spacing:-.02em;text-wrap:balance}
+.slide.title .sub{font-size:40px;color:var(--muted)}
+.slide.title .thermo{height:12px;border-radius:6px;background:linear-gradient(90deg,var(--p1),var(--p2),var(--p3),var(--p4));width:720px}
+.slide.title .who{position:absolute;left:140px;bottom:90px;font-size:28px;color:var(--muted);display:grid;gap:4px}
+
+/* module opener */
+.slide.mod .mbig{position:absolute;left:110px;top:118px;font:700 140px/1 var(--f-disp);color:var(--pc);opacity:.18}
+
+/* tools (outside stage) */
+.tools{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;gap:6px;background:rgba(20,26,34,.82);border-radius:999px;padding:6px;opacity:.55;transition:opacity .2s}
+.tools:hover,.tools:focus-within{opacity:1}
+.tools button{font:600 13px var(--f-mono);border:0;background:transparent;color:#e8edf3;border-radius:999px;padding:7px 11px;cursor:pointer;display:flex;align-items:center;gap:6px}
+.tools button:hover{background:rgba(255,255,255,.12)}
+.tools button:focus-visible{outline:2px solid #6ea6ff}
+.tools button[aria-pressed="true"]{background:#e0552b;color:#fff}
+.tools svg{width:16px;height:16px}
+
+/* overview mode */
+body.ov{overflow:auto;background:#e9edf2}
+body.ov .deck{position:static;overflow:visible}
+body.ov .stage{position:static;transform:none;width:min(1240px,calc(100% - 32px));height:auto;margin:24px auto 90px;display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:18px}
+body.ov .sw{display:block;position:relative;aspect-ratio:16/9;border-radius:6px;overflow:hidden;box-shadow:0 1px 4px rgba(20,30,45,.18);cursor:pointer;background:#fff}
+body.ov .sw .slide{display:block;width:1920px;height:1080px;inset:auto;left:0;top:0;transform:scale(var(--ovs,.2));transform-origin:0 0}
+body.ov .sw:focus-visible{outline:3px solid var(--cold);outline-offset:3px}
+body.ov .f{opacity:1;transform:none}
+body.ov .sw::after{content:attr(data-n);position:absolute;left:6px;top:6px;font:600 12px var(--f-mono);background:rgba(20,26,34,.8);color:#fff;border-radius:4px;padding:1px 6px}
+
+@media (prefers-reduced-motion:reduce){
+  .f{transition:none}.slide.play .draw,.slide.play .grow{animation:none}
+  .anim *{animation:none!important}
+}
+
+/* ---- v2: bullets, context, controls, contour, flow ---- */
+.bl{list-style:none;margin:0;padding:0;display:grid;gap:18px;font-size:42px;line-height:1.3;align-content:start}
+.bl li{position:relative;padding-left:40px}
+.bl li::before{content:"";position:absolute;left:4px;top:.5em;width:14px;height:14px;background:var(--pc);border-radius:2px}
+.bl li b{font-weight:600}
+.bl.sm{font-size:36px;gap:14px}
+.bl li .sub2{display:block;font-size:.84em;color:var(--muted)}
+.ctx{font-size:30px;line-height:1.35;color:var(--muted);border-left:6px solid var(--line);padding:4px 0 4px 18px;margin:0}
+.hd3{font:700 38px var(--f-disp);margin:0 0 6px}
+.ro{display:grid;grid-template-columns:auto 1fr;gap:6px 24px;font-size:32px;align-items:baseline;margin:0}
+.ro dt{color:var(--muted)} .ro dd{margin:0;font:600 34px var(--f-mono);font-variant-numeric:tabular-nums}
+.ctl{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;font-size:30px}
+.ctl label{display:flex;gap:12px;align-items:center}
+.ctl input[type=range]{width:320px;height:34px;accent-color:var(--hot)}
+.btn{font:600 30px var(--f-body);border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:8px 20px;cursor:pointer;display:inline-flex;gap:10px;align-items:center}
+.btn:focus-visible{outline:4px solid var(--cold);outline-offset:3px}
+.btn svg{width:26px;height:26px}
+.badge{display:inline-block;font:600 28px var(--f-mono);border-radius:10px;padding:2px 12px}
+.badge.ok{background:#e7f6ec;color:var(--ok)} .badge.no{background:#fdece6;color:var(--bad)}
+canvas.ct{display:block;width:100%;height:auto}
+.lg{display:grid;gap:14px;font-size:34px;line-height:1.25;align-content:start}
+.lg div{display:grid;grid-template-columns:52px 1fr auto;gap:16px;align-items:center}
+.lg i.sw2{display:block;width:36px;height:12px;border-radius:6px}
+.lg .num{display:inline-grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--ink);color:#fff;font:600 26px var(--f-mono)}
+.lg .v{font:600 34px var(--f-mono);text-align:right}
+.flow{position:relative;height:100%}
+.flow .fcols{position:relative;display:grid;height:100%;column-gap:84px}
+.flow svg.fe{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
+.flow .fcol{position:relative;z-index:1;display:grid;grid-template-rows:auto 1fr;min-width:0}
+.flow .fh{font:600 26px var(--f-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);text-align:center;padding-bottom:8px;border-bottom:3px solid var(--line);margin-bottom:10px}
+.flow .fin{display:flex;flex-direction:column;justify-content:center;gap:12px}
+.flow .fn{font:inherit;background:#fff;border:2px solid #d5dde6;border-radius:12px;padding:8px 12px;font-size:30px;line-height:1.18;text-align:center;color:var(--ink);cursor:pointer;transition:opacity .3s,border-color .3s,box-shadow .3s}
+.flow .fn.on{border-color:var(--c,var(--hot));box-shadow:0 0 0 3px var(--c,var(--hot)) inset}
+.flow .fn.dim{opacity:.32}
+.flow .fn:focus-visible{outline:4px solid var(--cold);outline-offset:2px}
+.flow path.e{fill:none;stroke:#cfd7e0;stroke-width:3;transition:opacity .3s}
+.flow path.e.on{stroke-width:5;stroke-dasharray:14 10;animation:fdash 1.1s linear infinite}
+.flow path.e.dim{opacity:.18}
+@keyframes fdash{to{stroke-dashoffset:-24}}
+@media (prefers-reduced-motion:reduce){.flow path.e.on{animation:none}}
+
+/* ---- v3: definitions, variable lists, week references, figure panels ---- */
+.def{background:#eef3fa;border-left:8px solid var(--cold);border-radius:10px;padding:14px 22px;font-size:34px;line-height:1.32;margin:0}
+.def b{font-weight:700}
+dl.vars{display:grid;grid-template-columns:auto 1fr;gap:8px 22px;font-size:32px;line-height:1.3;margin:0;align-items:baseline}
+dl.vars dt{font:italic 600 36px var(--f-math);color:var(--ink);white-space:nowrap}
+dl.vars dd{margin:0}
+dl.vars dd .u{font:500 26px var(--f-mono);color:var(--muted);margin-left:8px;white-space:nowrap}
+.wref{display:inline-block;font:600 .78em var(--f-mono);color:var(--pc);background:#eef3fa;border-radius:8px;padding:0 10px;white-space:nowrap;vertical-align:.06em}
+.fig{display:grid;grid-template-rows:1fr auto;gap:10px;min-height:0;height:100%}
+.fig svg{width:100%;height:100%;min-height:0}
+.fig .cap{font-size:26px;color:var(--muted);text-align:center}
+.eqbox{font-family:var(--f-math);font-size:52px;line-height:1.2}
+.eqbox i{font-style:italic}
+body.rs svg text{word-spacing:.01px}
+body.L-ko .slide{word-break:keep-all;overflow-wrap:anywhere}
+/* QR on the title slide */
+.slide.title:has(.qr) .tbox{right:560px}
+.slide.title .qr{position:absolute;right:140px;top:190px;width:340px;display:grid;gap:12px;justify-items:center;font:600 28px var(--f-body);color:var(--muted);text-align:center}
+.slide.title .qr svg{width:340px;height:340px;border:2px solid var(--line);border-radius:16px;background:#fff;padding:6px}
+/* fine print: literature source of the slide, one line between body and bar (2026-11-15) */
+.slide .fp{position:absolute;left:110px;right:330px;bottom:72px;margin:0;font:400 19px/1.3 var(--f-body);color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:clip}
+.slide .fp b{font-weight:600;color:#3d4856}
+/* references slide: numbered list in two columns */
+ol.refs{margin:0;padding:0 0 0 1.6em;columns:2;column-gap:64px;font-size:22px;line-height:1.32;color:#2a3442}
+ol.refs li{break-inside:avoid;margin:0 0 9px;padding-left:4px}
+ol.refs li::marker{font:600 20px var(--f-mono);color:var(--pc)}
+ol.refs .doi{font:400 18px var(--f-mono);color:var(--muted);word-break:break-all}
+.quiz button.opt.sel{border-color:var(--pc);background:#eef3fa}
+
+</style>
+<div class="deck" id="deck"><div class="stage" id="stage">
+<!-- W08 slides v1 (2026-11-15): exam week = 8 slides (instructions 4 + proposal pitch 4). Format = W01 v3.
+     No exam problem, condition, number or answer from the plan's #midterm section appears here (students see this deck). -->
+<style>
+.slide table.t.nt th{text-transform:none;letter-spacing:0}
+.slide table.t.sc td,.slide table.t.sc th{padding:7px 14px}
+.slide table.t.sc td:first-child{white-space:nowrap;font:600 30px var(--f-mono);color:var(--pc);width:150px}
+.slide .tlsvg{display:block;width:100%;height:auto}
+.slide .tring{display:block;width:420px;height:420px;margin:0 auto}
+.slide .tphase{font:600 38px var(--f-disp);text-align:center;min-height:52px}
+.slide .card .bl.sm{gap:10px}
+.slide table.t tr{transition:background .3s}
+.slide table.t tr.on{background:#fff3d6}
+.slide table.t td.on{box-shadow:inset 0 0 0 4px #f2a541;border-radius:6px}
+.slide .tlseg{transition:stroke .3s}
+</style>
+<!-- ===================== INSTRUCTIONS (4) ===================== -->
+<section class="slide title" data-mod="OP" data-kind="Title">
+  <div class="tbox">
+    <div class="wk"><span class="en">WEEK 08 · PART II · MODELLING AND MEASUREMENT</span><span class="ko">8주차 · 2부 · 해석과 계측</span></div>
+    <h1><span class="en">Midterm Exam and Proposal Pitch</span><span class="ko">중간고사와 제안 발표</span></h1>
+    <div class="sub"><span class="en">Construction Infrastructure and Heat Transfer · UST 21809 (UST: University of Science and Technology)</span><span class="ko">건설 인프라와 열전달 · UST 21809 (UST: 과학기술연합대학원대학교)</span></div>
+    <div class="thermo"></div>
+  </div>
+  <div class="who"><span><span class="en">Taeyoung Yun · KICT (Korea Institute of Civil Engineering and Building Technology)</span><span class="ko">윤태영 · 한국건설기술연구원(KICT)</span></span><span><span class="en">Spring 2027</span><span class="ko">2027 봄학기</span></span></div>
+<div class="qr"><svg role="img" aria-label="QR: sentirain7.github.io/Self_Driving_Lab_Instruction" viewBox="0 0 370 370" xmlns="http://www.w3.org/2000/svg" width="370" height="370" class="segno"><g transform="scale(10)"><path fill="#fff" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#231f20" d="M2 2.5h7m7 0h3m2 0h5m2 0h7m-33 1h1m5 0h1m2 0h3m3 0h4m1 0h1m5 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h5m1 0h1m1 0h1m4 0h1m2 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h2m1 0h2m4 0h1m1 0h1m1 0h4m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m5 0h3m2 0h5m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h2m3 0h1m6 0h1m5 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m2 0h1m-25 1h1m1 0h5m2 0h1m1 0h4m2 0h1m4 0h1m1 0h1m1 0h5m-31 1h1m1 0h3m2 0h2m2 0h1m1 0h1m4 0h3m2 0h1m2 0h2m1 0h3m-26 1h1m2 0h1m1 0h1m1 0h4m3 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h2m-30 1h2m1 0h1m3 0h1m1 0h1m1 0h1m2 0h1m1 0h5m2 0h1m2 0h3m1 0h1m-33 1h1m1 0h2m2 0h2m1 0h1m1 0h1m2 0h1m2 0h1m2 0h3m1 0h2m1 0h3m1 0h1m-32 1h3m2 0h1m1 0h2m6 0h1m1 0h5m1 0h1m2 0h1m2 0h1m1 0h2m-33 1h2m4 0h5m1 0h1m2 0h1m2 0h1m2 0h1m2 0h6m1 0h1m-32 1h1m3 0h2m1 0h1m1 0h3m1 0h3m2 0h2m1 0h2m2 0h2m2 0h2m-29 1h5m1 0h1m1 0h1m1 0h1m1 0h2m1 0h1m4 0h2m1 0h1m1 0h2m1 0h1m1 0h1m-32 1h1m7 0h2m1 0h2m2 0h2m1 0h2m2 0h1m1 0h3m1 0h2m1 0h1m-30 1h1m2 0h2m5 0h4m1 0h1m2 0h1m2 0h5m1 0h2m-32 1h3m2 0h1m1 0h1m1 0h1m2 0h1m2 0h1m3 0h5m2 0h5m-26 1h3m1 0h1m1 0h1m1 0h1m3 0h1m1 0h2m1 0h4m2 0h2m1 0h2m-33 1h1m1 0h2m1 0h1m4 0h2m1 0h3m2 0h3m5 0h1m2 0h2m1 0h1m-33 1h1m2 0h2m1 0h3m3 0h5m4 0h1m8 0h2m-32 1h1m1 0h1m1 0h1m3 0h1m1 0h1m2 0h2m1 0h1m3 0h4m1 0h6m1 0h1m-33 1h1m2 0h1m2 0h2m3 0h1m1 0h1m3 0h1m4 0h8m2 0h1m-25 1h1m1 0h4m2 0h4m4 0h1m3 0h1m1 0h1m1 0h1m-33 1h7m3 0h1m1 0h1m2 0h1m1 0h1m2 0h1m1 0h3m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h1m1 0h1m2 0h1m2 0h1m2 0h3m1 0h2m3 0h4m-32 1h1m1 0h3m1 0h1m1 0h1m1 0h5m2 0h1m2 0h1m1 0h1m1 0h6m1 0h1m-32 1h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h1m3 0h3m1 0h4m2 0h1m1 0h3m-33 1h1m1 0h3m1 0h1m1 0h4m1 0h1m1 0h1m1 0h2m1 0h1m1 0h3m1 0h2m-28 1h1m5 0h1m5 0h2m2 0h1m1 0h2m1 0h1m1 0h3m2 0h3m-31 1h7m1 0h2m1 0h2m1 0h1m2 0h2m1 0h1m2 0h5m3 0h1"/></g></svg>
+<span><span class="en">Course page and contact</span><span class="ko">강의 자료·연락처 페이지</span></span></div>
+</section>
+
+<section class="slide" data-mod="OP" data-kind="Exam rules">
+  <h2 class="hl"><span class="en">Midterm rules: 100&nbsp;min, 100 points, closed book, one A4 formula sheet</span><span class="ko">중간고사 규칙: 100분, 100점, 교재 불허, A4 공식표 1장</span></h2>
+  <div class="body"><div class="cols" style="grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:52px">
+    <div class="stack" style="gap:22px">
+      <ul class="bl sm">
+        <li class="f"><span class="en"><b>Closed book:</b> no textbook, notes, slides or homework on the desk</span><span class="ko"><b>교재 불허(closed book):</b> 교재·노트·슬라이드·과제물 책상 위 금지</span></li>
+        <li class="f"><span class="en"><b>Allowed:</b> one A4 formula sheet, both sides, handwritten or printed</span><span class="ko"><b>허용:</b> A4 공식표 1장, 양면, 손글씨 또는 인쇄</span></li>
+        <li class="f"><span class="en"><b>Allowed:</b> a calculator</span><span class="ko"><b>허용:</b> 계산기</span></li>
+        <li class="f"><span class="en"><b>Not allowed:</b> phones, laptops, generative AI tools</span><span class="ko"><b>불허:</b> 휴대전화, 노트북, 생성형 AI 도구</span></li>
+        <li class="f"><span class="en"><b>Language:</b> answer in English or Korean</span><span class="ko"><b>언어:</b> 영어 또는 한국어 답안</span></li>
+      </ul>
+      <p class="def"><span class="en"><b>Formula sheet</b> = one A4 page you prepare yourself: equations, property values, unit conversions. Content is free; size is fixed.</span><span class="ko"><b>공식표</b> = 본인 준비 A4 1장: 식·물성값·단위 환산. 내용 자유 · 크기 고정</span></p>
+    </div>
+    <div class="card" style="border-color:var(--pc);padding:26px 32px;gap:14px;align-self:start"><span class="kicker"><span class="en">Every answer shows</span><span class="ko">모든 답안에 포함</span></span>
+      <ul class="bl sm">
+        <li><span class="en"><b>Units</b> on every number, final answer included</span><span class="ko">모든 수치에 <b>단위</b>, 최종 답 포함</span></li>
+        <li><span class="en"><b>Assumptions:</b> steady or transient, 1-D or 2-D, constant properties</span><span class="ko"><b>가정:</b> 정상·비정상, 1차원·2차원, 물성 일정 여부</span></li>
+        <li><span class="en"><b>Equation first</b>, then numbers</span><span class="ko"><b>식 먼저</b> → 수치</span></li>
+        <li><span class="en"><b>Sanity check:</b> sign, size, direction of heat flow</span><span class="ko"><b>타당성 점검:</b> 부호, 크기, 열 흐름 방향</span></li>
+      </ul>
+      <p class="ctx"><span class="en">Weight: 25 % of the course grade. Same rules for the final exam <span class="wref">Week 16</span></span><span class="ko">비중: 과목 성적의 25 %. 기말고사 = 같은 규칙 <span class="wref">16주차</span></span></p>
+    </div>
+  </div></div>
+</section>
+
+<section class="slide" data-mod="OP" data-kind="Timeline">
+  <h2 class="hl"><span class="en">Today's 150&nbsp;min: instructions 10, exam 100, team pitches 40</span><span class="ko">오늘 150분: 안내 10, 시험 100, 팀 발표 40</span></h2>
+  <div class="body"><div class="stack" style="gap:18px">
+    <svg class="tlsvg" id="tlSvg" viewBox="0 0 1700 250" role="img" aria-label="Session timeline, 150 minutes: instructions 10, exam 100, proposal pitch 40">
+      <text class="en" x="50" y="62" font-size="34" font-weight="600" fill="#5b6776">Instructions</text><text class="ko" x="50" y="62" font-size="34" font-weight="600" fill="#5b6776">안내</text>
+      <text class="en" x="690" y="62" font-size="34" font-weight="600" fill="#e0552b" text-anchor="middle">Midterm exam</text><text class="ko" x="690" y="62" font-size="34" font-weight="600" fill="#e0552b" text-anchor="middle">중간고사</text>
+      <text class="en" x="1437" y="62" font-size="34" font-weight="600" fill="#13898a" text-anchor="middle">Proposal pitch</text><text class="ko" x="1437" y="62" font-size="34" font-weight="600" fill="#13898a" text-anchor="middle">제안 발표</text>
+      <rect x="50" y="86" width="1600" height="84" rx="12" fill="#f3f6f9"/>
+      <rect class="tlseg" x="50" y="86" width="106.7" height="84" rx="12" fill="#5b6776"/>
+      <rect class="tlseg" x="156.7" y="86" width="1066.6" height="84" fill="#e0552b"/>
+      <rect class="tlseg" x="1223.3" y="86" width="426.7" height="84" rx="12" fill="#13898a"/>
+      <line x1="1223.3" y1="80" x2="1223.3" y2="176" stroke="#ffffff" stroke-width="8"/>
+      <text x="103" y="140" font-size="32" font-weight="600" fill="#ffffff" text-anchor="middle" font-family="IBM Plex Mono, monospace">10</text>
+      <text class="en" x="690" y="140" font-size="34" font-weight="600" fill="#ffffff" text-anchor="middle">100 min</text><text class="ko" x="690" y="140" font-size="34" font-weight="600" fill="#ffffff" text-anchor="middle">100분</text>
+      <text class="en" x="1437" y="140" font-size="34" font-weight="600" fill="#ffffff" text-anchor="middle">40 min</text><text class="ko" x="1437" y="140" font-size="34" font-weight="600" fill="#ffffff" text-anchor="middle">40분</text>
+      <g font-size="28" fill="#3d4856" font-family="IBM Plex Mono, monospace">
+        <text x="50" y="214">0:00</text>
+        <text x="156.7" y="214" text-anchor="start" dx="-10">0:10</text>
+        <text x="1223.3" y="214" text-anchor="middle">1:50</text>
+        <text x="1650" y="214" text-anchor="end">2:30</text>
+      </g>
+      <g id="tlCur"><line x1="0" y1="78" x2="0" y2="178" stroke="#16202c" stroke-width="5"/><path d="M-14 72 L14 72 L0 90 Z" fill="#16202c"/></g>
+    </svg>
+    <div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:52px">
+      <div class="stack" style="gap:16px">
+        <div class="ctl"><button type="button" class="btn" id="tlPlay"></button><input type="range" id="tlS" min="0" max="150" step="1" value="0" aria-label="Elapsed minutes"></div>
+        <dl class="ro">
+          <dt><span class="en">Elapsed</span><span class="ko">경과</span></dt><dd data-v="tlE">–</dd>
+          <dt><span class="en">Block</span><span class="ko">구간</span></dt><dd data-v="tlB">–</dd>
+          <dt><span class="en">Left in block</span><span class="ko">구간 남은 시간</span></dt><dd data-v="tlL">–</dd>
+        </dl>
+        <p class="ctx"><span class="en">No break. 1:50 exam ends → team pitches start at once. Finish early: hand in, wait in your seat</span><span class="ko">휴식 시간 없음 · 1:50 시험 종료 → 팀 발표 바로 시작 · 조기 완료: 답안 제출 → 자리에서 대기</span></p>
+      </div>
+      <div class="stack" style="gap:14px">
+        <span class="kicker"><span class="en">Suggested exam time budget</span><span class="ko">권장 시험 시간 배분</span></span>
+        <div class="bars" style="gap:14px">
+          <div class="brow" style="grid-template-columns:260px minmax(0,1fr) 140px"><span><span class="en">Read all</span><span class="ko">전체 읽기</span></span><span class="track"><span class="grow" style="--w:5%;--c:var(--muted)"></span></span><span class="v"><span class="en">5 min</span><span class="ko">5분</span></span></div>
+          <div class="brow" style="grid-template-columns:260px minmax(0,1fr) 140px"><span><span class="en">Solve</span><span class="ko">풀이</span></span><span class="track"><span class="grow" style="--w:85%;--c:var(--hot)"></span></span><span class="v"><span class="en">85 min</span><span class="ko">85분</span></span></div>
+          <div class="brow" style="grid-template-columns:260px minmax(0,1fr) 140px"><span><span class="en">Check</span><span class="ko">검토</span></span><span class="track"><span class="grow" style="--w:10%;--c:var(--cold)"></span></span><span class="v"><span class="en">10 min</span><span class="ko">10분</span></span></div>
+        </div>
+        <ul class="bl sm">
+          <li><span class="en">Solving pace ≈ 0.85 min per point</span><span class="ko">풀이 속도 ≈ 1점당 0.85분</span></li>
+          <li><span class="en">Stuck for 5 min: move on, return later</span><span class="ko">5분 막힘 → 다음 문제 · 나중에 복귀</span></li>
+        </ul>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section class="slide" data-mod="OP" data-kind="Exam scope">
+  <h2 class="hl"><span class="en">Exam scope: Weeks 1–7, calculation and reasoning</span><span class="ko">시험 범위: 1~7주차, 계산과 설명</span></h2>
+  <div class="body"><div class="stack" style="gap:14px">
+    <table class="t nt sc" style="font-size:32px">
+      <tbody>
+        <tr><td><span class="en">Week 1</span><span class="ko">1주차</span></td><td><span class="en">Three transfer modes, first law, units, typical heat-flux sizes</span><span class="ko">세 열전달 방식, 열역학 제1법칙, 단위, 열유속 크기 감각</span></td></tr>
+        <tr><td><span class="en">Week 2</span><span class="ko">2주차</span></td><td><span class="en">Fourier's law, thermal resistance network, U-value, effective k</span><span class="ko">Fourier 법칙, 열저항망(직렬·병렬), U값, 유효 열전도도</span></td></tr>
+        <tr><td><span class="en">Week 3</span><span class="ko">3주차</span></td><td><span class="en">Lumped model and Bi, semi-infinite solid, periodic wave, damping depth</span><span class="ko">집중계와 Bi, 반무한체, 주기 온도파, 감쇠 깊이</span></td></tr>
+        <tr><td><span class="en">Week 4</span><span class="ko">4주차</span></td><td><span class="en">Radiation, convection coefficient h, surface energy balance</span><span class="ko">복사, 대류 열전달계수 h, 표면 열수지</span></td></tr>
+        <tr><td><span class="en">Week 5</span><span class="ko">5주차</span></td><td><span class="en">Moisture and k, latent heat, frost depth (Stefan solution, freezing index)</span><span class="ko">수분과 열전도도, 잠열, 동결 깊이(Stefan 해, 동결지수)</span></td></tr>
+        <tr><td><span class="en">Week 6</span><span class="ko">6주차</span></td><td><span class="en">Explicit FD and its stability limit, implicit schemes, boundary conditions</span><span class="ko">양해 FD와 안정 한계, 음해법, 경계조건</span></td></tr>
+        <tr><td><span class="en">Week 7</span><span class="ko">7주차</span></td><td><span class="en">Sensors, needle probe, emissivity error, field data quality</span><span class="ko">센서, 탐침법, 방사율 오차, 현장 자료 품질</span></td></tr>
+      </tbody>
+    </table>
+    <p class="ctx" style="font-size:28px"><span class="en">Terms: <b>k</b> = thermal conductivity, W/(m·K) · <b>U-value</b> = heat flow through a wall or layer stack per m² per K · <b>Bi</b> (Biot number) = internal conduction resistance ÷ surface convection resistance · <b>emissivity</b> = surface emission ÷ black-body emission (0–1) · <b>damping depth</b> = depth where a periodic swing falls to 1/e (37 %) · <b>Stefan solution</b> = frost-front depth from the latent-heat balance · <b>freezing index</b> = sum of below-zero daily mean air temperatures in a winter (°C·days) · <b>FD</b> (finite difference) = derivatives replaced by differences between grid nodes · <b>needle probe</b> = heated needle in a sample; k from the temperature rise</span><span class="ko">용어: <b>k</b> = 열전도도, W/(m·K) · <b>U값</b> = 벽체·층 구성을 지나는 m²당, K당 열류 · <b>Bi</b>(Biot 수) = 내부 전도 저항 ÷ 표면 대류 저항 · <b>방사율</b> = 표면 방사 ÷ 흑체 방사(0~1) · <b>감쇠 깊이</b> = 주기 변동 폭이 1/e(37 %)로 줄어드는 깊이 · <b>Stefan 해</b> = 잠열 수지 기반 동결 전선 깊이 · <b>동결지수</b> = 겨울 동안 영하 일평균 기온의 합(°C·일) · <b>FD</b>(Finite Difference, 유한차분) = 미분을 격자 절점 간 차분으로 대체 · <b>탐침법</b> = 시료 속 가열 바늘의 온도 상승 → 열전도도</span></p>
+  </div></div>
+</section>
+
+<!-- ===================== PROPOSAL PITCH (4) ===================== -->
+<section class="slide" data-mod="WR" data-kind="Pitch format">
+  <h2 class="hl"><span class="en">Proposal pitch: 5 teams × (6&nbsp;min talk + 2&nbsp;min Q&amp;A) = 40&nbsp;min</span><span class="ko">제안 발표: 5팀 × (발표 6분 + 질의 2분) = 40분</span></h2>
+  <div class="body"><div class="cols" style="grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:52px">
+    <div class="stack" style="gap:18px">
+      <table class="t nt" id="ptTab" style="font-size:32px">
+        <thead><tr><th><span class="en">Order</span><span class="ko">순서</span></th><th><span class="en">Talk</span><span class="ko">발표</span></th><th><span class="en">Q&amp;A</span><span class="ko">질의</span></th></tr></thead>
+        <tbody>
+          <tr><td><span class="en">Team 1</span><span class="ko">1팀</span></td><td class="mono">1:50–1:56</td><td class="mono">1:56–1:58</td></tr>
+          <tr><td><span class="en">Team 2</span><span class="ko">2팀</span></td><td class="mono">1:58–2:04</td><td class="mono">2:04–2:06</td></tr>
+          <tr><td><span class="en">Team 3</span><span class="ko">3팀</span></td><td class="mono">2:06–2:12</td><td class="mono">2:12–2:14</td></tr>
+          <tr><td><span class="en">Team 4</span><span class="ko">4팀</span></td><td class="mono">2:14–2:20</td><td class="mono">2:20–2:22</td></tr>
+          <tr><td><span class="en">Team 5</span><span class="ko">5팀</span></td><td class="mono">2:22–2:28</td><td class="mono">2:28–2:30</td></tr>
+        </tbody>
+      </table>
+      <ul class="bl sm">
+        <li><span class="en">Slides as one PDF, loaded on the room laptop before class</span><span class="ko">슬라이드 PDF 1개, 수업 전 강의실 노트북에 저장</span></li>
+        <li><span class="en">Timer cues: 5:00 = 1 min left, 6:00 = stop</span><span class="ko">시간 신호: 5:00 = 1분 남음, 6:00 = 종료</span></li>
+      </ul>
+      <p class="ctx"><span class="en"><b>Q&amp;A</b> (questions and answers): classmates ask first, then the instructor. Times count from the start of class (0:00)</span><span class="ko"><b>질의</b>(Q&amp;A, Questions and Answers): 수강생 → 교수 순. 시각 기준 = 수업 시작(0:00)</span></p>
+    </div>
+    <div class="stack" style="gap:12px;align-content:start">
+      <svg class="tring" id="ptRing" viewBox="0 0 420 420" role="img" aria-label="Pitch timer: 6 minutes talk, 2 minutes questions">
+        <circle cx="210" cy="210" r="170" fill="none" stroke="#e1e7ee" stroke-width="34"/>
+        <circle id="ptTalk" cx="210" cy="210" r="170" fill="none" stroke="#13898a" stroke-width="34" pathLength="480" stroke-dasharray="300 180" transform="rotate(-90 210 210)"/>
+        <circle id="ptWarn" cx="210" cy="210" r="170" fill="none" stroke="#f2a541" stroke-width="34" pathLength="480" stroke-dasharray="60 420" stroke-dashoffset="-300" transform="rotate(-90 210 210)"/>
+        <circle id="ptQa" cx="210" cy="210" r="170" fill="none" stroke="#8a5cc7" stroke-width="34" pathLength="480" stroke-dasharray="120 360" stroke-dashoffset="-360" transform="rotate(-90 210 210)"/>
+        <circle id="ptDone" cx="210" cy="210" r="170" fill="none" stroke="#16202c" stroke-opacity="0.55" stroke-width="34" pathLength="480" stroke-dasharray="0 480" transform="rotate(-90 210 210)"/>
+        <text id="ptClock" x="210" y="236" font-size="80" font-weight="600" text-anchor="middle" fill="#16202c" font-family="IBM Plex Mono, monospace">6:00</text>
+      </svg>
+      <div class="tphase" id="ptPhase"></div>
+      <div class="ctl" style="justify-content:center"><button type="button" class="btn" id="ptGo"></button><button type="button" class="btn" id="ptReset"></button><button type="button" class="btn" id="ptNext"></button></div>
+      <div class="lg" style="font-size:30px;gap:8px">
+        <div><i class="sw2" style="background:#13898a"></i><span><span class="en">Talk, 0–5 min</span><span class="ko">발표, 0~5분</span></span><span></span></div>
+        <div><i class="sw2" style="background:#f2a541"></i><span><span class="en">Last minute of talk</span><span class="ko">발표 마지막 1분</span></span><span></span></div>
+        <div><i class="sw2" style="background:#8a5cc7"></i><span><span class="en">Q&amp;A, 2 min</span><span class="ko">질의, 2분</span></span><span></span></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<section class="slide" data-mod="WR" data-kind="Pitch content">
+  <h2 class="hl"><span class="en">The pitch presents six items from your 2-page proposal</span><span class="ko">발표 내용: 2쪽 제안서의 여섯 항목</span></h2>
+  <div class="body"><div class="stack" style="gap:14px">
+    <table class="t nt" style="font-size:32px">
+      <thead><tr><th><span class="en">Item</span><span class="ko">항목</span></th><th><span class="en">What to show</span><span class="ko">보일 것</span></th><th><span class="en">Example from T1–T4</span><span class="ko">T1~T4 예</span></th></tr></thead>
+      <tbody>
+        <tr class="f"><td><b><span class="en">1 · Problem</span><span class="ko">1 · 문제</span></b></td><td><span class="en">One thermal question, why it matters</span><span class="ko">열 문제 하나, 중요성</span></td><td><span class="en">T3: core–surface ΔT in a footing</span><span class="ko">T3: 기초 중심–표면 온도차 ΔT</span></td></tr>
+        <tr class="f"><td><b><span class="en">2 · Site</span><span class="ko">2 · 대상지</span></b></td><td><span class="en">One real structure, location, layers</span><span class="ko">실제 구조물 하나, 위치, 층 구성</span></td><td><span class="en">T4: one local bridge deck</span><span class="ko">T4: 지역 교량 상판 하나</span></td></tr>
+        <tr class="f"><td><b><span class="en">3 · Public data</span><span class="ko">3 · 공개 자료</span></b></td><td><span class="en">Source, period, variables, gaps</span><span class="ko">출처, 기간, 변수, 결측</span></td><td><span class="en">T1: KMA 30-year air temperature</span><span class="ko">T1: KMA 30년 기온</span></td></tr>
+        <tr class="f"><td><b><span class="en">4 · Model plan</span><span class="ko">4 · 모델 계획</span></b></td><td><span class="en">1-D or 2-D, FD or FEM, boundaries</span><span class="ko">1·2차원, FD·FEM, 경계조건</span></td><td><span class="en">T2: 1-D FD column, surface balance on top</span><span class="ko">T2: 1차원 FD 기둥, 상면 열수지</span></td></tr>
+        <tr class="f"><td><b><span class="en">5 · Options</span><span class="ko">5 · 비교 대안</span></b></td><td><span class="en">Two or more, one measure to compare</span><span class="ko">둘 이상, 비교 지표 하나</span></td><td><span class="en">T4: electric vs. hydronic, kWh</span><span class="ko">T4: 전열 대 온수, kWh</span></td></tr>
+        <tr class="f"><td><b><span class="en">6 · Verification</span><span class="ko">6 · 검증 계획</span></b></td><td><span class="en">Analytical solution or field data</span><span class="ko">해석해 또는 현장 자료</span></td><td><span class="en">T2: LTPP temperatures at depth</span><span class="ko">T2: LTPP 깊이별 온도</span></td></tr>
+      </tbody>
+    </table>
+    <p class="ctx" style="font-size:28px"><span class="en"><b>T1–T4</b> = project topics from Week 1: T1 local PG grade now and in 2050 · T2 pavement model vs. LTPP data · T3 mass concrete placement · T4 snow-melting bridge deck. <b>PG</b> (performance grade) = asphalt binder grade set by the highest and lowest pavement temperatures · <b>KMA</b> (Korea Meteorological Administration) = national weather service, open station records · <b>LTPP</b> (Long-Term Pavement Performance) = US field programme with public pavement temperatures at depth · <b>FEM</b> (finite element method) = domain split into elements with shape functions · <b>hydronic</b> = warm-water pipes in the deck</span><span class="ko"><b>T1~T4</b> = 1주차 프로젝트 주제: T1 지역 PG 등급(현재·2050년) · T2 포장 모델과 LTPP 자료 대조 · T3 매스콘크리트 타설 계획 · T4 교량 상판 융설. <b>PG</b>(Performance Grade, 공용성 등급) = 포장 최고·최저 온도로 정한 아스팔트 바인더 등급 · <b>KMA</b>(Korea Meteorological Administration, 기상청) = 관측소 자료 공개 기관 · <b>LTPP</b>(Long-Term Pavement Performance, 미국 장기 포장 공용성 조사) = 깊이별 포장 온도 공개 · <b>FEM</b>(Finite Element Method, 유한요소법) = 영역의 요소 분할 + 형상함수 근사 · <b>온수식</b> = 상판 속 온수 배관</span></p>
+  </div></div>
+</section>
+
+<section class="slide" data-mod="WR" data-kind="Feedback points">
+  <h2 class="hl"><span class="en">Five feedback points for each pitch, the same axes as the Week&nbsp;16 rubric</span><span class="ko">발표별 피드백 5항목: 16주차 채점 기준과 같은 축</span></h2>
+  <div class="body"><div class="cols" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:48px">
+    <ul class="bl" style="gap:26px;align-content:center">
+      <li class="f" data-g="b1"><span class="en"><b>Physics:</b> modes named, assumptions stated (1-D or 2-D, steady or transient)</span><span class="ko"><b>물리:</b> 전달 방식 명시, 가정 명시(1·2차원, 정상·비정상)</span></li>
+      <li class="f" data-g="b2"><span class="en"><b>Verification:</b> which analytical solution or which field data, which error measure</span><span class="ko"><b>검증:</b> 어떤 해석해·현장 자료, 어떤 오차 지표</span></li>
+      <li class="f" data-g="b3"><span class="en"><b>Data:</b> source and period; two most uncertain inputs named</span><span class="ko"><b>자료:</b> 출처·기간; 가장 불확실한 입력 두 개 명시</span></li>
+      <li class="f" data-g="b4"><span class="en"><b>Options:</b> at least two, one measure for the decision</span><span class="ko"><b>대안:</b> 둘 이상, 판단 지표 하나</span></li>
+      <li class="f" data-g="b5"><span class="en"><b>Clarity:</b> one question, units on every figure, 6 min kept</span><span class="ko"><b>명료성:</b> 질문 하나, 모든 그림에 단위, 6분 준수</span></li>
+    </ul>
+    <div class="stack" style="gap:20px;align-content:center">
+      <span class="kicker"><span class="en">Weight of each point in Week 16</span><span class="ko">16주차 채점 비중</span></span>
+      <div class="bars" style="gap:20px">
+        <div class="brow f" data-g="b1" style="grid-template-columns:200px minmax(0,1fr) 90px"><span><span class="en">Physics</span><span class="ko">물리</span></span><span class="track"><span class="grow" style="--w:100%;--c:var(--hot)"></span></span><span class="v">25 %</span></div>
+        <div class="brow f" data-g="b2" style="grid-template-columns:200px minmax(0,1fr) 90px"><span><span class="en">Verification</span><span class="ko">검증</span></span><span class="track"><span class="grow" style="--w:100%;--c:var(--hot)"></span></span><span class="v">25 %</span></div>
+        <div class="brow f" data-g="b3" style="grid-template-columns:200px minmax(0,1fr) 90px"><span><span class="en">Data</span><span class="ko">자료</span></span><span class="track"><span class="grow" style="--w:80%;--c:var(--warm)"></span></span><span class="v">20 %</span></div>
+        <div class="brow f" data-g="b4" style="grid-template-columns:200px minmax(0,1fr) 90px"><span><span class="en">Options</span><span class="ko">대안</span></span><span class="track"><span class="grow" style="--w:60%;--c:var(--teal)"></span></span><span class="v">15 %</span></div>
+        <div class="brow f" data-g="b5" style="grid-template-columns:200px minmax(0,1fr) 90px"><span><span class="en">Clarity</span><span class="ko">명료성</span></span><span class="track"><span class="grow" style="--w:60%;--c:var(--teal)"></span></span><span class="v">15 %</span></div>
+      </div>
+      <p class="ctx"><span class="en">Today: feedback points, not a graded rubric. Graded with these weights: final report and pitch <span class="wref">Week 16</span>. Revise the plan before the progress report <span class="wref">Week 11</span></span><span class="ko">오늘: 피드백 항목 · 채점 기준 아님. 위 비중 적용: 최종 보고서·발표 <span class="wref">16주차</span>. 계획 수정: 중간 보고 전 <span class="wref">11주차</span></span></p>
+    </div>
+  </div></div>
+</section>
+
+<section class="slide title" data-mod="WR" data-kind="End">
+  <div class="tbox">
+    <div class="wk"><span class="en">WEEK 08 · END</span><span class="ko">8주차 · 끝</span></div>
+    <h1><span class="en">Questions and comments</span><span class="ko">질문과 의견</span></h1>
+    <div class="sub mono">tyun@kict.re.kr</div>
+    <div class="thermo"></div>
+  </div>
+  <div class="who"><span><span class="en">Next: Week 09 · Asphalt Pavements</span><span class="ko">다음: 9주차 · 아스팔트 포장</span></span></div>
+</section>
+
+</div></div>
+<script>window.DECK={"week": 8, "pc": "#13898a", "modules": {"OP": {"en": "Midterm exam", "ko": "중간고사"}, "M1": {"en": "(none)", "ko": "(없음)"}, "M2": {"en": "(none)", "ko": "(없음)"}, "M3": {"en": "(none)", "ko": "(없음)"}, "WR": {"en": "Proposal pitch", "ko": "제안 발표"}}, "tagnames": true};</script>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script>
+/* UST 21809 slide kit v1 — navigation, fragments, EN/KO, overview, photo slots, quizzes, count-up.
+   Reads window.DECK = {week, pc, modules:{OP:{en,ko},M1:{..},M2:{..},M3:{..},WR:{..}}} */
+(function(){
+  const D = window.DECK || {};
+  const pad = n => String(n).padStart(2, "0");
+  const root = document.documentElement;
+  if (D.pc) root.style.setProperty("--pc", D.pc);
+  const stage = document.getElementById("stage");
+  const S = [...stage.querySelectorAll(":scope > .slide")];
+  const N = S.length;
+  const MODLAB = {OP:"Opening", M1:"Module 1", M2:"Module 2", M3:"Module 3", WR:"Wrap-up"};
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* wrap, header tag, bottom bar */
+  S.forEach((s, j) => {
+    const w = document.createElement("div");
+    w.className = "sw"; w.dataset.n = j + 1; w.tabIndex = -1;
+    s.before(w); w.appendChild(s);
+    const mod = s.dataset.mod || "OP";
+    if (!s.classList.contains("title")) {
+      const tag = document.createElement("div");
+      tag.className = "tag";
+      const mm = (D.modules||{})[mod];
+      /* exam weeks (DECK.tagnames) show the module name instead of the generic Opening/Wrap-up label */
+      const ml = (D.tagnames && mm) ? `<span class="en">${mm.en}</span><span class="ko">${mm.ko}</span>` : (MODLAB[mod]||mod);
+      tag.innerHTML = `<b>W${pad(D.week||0)}</b> · ${ml} · ${s.dataset.kind||""}`;
+      s.prepend(tag);
+    }
+    const m = (D.modules||{})[mod] || {en:"", ko:""};
+    const bar = document.createElement("div");
+    bar.className = "bar";
+    bar.innerHTML = `<span>W${pad(D.week||0)}</span><span class="mname"><span class="en">${m.en}</span><span class="ko">${m.ko}</span></span>`+
+      `<span class="prog"><i style="width:${((j+1)/N*100).toFixed(1)}%"></i></span><span>${j+1} / ${N}</span><span class="lg"><span class="en">EN</span><span class="ko">KO</span></span>`;
+    s.appendChild(bar);
+  });
+  const W = [...stage.querySelectorAll(":scope > .sw")];
+
+
+  /* scale */
+  /* Chrome keeps SVG <text> laid out for the old stage scale after --s changes;
+     toggling a text style on every fit forces a fresh text layout. */
+  let rsk = false;
+  function fit(){
+    root.style.setProperty("--s", Math.min(innerWidth/1920, innerHeight/1080));
+    rsk = !rsk; document.body.classList.toggle("rs", rsk);
+    if (document.body.classList.contains("ov")) {
+      const w = W[0] ? W[0].clientWidth : 360;
+      root.style.setProperty("--ovs", w/1920);
+    }
+  }
+  addEventListener("resize", fit);
+
+  /* language */
+  let LANG = "en";
+  function setLang(l){
+    LANG = l; document.body.classList.toggle("L-ko", l === "ko"); root.lang = l;
+    const b = document.getElementById("tLang"); if (b) b.textContent = l === "ko" ? "KO" : "EN";
+    try { localStorage.setItem("ust21809-lang", l); } catch(e) {}
+    document.dispatchEvent(new CustomEvent("langchange"));
+  }
+  try { if (localStorage.getItem("ust21809-lang") === "ko") setLang("ko"); } catch(e) {}
+
+  /* navigation */
+  let i = 0, k = 0;
+  /* fragments: elements sharing data-g appear in the same step (figure part + its legend line) */
+  const frags = s => { const G = [], m = {}; s.querySelectorAll(".f").forEach(el => { const g = el.getAttribute("data-g"); if (g) { if (!m[g]) { m[g] = []; G.push(m[g]); } m[g].push(el); } else G.push([el]); }); return G; };
+  function play(s){
+    s.classList.remove("play"); void s.offsetWidth; s.classList.add("play");
+    s.querySelectorAll(".countup").forEach(countUp);
+    s.dispatchEvent(new CustomEvent("enter"));
+  }
+  /* autodemo (2026-11-15): once a slide is fully revealed, start its paused players and,
+     if nothing else moves, sweep its first slider once and return it to the start value.
+     Quiz slides and slides with data-auto="off" are left alone; any user input stops the demo. */
+  let demoT = null, demoStop = null;
+  const PLAY_RX = /(Play|Run|재생|실행)/, HOLD_RX = /(Pause|Stop|정지|멈춤)/;
+  function stopDemo(){ if (demoT) { clearTimeout(demoT); demoT = null; } if (demoStop) { const f = demoStop; demoStop = null; f(); } }
+  function autodemo(s){
+    stopDemo();
+    if (window.DECK_NOAUTO || s.classList.contains("title") || s.dataset.auto === "off" || s.querySelector(".quiz")) return;
+    demoT = setTimeout(() => {
+      demoT = null;
+      if (!s.classList.contains("on") || document.body.classList.contains("ov")) return;
+      const vis = b => b.offsetParent !== null && !b.disabled && !b.dataset.noauto && !b.closest(".quiz");
+      const btns = [...s.querySelectorAll("button")].filter(vis);
+      let started = 0;
+      btns.forEach(b => { const t = b.textContent; if (PLAY_RX.test(t) && !HOLD_RX.test(t)) { b.click(); started++; } });
+      const running = started || btns.some(b => HOLD_RX.test(b.textContent));
+      if (running || reduce) return;
+      const r = [...s.querySelectorAll('input[type="range"]')].find(x => x.offsetParent !== null && !x.dataset.noauto);
+      if (!r) return;
+      const v0 = +r.value, lo = +r.min || 0, hi = r.max === "" ? 100 : +r.max, st = +r.step || 0;
+      const snap = v => st ? Math.round((v - lo)/st)*st + lo : v;
+      const T = 5.0; let t0 = 0, raf = 0, live = true;
+      const set = v => { r.value = snap(v); r.dispatchEvent(new Event("input", {bubbles:true})); };
+      function tick(t){
+        if (!live) return;
+        if (!s.classList.contains("on")) { end(false); return; }
+        if (!t0) t0 = t;
+        const u = Math.min(1, (t - t0)/1000/T);
+        /* v0 → hi → lo → v0, piecewise linear over T */
+        const a = (hi - v0), b = (hi - lo), c = (v0 - lo), L = a + b + c || 1, d = u*L;
+        set(d < a ? v0 + d : d < a + b ? hi - (d - a) : lo + (d - a - b));
+        if (u < 1) raf = requestAnimationFrame(tick); else end(true);
+      }
+      function end(restore){ live = false; cancelAnimationFrame(raf); s.removeEventListener("pointerdown", user, true); removeEventListener("keydown", user, true); if (restore) set(v0); demoStop = null; }
+      function user(){ end(false); }
+      s.addEventListener("pointerdown", user, true); addEventListener("keydown", user, true);
+      demoStop = () => end(true);
+      raf = requestAnimationFrame(tick);
+    }, 700);
+  }
+  function show(n, step){
+    n = Math.max(0, Math.min(N-1, n));
+    const changed = n !== i || !S[n].classList.contains("on");
+    S.forEach((s, j) => s.classList.toggle("on", j === n));
+    const F = frags(S[n]); const st = step === "all" ? F.length : (step||0);
+    F.forEach((grp, j) => grp.forEach(f => f.classList.toggle("shown", j < st)));
+    i = n; k = st;
+    if (changed) play(S[n]);
+    if (changed || step === "all") { if (k >= F.length) autodemo(S[n]); else stopDemo(); }
+    const h = "#s" + (n+1);
+    if (location.hash !== h) { try { history.replaceState(null, "", h); } catch(e) { location.hash = h; } }
+  }
+  function next(){
+    const F = frags(S[i]);
+    if (k < F.length) { F[k].forEach(f => f.classList.add("shown")); k++; S[i].dispatchEvent(new CustomEvent("frag",{detail:k})); if (k >= F.length) autodemo(S[i]); }
+    else if (i < N-1) show(i+1, 0);
+  }
+  function prev(){
+    const F = frags(S[i]);
+    if (k > 0) { k--; F[k].forEach(f => f.classList.remove("shown")); }
+    else if (i > 0) show(i-1, "all");
+  }
+
+  /* overview */
+  function setOv(on){
+    document.body.classList.toggle("ov", on);
+    const b = document.getElementById("tOv"); if (b) b.setAttribute("aria-pressed", on);
+    fit();
+    document.dispatchEvent(new CustomEvent("ovchange"));
+    if (on) { W[i].scrollIntoView({block:"center"}); W[i].focus({preventScroll:true}); }
+  }
+  W.forEach((w, j) => w.addEventListener("click", e => {
+    if (!document.body.classList.contains("ov")) return;
+    e.preventDefault(); setOv(false); show(j, 0);
+  }));
+
+  /* keys, swipe */
+  addEventListener("keydown", e => {
+    const tag = (document.activeElement||{}).tagName || "";
+    if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
+    const key = e.key;
+    if (key === "ArrowRight" || key === "PageDown" || key === " ") { e.preventDefault(); if (!document.body.classList.contains("ov")) next(); }
+    else if (key === "ArrowLeft" || key === "PageUp") { e.preventDefault(); if (!document.body.classList.contains("ov")) prev(); }
+    else if (key === "Home") show(0, 0);
+    else if (key === "End") show(N-1, "all");
+    else if (key === "l" || key === "L") setLang(LANG === "en" ? "ko" : "en");
+    else if (key === "o" || key === "O" || (key === "Escape" && document.body.classList.contains("ov"))) setOv(!document.body.classList.contains("ov"));
+    else if (key === "f" || key === "F") fullscreen();
+  });
+  let tx = null;
+  addEventListener("touchstart", e => { tx = e.touches[0].clientX; }, {passive:true});
+  addEventListener("touchend", e => {
+    if (tx === null || document.body.classList.contains("ov")) return;
+    const dx = e.changedTouches[0].clientX - tx; tx = null;
+    if (Math.abs(dx) > 60) (dx < 0 ? next : prev)();
+  }, {passive:true});
+  function fullscreen(){
+    try {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{});
+      else document.exitFullscreen().catch(()=>{});
+    } catch(e) {}
+  }
+
+  /* toolbar */
+  const tools = document.createElement("div");
+  tools.className = "tools"; tools.setAttribute("role", "toolbar"); tools.setAttribute("aria-label", "Slide controls");
+  tools.innerHTML =
+    `<button type="button" id="tPrev" aria-label="Previous"><i data-lucide="chevron-left"></i></button>`+
+    `<button type="button" id="tNext" aria-label="Next"><i data-lucide="chevron-right"></i></button>`+
+    `<button type="button" id="tLang" aria-label="Language (L)">EN</button>`+
+    `<button type="button" id="tOv" aria-pressed="false" aria-label="Overview (O)"><i data-lucide="layout-grid"></i></button>`+
+    `<button type="button" id="tFs" aria-label="Full screen (F)"><i data-lucide="maximize"></i></button>`;
+  document.body.appendChild(tools);
+  document.getElementById("tPrev").onclick = prev;
+  document.getElementById("tNext").onclick = next;
+  document.getElementById("tLang").onclick = () => setLang(LANG === "en" ? "ko" : "en");
+  document.getElementById("tOv").onclick = () => setOv(!document.body.classList.contains("ov"));
+  document.getElementById("tFs").onclick = fullscreen;
+  setLang(LANG);
+
+  /* count-up: final value is in the markup; animate from 0 on slide start */
+  function countUp(el){
+    if (reduce) return;
+    const to = parseFloat(el.dataset.to); const dec = (el.dataset.to.split(".")[1]||"").length;
+    const t0 = performance.now(), dur = 1300;
+    (function step(t){
+      const p = Math.max(0, Math.min(1, (t - t0)/dur)), e = 1 - Math.pow(1-p, 3);
+      el.textContent = (to*e).toLocaleString("en-US", {minimumFractionDigits:dec, maximumFractionDigits:dec});
+      if (p < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+
+  /* photo slots: img/<ID>.jpg replaces the placeholder when the file exists */
+  document.querySelectorAll(".ph[data-id]").forEach(fig => {
+    const id = fig.dataset.id, img = new Image();
+    img.alt = (fig.querySelector(".ds .en")||fig.querySelector(".ds")||{}).textContent || id;
+    img.onload = () => {
+      const box = fig.querySelector(".box"); if (box) box.replaceWith(img);
+      if (fig.dataset.credit) { const c = document.createElement("figcaption"); c.textContent = fig.dataset.credit; fig.appendChild(c); }
+    };
+    img.src = "img/" + id + ".jpg";
+  });
+
+  /* quizzes */
+  document.querySelectorAll(".quiz").forEach(q => {
+    const fb = q.querySelector(".fb");
+    q.querySelectorAll("button.opt").forEach(b => b.addEventListener("click", () => {
+      q.querySelectorAll("button.opt").forEach(o => o.classList.remove("ok", "no", "sel"));
+      /* distribution build strips data-ok: mark the choice only, answer discussed in class */
+      if (!("ok" in b.dataset)) { b.classList.add("sel"); return; }
+      const ok = b.dataset.ok === "1"; b.classList.add(ok ? "ok" : "no");
+      if (fb) { fb.classList.toggle("isok", ok); fb.classList.toggle("isno", !ok); }
+    }));
+  });
+  document.querySelectorAll(".reveal").forEach(r => r.addEventListener("click", () => r.classList.toggle("open")));
+
+  /* icons, start */
+  if (window.lucide) lucide.createIcons({attrs:{"stroke-width":1.75}});
+  fit();
+  const m = /^#s(\d+)$/.exec(location.hash);
+  show(m ? parseInt(m[1], 10) - 1 : 0, 0);
+  window.DECKAPI = {show, next, prev, setLang, get lang(){return LANG;}};
+})();
+
+/* HeatViz v3 (fz = font scale) — temperature contours (marching squares, boxed labels, colour bar) and
+   click/auto-cycling flow charts for UST 21809 decks. Text never sits on a line:
+   contour labels get an opaque box, flow-chart edges run only in the gaps between columns. */
+(function(){
+  const NS = "http://www.w3.org/2000/svg";
+  const lang = () => (window.DECKAPI && window.DECKAPI.lang) || "en";
+  const tr = v => (v && typeof v === "object") ? (v[lang()] || v.en) : (v == null ? "" : String(v));
+  const STOPS = [[0,[38,70,150]],[.17,[49,120,200]],[.34,[120,190,225]],[.5,[238,236,205]],[.66,[250,190,90]],[.83,[230,95,50]],[1,[140,18,28]]];
+  function cmap(t){
+    t = Math.max(0, Math.min(1, t));
+    for (let i = 1; i < STOPS.length; i++) if (t <= STOPS[i][0]) {
+      const [a, ca] = STOPS[i-1], [b, cb] = STOPS[i], u = (t - a)/(b - a);
+      return [0,1,2].map(k => Math.round(ca[k] + (cb[k] - ca[k])*u));
+    }
+    return STOPS[STOPS.length-1][1];
+  }
+  const CASES = {1:[[3,2]],2:[[2,1]],3:[[3,1]],4:[[0,1]],5:[[0,1],[3,2]],6:[[0,2]],7:[[0,3]],8:[[0,3]],9:[[0,2]],10:[[0,3],[2,1]],11:[[0,1]],12:[[3,1]],13:[[2,1]],14:[[3,2]]};
+
+  /* F = {nx, ny, z, x0, x1, y0, y1}; z row-major, row 0 = y0 (top of plot) */
+  function contour(cv, F, o){
+    const ctx = cv.getContext("2d"), W = cv.width, H = cv.height, s = W/(o.cssW || W), f = s*(o.fz || 1.45);
+    const m = {l:(o.ml||112)*f, r:(o.mr||122)*f, t:(o.mt||12)*s, b:(o.mb||64)*f};
+    const pw = W - m.l - m.r, ph = H - m.t - m.b;
+    const gx = i => m.l + i/(F.nx-1)*pw, gy = j => m.t + j/(F.ny-1)*ph;
+    const X = v => m.l + (v - F.x0)/(F.x1 - F.x0)*pw, Y = v => m.t + (v - F.y0)/(F.y1 - F.y0)*ph;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+    /* field */
+    const off = document.createElement("canvas"); off.width = F.nx; off.height = F.ny;
+    const oc = off.getContext("2d"), img = oc.createImageData(F.nx, F.ny);
+    for (let p = 0; p < F.nx*F.ny; p++) {
+      const c = cmap((F.z[p] - o.vmin)/(o.vmax - o.vmin));
+      img.data[4*p] = c[0]; img.data[4*p+1] = c[1]; img.data[4*p+2] = c[2]; img.data[4*p+3] = 255;
+    }
+    oc.putImageData(img, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(off, 0.5, 0.5, F.nx-1, F.ny-1, m.l, m.t, pw, ph);
+    if (o.mask) o.mask(ctx, X, Y, s);
+    /* isolines */
+    const z = (i, j) => F.z[j*F.nx + i];
+    const segsBy = {};
+    (o.levels || []).forEach(L => {
+      const segs = [];
+      for (let j = 0; j < F.ny-1; j++) for (let i = 0; i < F.nx-1; i++) {
+        const a = z(i,j), b = z(i+1,j), c = z(i+1,j+1), d = z(i,j+1);
+        const id = (a>L?8:0)|(b>L?4:0)|(c>L?2:0)|(d>L?1:0);
+        if (!id || id === 15) continue;
+        const t = (v1, v2) => (L - v1)/(v2 - v1);
+        const E = [[gx(i + t(a,b)), gy(j)], [gx(i+1), gy(j + t(b,c))], [gx(i + t(d,c)), gy(j+1)], [gx(i), gy(j + t(a,d))]];
+        CASES[id].forEach(([e1, e2]) => segs.push([E[e1], E[e2]]));
+      }
+      segsBy[L] = segs;
+      const bold = (o.bold || []).includes(L);
+      ctx.strokeStyle = bold ? "#16202c" : "rgba(22,32,44,.5)";
+      ctx.lineWidth = (bold ? 3.6 : 1.5)*s;
+      ctx.beginPath(); segs.forEach(([p, q]) => { ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); }); ctx.stroke();
+    });
+    if (o.overlay) o.overlay(ctx, X, Y, s);
+    /* labels in opaque boxes, no overlaps */
+    ctx.font = `600 ${21*f}px "IBM Plex Mono", monospace`;
+    const boxes = (o.avoid || []).map(b => b(X, Y, s));
+    const hit = (b) => boxes.some(q => !(b.x+b.w+6*s < q.x || q.x+q.w+6*s < b.x || b.y+b.h+6*s < q.y || q.y+q.h+6*s < b.y));
+    const fmt = o.lfmt || (v => String(v));
+    (o.llevels || o.levels || []).forEach(L => {
+      const segs = segsBy[L]; if (!segs || !segs.length) return;
+      const txt = String(fmt(L)).replace("-", "−"), tw = ctx.measureText(txt).width + 14*f, th = 30*f;
+      const placed = [];
+      const targets = o.ltarget || [0.25, 0.7];
+      targets.forEach(tx => {
+        const cand = segs.map(([p, q]) => [(p[0]+q[0])/2, (p[1]+q[1])/2])
+          .filter(([x, y]) => x > m.l + tw/2 + 6*s && x < m.l + pw - tw/2 - 6*s && y > m.t + th/2 + 4*s && y < m.t + ph - th/2 - 4*s)
+          .sort((u, v) => { const ty = m.t + (o.ly == null ? 0.5 : o.ly)*ph, fx = (p) => Math.hypot(p[0] - (m.l + tx*pw), 0.6*(p[1] - ty)); return fx(u) - fx(v); });
+        for (const [x, y] of cand) {
+          const b = {x:x - tw/2, y:y - th/2, w:tw, h:th};
+          if (hit(b) || placed.some(p => Math.hypot(p[0]-x, p[1]-y) < 0.22*pw)) continue;
+          boxes.push(b); placed.push([x, y]);
+          ctx.fillStyle = "rgba(255,255,255,.94)";
+          rr(ctx, b.x, b.y, b.w, b.h, 6*s); ctx.fill();
+          ctx.fillStyle = "#16202c"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(txt, x, y + 1*s);
+          break;
+        }
+      });
+    });
+    /* frame, ticks, titles */
+    ctx.strokeStyle = "#16202c"; ctx.lineWidth = 2*s; ctx.strokeRect(m.l, m.t, pw, ph);
+    ctx.fillStyle = "#3d4856"; ctx.font = `${21*f}px "IBM Plex Mono", monospace`; ctx.textBaseline = "top";
+    (o.xt || []).forEach(([v, lab]) => {
+      const x = X(v); ctx.beginPath(); ctx.moveTo(x, m.t + ph); ctx.lineTo(x, m.t + ph + 8*s); ctx.stroke();
+      ctx.textAlign = "center"; ctx.fillText(tr(lab), x, m.t + ph + 10*f);
+    });
+    ctx.textBaseline = "middle";
+    (o.yt || []).forEach(([v, lab]) => {
+      const y = Y(v); ctx.beginPath(); ctx.moveTo(m.l - 8*s, y); ctx.lineTo(m.l, y); ctx.stroke();
+      ctx.textAlign = "right"; ctx.fillText(tr(lab), m.l - 10*f, y);
+    });
+    ctx.fillStyle = "#16202c"; ctx.font = `600 ${22*f}px "IBM Plex Sans KR", sans-serif`;
+    ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+    ctx.fillText(tr(o.xl), m.l + pw/2, H - 6*f);
+    ctx.save(); ctx.translate(16*f, m.t + ph/2); ctx.rotate(-Math.PI/2); ctx.textBaseline = "middle"; ctx.fillText(tr(o.yl), 0, 0); ctx.restore();
+    /* colour bar */
+    const cx = m.l + pw + 18*f, cw = 18*f;
+    for (let k = 0; k < ph; k++) { const c = cmap(1 - k/ph); ctx.fillStyle = `rgb(${c})`; ctx.fillRect(cx, m.t + k, cw, 1.2); }
+    ctx.strokeStyle = "#16202c"; ctx.lineWidth = 1.5*s; ctx.strokeRect(cx, m.t, cw, ph);
+    ctx.fillStyle = "#3d4856"; ctx.font = `${20*f}px "IBM Plex Mono", monospace`; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    /* unit goes on the highest colour-bar value (a separate label below the bar crowded the last x tick) */
+    const cts = (o.ct || []), top = cts.length ? Math.max(...cts) : null;
+    cts.forEach(v => { const y = m.t + (1 - (v - o.vmin)/(o.vmax - o.vmin))*ph; ctx.fillText(String(v).replace("-", "−") + (v === top ? " " + (o.unit || "°C") : ""), cx + cw + 6*f, y); });
+    return {X, Y, m, pw, ph, boxes};
+  }
+  function rr(ctx, x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x+r, y); ctx.arcTo(x+w, y, x+w, y+h, r); ctx.arcTo(x+w, y+h, x, y+h, r); ctx.arcTo(x, y+h, x, y, r); ctx.arcTo(x, y, x+w, y, r); ctx.closePath(); }
+
+
+  /* cached contour + moving cursor; the cursor line is broken where it meets a label box */
+  function view(cv, o){
+    const cache = document.createElement("canvas"); cache.width = cv.width; cache.height = cv.height;
+    let info = null, F = null, cx = null;
+    function paint(){
+      const ctx = cv.getContext("2d"); ctx.clearRect(0, 0, cv.width, cv.height); ctx.drawImage(cache, 0, 0);
+      if (cx == null || !info) return;
+      const s = cv.width/(o.cssW || cv.width), x = info.X(cx), top = info.m.t, bot = info.m.t + info.ph;
+      const gaps = info.boxes.filter(b => x > b.x - 4*s && x < b.x + b.w + 4*s).map(b => [b.y - 4*s, b.y + b.h + 4*s]).sort((a, b) => a[0] - b[0]);
+      const segs = []; let y = top;
+      gaps.forEach(([g0, g1]) => { if (g0 > y) segs.push([y, g0]); y = Math.max(y, g1); });
+      if (y < bot) segs.push([y, bot]);
+      [["#16202c", 6*s], ["#ffffff", 2.6*s]].forEach(([c, w]) => {
+        ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath();
+        segs.forEach(([a, b]) => { ctx.moveTo(x, a); ctx.lineTo(x, b); }); ctx.stroke();
+      });
+    }
+    return {
+      set(Fn){ F = Fn; info = contour(cache, F, o); paint(); return info; },
+      cursor(x){ cx = x; paint(); },
+      redraw(){ if (F) { info = contour(cache, F, o); paint(); } },
+      get info(){ return info; }
+    };
+  }
+
+  /* flow chart: spec = {cols:[{en,ko}], nodes:[{id,col,en,ko}], chains:[{id,color,nodes:[ids]}], auto:ms} */
+  function flow(root, spec){
+    root.classList.add("flow"); root.innerHTML = "";
+    const wrap = document.createElement("div"); wrap.className = "fcols";
+    wrap.style.gridTemplateColumns = `repeat(${spec.cols.length}, minmax(0,1fr))`;
+    const svg = document.createElementNS(NS, "svg"); svg.setAttribute("class", "fe"); wrap.appendChild(svg);
+    const fins = spec.cols.map(c => {
+      const col = document.createElement("div"); col.className = "fcol";
+      col.innerHTML = `<div class="fh"><span class="en">${c.en}</span><span class="ko">${c.ko}</span></div><div class="fin"></div>`;
+      wrap.appendChild(col); return col.querySelector(".fin");
+    });
+    root.appendChild(wrap);
+    const el = {}, colOf = {};
+    spec.nodes.forEach(n => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "fn";
+      b.innerHTML = `<span class="en">${n.en}</span><span class="ko">${n.ko}</span>`;
+      fins[n.col].appendChild(b); el[n.id] = b; colOf[n.id] = n.col;
+    });
+    const edges = {};
+    spec.chains.forEach(ch => {
+      for (let c = 0; c < spec.cols.length - 1; c++) {
+        const A = ch.nodes.filter(id => colOf[id] === c), B = ch.nodes.filter(id => colOf[id] === c + 1);
+        A.forEach(a => B.forEach(b => { const k = a + ">" + b; (edges[k] = edges[k] || {a, b, ch:new Set()}).ch.add(ch.id); }));
+      }
+    });
+    let cur = null;
+    const rel = e => { let x = 0, y = 0, n = e; while (n && n !== wrap) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return {x, y, w:e.offsetWidth, h:e.offsetHeight}; };
+    function draw(){
+      if (!wrap.offsetWidth) return;
+      svg.innerHTML = "";
+      Object.values(edges).forEach(E => {
+        const A = rel(el[E.a]), B = rel(el[E.b]);
+        const x1 = A.x + A.w, y1 = A.y + A.h/2, x2 = B.x, y2 = B.y + B.h/2, mx = (x1 + x2)/2;
+        const p = document.createElementNS(NS, "path");
+        p.setAttribute("d", `M${x1} ${y1} C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}`);
+        p.setAttribute("class", "e"); svg.appendChild(p); E.p = p;
+      });
+      paint();
+    }
+    function paint(){
+      const ch = spec.chains.find(c => c.id === cur);
+      Object.entries(el).forEach(([id, b]) => {
+        b.classList.toggle("on", !!ch && ch.nodes.includes(id));
+        b.classList.toggle("dim", !!ch && !ch.nodes.includes(id));
+        b.style.setProperty("--c", ch ? ch.color : "");
+      });
+      Object.values(edges).forEach(E => {
+        if (!E.p) return;
+        const on = !!ch && E.ch.has(cur);
+        E.p.classList.toggle("on", on); E.p.classList.toggle("dim", !!ch && !on);
+        E.p.style.stroke = on ? ch.color : "";
+      });
+    }
+    function select(id){ cur = id; paint(); }
+    let timer = null, user = false, k = -1;
+    const slide = root.closest(".slide");
+    function stop(){ if (timer) clearInterval(timer); timer = null; }
+    function start(){
+      stop(); if (user || !spec.auto) return;
+      timer = setInterval(() => {
+        if (!slide || !slide.classList.contains("on") || document.body.classList.contains("ov")) { stop(); return; }
+        k = (k + 1) % spec.chains.length; select(spec.chains[k].id);
+      }, spec.auto);
+    }
+    Object.entries(el).forEach(([id, b]) => b.addEventListener("click", () => {
+      user = true; stop();
+      const owners = spec.chains.filter(c => c.nodes.includes(id)).map(c => c.id);
+      if (!owners.length) return;
+      const i = owners.indexOf(cur); select(owners[(i + 1) % owners.length]);
+    }));
+    if (slide) slide.addEventListener("enter", () => { requestAnimationFrame(() => { draw(); start(); }); });
+    document.addEventListener("langchange", () => requestAnimationFrame(draw));
+    document.addEventListener("ovchange", () => requestAnimationFrame(draw));
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => requestAnimationFrame(draw));
+    requestAnimationFrame(draw);
+    return {draw, select};
+  }
+
+  /* animation helper: runs fn(dtSeconds) only while the slide is on screen */
+  function loop(slide, fn){
+    let last = 0, run = false;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function tick(t){
+      if (!run) return;
+      if (!slide.classList.contains("on") || document.body.classList.contains("ov")) { run = false; return; }
+      const dt = last ? Math.min(0.1, (t - last)/1000) : 0; last = t; fn(dt);
+      requestAnimationFrame(tick);
+    }
+    const api = {
+      play(){ if (run || reduce) return; run = true; last = 0; requestAnimationFrame(tick); },
+      pause(){ run = false; },
+      get running(){ return run; }
+    };
+    slide.addEventListener("enter", () => api.play());
+    return api;
+  }
+
+  window.HeatViz = {cmap, contour, view, flow, loop, tr};
+})();
+
+</script>
+<script>
+/* W08 widgets: session timeline cursor (150 min played in 15 s) and an 8-minute pitch timer (real time). */
+(function(){
+  const HV = window.HeatViz, L = () => (window.DECKAPI && window.DECKAPI.lang) || "en";
+  const $ = id => document.getElementById(id);
+  const setV = (k, v) => document.querySelectorAll(`[data-v="${k}"]`).forEach(e => e.textContent = v);
+  const slideOf = el => el.closest(".slide");
+  const hm = m => `${Math.floor(m/60)}:${String(Math.floor(m % 60)).padStart(2, "0")}`;
+  const ms = s => `${Math.floor(s/60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+  const tx = o => o[L()] || o.en;
+  const btnLab = (b, o) => { b.innerHTML = `<span class="en">${o.en}</span><span class="ko">${o.ko}</span>`; };
+  const PLAY = {en:"Play", ko:"재생"}, PAUSE = {en:"Pause", ko:"정지"}, NEXT = {en:"Next block", ko:"다음 구간"};
+  const RM = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- 1. session timeline ---------- */
+  (function(){
+    const svg = $("tlSvg"), cur = $("tlCur"), sl = $("tlS"), btn = $("tlPlay"); if (!svg) return;
+    const B = [[0, 10, {en:"Instructions", ko:"안내"}], [10, 110, {en:"Exam", ko:"시험"}], [110, 150, {en:"Pitch", ko:"발표"}]];
+    const X = m => 50 + m/150*1600, segs = [...svg.querySelectorAll(".tlseg")];
+    let t = 0;
+    function draw(){
+      cur.setAttribute("transform", `translate(${X(t).toFixed(1)},0)`);
+      sl.value = Math.round(t);
+      const bi = Math.max(0, B.findIndex(r => t < r[1])), b = B[t >= 150 ? 2 : bi];
+      /* the running block gets a dark outline (all blocks stay visible) */
+      segs.forEach((r, i) => { r.setAttribute("stroke", i === (t >= 150 ? 2 : bi) ? "#16202c" : "none"); r.setAttribute("stroke-width", "6"); });
+      setV("tlE", hm(t)); setV("tlB", tx(b[2])); const left = Math.max(0, Math.ceil(b[1] - t)); setV("tlL", L() === "ko" ? `${left}분` : `${left} min`);
+    }
+    const api = HV.loop(slideOf(svg), dt => { t = Math.min(150, t + dt*10); draw(); if (t >= 150) { api.pause(); lab(); } });
+    const lab = () => btnLab(btn, RM ? NEXT : (api.running ? PAUSE : PLAY));
+    btn.addEventListener("click", () => {
+      /* reduced motion: jump block by block instead of playing */
+      if (RM) { const nb = B.find(r => r[1] > t + 1e-9); t = nb ? nb[1] : 0; draw(); return; }
+      if (api.running) api.pause(); else { if (t >= 150) t = 0; api.play(); } lab();
+    });
+    sl.addEventListener("input", () => { t = +sl.value; draw(); });
+    slideOf(svg).addEventListener("enter", () => { t = 0; draw(); setTimeout(lab, 0); });
+    document.addEventListener("langchange", () => { draw(); lab(); });
+    draw(); lab();
+  })();
+
+  /* ---------- 2. pitch timer: 6 min talk (cue at 5:00) + 2 min Q&A ---------- */
+  (function(){
+    const ring = $("ptRing"); if (!ring) return;
+    const clock = $("ptClock"), done = $("ptDone"), ph = $("ptPhase"), go = $("ptGo"), rs = $("ptReset"), nx = $("ptNext");
+    const rows = $("ptTab") ? [...$("ptTab").querySelectorAll("tbody tr")] : [];
+    const TALK = 360, TOT = 480;
+    let el = 0, t0 = null, team = 1, iv = null;
+    const now = () => el + (t0 == null ? 0 : (performance.now() - t0)/1000);
+    function draw(){
+      const s = Math.min(TOT, now());
+      done.setAttribute("stroke-dasharray", "480 480"); done.setAttribute("stroke-dashoffset", (TOT - s).toFixed(1));
+      let p, c;
+      if (s >= TOT) { p = {en:`Team ${team}: time, next team`, ko:`${team}팀: 종료, 다음 팀`}; c = "#c63a2e"; clock.textContent = "0:00"; }
+      else if (s >= TALK) { p = {en:`Team ${team}: Q&A`, ko:`${team}팀: 질의`}; c = "#8a5cc7"; clock.textContent = ms(TOT - s); }
+      else if (s >= 300) { p = {en:`Team ${team}: talk, 1 min left`, ko:`${team}팀: 발표, 1분 남음`}; c = "#d27318"; clock.textContent = ms(TALK - s); }
+      else { p = {en:`Team ${team}: talk`, ko:`${team}팀: 발표`}; c = "#13898a"; clock.textContent = ms(TALK - s); }
+      if (demo) p = {en:p.en + " · preview ×30", ko:p.ko + " · 미리보기 ×30"};
+      ph.innerHTML = `<span class="en">${p.en}</span><span class="ko">${p.ko}</span>`; ph.style.color = c; clock.setAttribute("fill", c === "#13898a" ? "#16202c" : c);
+      /* the schedule row of the team on stage, and its talk or Q&A cell */
+      rows.forEach((r, i) => { r.classList.toggle("on", i === team - 1); [...r.children].forEach((td, j) => td.classList.toggle("on", i === team - 1 && j === (s >= TALK ? 2 : 1))); });
+      if (s >= TOT && iv) { el = TOT; t0 = null; clearInterval(iv); iv = null; lab(); }
+    }
+    const lab = () => {
+      btnLab(go, t0 != null ? {en:"Pause", ko:"정지"} : {en:"Start", ko:"시작"});
+      btnLab(rs, {en:"Reset", ko:"초기화"}); btnLab(nx, {en:"Next team", ko:"다음 팀"});
+    };
+    function start(){ if (now() >= TOT) el = 0; t0 = performance.now(); iv = setInterval(draw, 250); }
+    function stop(){ el = now(); t0 = null; clearInterval(iv); iv = null; }
+    /* preview on entry: the 8-minute cycle runs 30× fast through teams 1–5 until a button is pressed (then real time) */
+    let demo = null;
+    const sl = slideOf(ring);
+    function demoStop(){ if (demo) { clearInterval(demo); demo = null; } }
+    function demoStart(){
+      demoStop(); if (RM || t0 != null) return;
+      const d0 = performance.now(), CYC = TOT + 30;
+      demo = setInterval(() => {
+        if (!sl.classList.contains("on") || document.body.classList.contains("ov")) { demoStop(); el = 0; team = 1; draw(); return; }
+        const s = (performance.now() - d0)/1000*30;
+        team = Math.floor(s/CYC) % 5 + 1; el = Math.min(TOT, s % CYC); draw();
+      }, 100);
+    }
+    const user = f => () => { if (demo) { demoStop(); el = 0; team = 1; } f(); };
+    go.addEventListener("click", user(() => { t0 != null ? stop() : start(); lab(); draw(); }));
+    rs.addEventListener("click", user(() => { stop(); el = 0; lab(); draw(); }));
+    nx.addEventListener("click", user(() => { stop(); el = 0; team = team % 5 + 1; lab(); draw(); }));
+    sl.addEventListener("enter", () => setTimeout(demoStart, 0));
+    draw(); lab();
+  })();
+})();
+
+</script>
