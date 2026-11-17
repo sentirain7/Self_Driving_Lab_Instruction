@@ -1,12 +1,4 @@
 {
  "note": "기한부 전체 공개 목록. until(한국 시각 포함 ISO)이 지나면 close-public 워크플로가 remove 경로를 지우고 쪽의 public-until/public-after 표식을 정리한 뒤 이 항목을 뺀다.",
- "items": [
-  {
-   "until": "2026-11-17T18:00:00+09:00",
-   "remove": [
-    "selfeval-md2026/full"
-   ],
-   "note": "MD 과제 자체평가 발표 24시간 전체 공개(11-16 사용자 지시)"
-  }
- ]
+ "items": []
 }
